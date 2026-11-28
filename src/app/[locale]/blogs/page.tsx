@@ -33,19 +33,8 @@ export default async function BlogsPage({ searchParams }: PageProps) {
   const tMeta = await getTranslations("Meta");
   const tHeader = await getTranslations("Header");
 
-  let data: Awaited<ReturnType<typeof getBlogs>>["data"] = [];
-  let resPage = page;
-  let total = 0;
-  let backendUnavailable = false;
-
-  try {
-    const res = await getBlogs(page, BLOGS_PAGE_SIZE);
-    data = res.data;
-    resPage = res.page;
-    total = res.total;
-  } catch {
-    backendUnavailable = true;
-  }
+  // An API outage throws to the error page (status 500) instead of an indexable empty list.
+  const { data, page: resPage, total } = await getBlogs(page, BLOGS_PAGE_SIZE);
 
   const pagination = {
     page: resPage ?? page,
@@ -84,11 +73,7 @@ export default async function BlogsPage({ searchParams }: PageProps) {
           </p>
         </header>
 
-        {backendUnavailable ? (
-          <p className="rounded-card border border-line bg-surface px-6 py-12 text-center text-fg-subtle">
-            {t("unavailable")}
-          </p>
-        ) : data.length === 0 ? (
+        {data.length === 0 ? (
           <p className="rounded-card border border-dashed border-line-strong bg-surface px-6 py-12 text-center text-fg-subtle">
             {t("empty")}
           </p>

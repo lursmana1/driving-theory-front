@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CityExamCategoryKey } from "@/lib/types/cityExam";
 import { CITY_EXAM_CATEGORIES } from "@/CONSTS/cityExam";
@@ -13,10 +14,11 @@ export default function CityExamCategorySwitcher({
   activeKey,
   labels,
 }: CityExamCategorySwitcherProps) {
+  const tA = useTranslations("A11y");
   return (
     <div
       role="tablist"
-      aria-label="City exam categories"
+      aria-label={tA("cityExamCategories")}
       className="flex flex-wrap gap-2"
     >
       {CITY_EXAM_CATEGORIES.map((cat) => {

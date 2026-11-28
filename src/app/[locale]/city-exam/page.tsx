@@ -37,7 +37,16 @@ export async function generateMetadata({ params, searchParams }: CityExamPagePro
 
   return buildMetadata({
     title: t(titleKey),
-    description: t("cityExamDescription"),
+    // Each category has its own line, so the ?cat= pages are not duplicates.
+    description: t(
+      cat === "b"
+        ? "cityExamDescription"
+        : cat === "be"
+          ? "cityExamDescriptionBe"
+          : cat === "cd"
+            ? "cityExamDescriptionCd"
+            : "cityExamDescriptionCede",
+    ),
     path: cat === "b" ? "/city-exam" : `/city-exam?cat=${cat}`,
     locale,
   });

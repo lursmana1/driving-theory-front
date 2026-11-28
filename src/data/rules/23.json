@@ -9,6 +9,14 @@
         "ka": {
           "title": "საცხოვრებელი ზონა და სიჩქარე",
           "body": "5.21 ნიშანი „საცხოვრებელი ზონა“ ზონის ყველა შესასვლელში დგას და აღნიშნავს ტერიტორიას, სადაც საცხოვრებელი ზონის წესები მოქმედებს. აქ არაუმეტეს 20 კმ/სთ სიჩქარით მოძრაობ, მაშინ როცა დასახლებულ პუნქტში ზოგადი ზღვარი 60 კმ/სთ-ია."
+        },
+        "en": {
+          "title": "Residential zone and speed",
+          "body": "Sign 5.21 stands at every entrance to a residential zone. In this zone you drive at no more than 20 kilometres per hour, while the general limit in a built-up area is 60."
+        },
+        "ru": {
+          "title": "Жилая зона и скорость",
+          "body": "Знак 5.21 стоит у каждого въезда в жилую зону. В этой зоне ты едешь не быстрее 20 километров в час, тогда как общий предел в населённом пункте — 60."
         }
       },
       "questions": [
@@ -25,6 +33,14 @@
         "ka": {
           "title": "ქვეითები და აკრძალვები ზონაში",
           "body": "საცხოვრებელ ზონასა და ქვეითთა ზონაში ქვეითს უპირატესობა აქვს სხვა მონაწილეების მიმართ. თუმცა ის ტრანსპორტის მოძრაობას უსაფუძვლოდ არ უნდა აფერხებდეს. ასეთ ზონაში აკრძალულია გამჭოლი მოძრაობა, სასწავლო სვლა და ჩართული ძრავით დგომა."
+        },
+        "en": {
+          "title": "Pedestrians and prohibitions in the zone",
+          "body": "In residential and pedestrian zones pedestrians have priority, but they must not obstruct vehicles without reason. In such a zone, through traffic, learner driving and parking with the engine running are prohibited."
+        },
+        "ru": {
+          "title": "Пешеходы и запреты в зоне",
+          "body": "В жилой и пешеходной зоне у пешехода есть преимущество, однако он не должен без необходимости создавать помехи транспорту. В такой зоне запрещены сквозное движение, учебная езда и стоянка с работающим двигателем."
         }
       },
       "questions": [
@@ -41,6 +57,14 @@
         "ka": {
           "title": "ზონიდან გამოსვლა",
           "body": "საცხოვრებელი ზონიდან გამოსვლისას გადაკვეთაზე ყველა სხვა მონაწილეს უთმობ. ზონის ყველა გამოსასვლელში დგას 5.22 ნიშანი „საცხოვრებელი ზონის დასასრული“. მიმდებარე ტერიტორიიდან გზაზე გასვლისას მასზე მოძრავ სატრანსპორტო საშუალებებსა და ქვეითებს უთმობ, ხოლო გზიდან გადასვლისას — იმ ქვეითებს, ველოსიპედისტებს, მოპედისა და ორბორბლიანი ელექტროთვითმგორავის მძღოლებს, რომლებსაც გზას უჭრი."
+        },
+        "en": {
+          "title": "Leaving the zone",
+          "body": "When leaving a residential zone, where sign 5.22 stands, you give way to all other road users. When entering a road from an adjacent area, give way to vehicles and pedestrians on it, and when leaving the road, to pedestrians and cyclists whose path you cross."
+        },
+        "ru": {
+          "title": "Выезд из зоны",
+          "body": "При выезде из жилой зоны, где стоит знак 5.22, ты уступаешь дорогу всем остальным участникам. При выезде на дорогу с прилегающей территории уступи дорогу движущемуся по ней транспорту и пешеходам, а при съезде с дороги — пешеходам и велосипедистам, путь которых пересекаешь."
         }
       },
       "questions": [

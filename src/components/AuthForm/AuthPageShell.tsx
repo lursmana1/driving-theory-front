@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import PravaLogo from "../../../public/images/jpg/pravaLogo.jpg";
 
 /** Page frame shared by /auth, /auth/forgot-password and /auth/reset-password. */
 export default function AuthPageShell({ children }: { children: ReactNode }) {
@@ -10,12 +12,14 @@ export default function AuthPageShell({ children }: { children: ReactNode }) {
           href="/"
           className="inline-flex items-center gap-2 text-lg font-bold text-fg"
         >
-          <span
-            className="flex h-9 w-9 items-center justify-center rounded-control bg-linear-to-br from-accent to-accent-strong text-sm font-bold text-on-accent"
-            aria-hidden
-          >
-            P
-          </span>
+          {/* The same round logo as the site header. */}
+          <Image
+            src={PravaLogo}
+            alt=""
+            width={36}
+            height={36}
+            className="rounded-full"
+          />
           prava.ge
         </Link>
       </div>

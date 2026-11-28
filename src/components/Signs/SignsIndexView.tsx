@@ -121,6 +121,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
                 <Link
                   href={signHref(sign)}
                   tabIndex={-1}
+                  aria-label={sign.name ? `${sign.number} ${sign.name}` : sign.number}
                   className="flex aspect-square items-center justify-center rounded-control bg-surface p-1.5 shadow-overlay transition duration-300 hover:rotate-0 hover:scale-105 sm:p-2 lg:rounded-card lg:p-4"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- static SVG sign */}

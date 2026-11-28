@@ -38,6 +38,11 @@ function antdTheme(dark: boolean): ThemeConfig {
       borderRadiusLG: radius.card,
       borderRadiusSM: radius.xs,
     },
+    components: {
+      // Text on primary buttons: white on light, dark on the light night
+      // accent (white on it fails contrast), as `text-on-accent` does.
+      Button: { primaryColor: c.onAccent },
+    },
   };
 }
 

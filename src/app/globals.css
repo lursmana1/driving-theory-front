@@ -483,6 +483,10 @@
 }
 
 /* Tiptap editor content styles */
+/* A long word or URL in a post wraps instead of widening the page on phones. */
+.tiptap-prose {
+  overflow-wrap: break-word;
+}
 .tiptap-prose h1 {
   font-size: 2rem;
   font-weight: 700;

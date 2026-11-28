@@ -1,9 +1,12 @@
+import { useTranslations } from "next-intl";
+
 export default function SubjectPickerSkeleton() {
+  const tA = useTranslations("A11y");
   return (
     <div
       className="mx-auto w-full animate-pulse font-georgian"
       aria-busy="true"
-      aria-label="Loading topics"
+      aria-label={tA("loadingTopics")}
     >
       <div className="mb-4 hidden h-11 max-w-xs rounded-full bg-surface-strong md:mx-auto md:block" />
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">

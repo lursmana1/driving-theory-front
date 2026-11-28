@@ -83,24 +83,11 @@ export default function AuthForm({
   const googleReady = googleAuthUrl !== "#";
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center py-12">
+    <div className="mx-auto flex max-w-md flex-col py-2 sm:min-h-[60vh] sm:justify-center sm:py-12">
       <div className="rounded-card border border-line bg-surface p-8 shadow-overlay sm:p-10">
         <h1 className="font-georgian text-2xl font-bold text-fg">
           {mode === "login" ? t("login") : t("register")}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-fg-muted">
-          {t("benefitsIntro")}
-        </p>
-        <ul className="mt-4 space-y-1.5 text-sm text-fg-muted">
-          {BENEFIT_KEYS.map((key) => (
-            <li key={key} className="flex gap-2">
-              <span aria-hidden className="font-semibold text-accent">
-                ·
-              </span>
-              {t(key)}
-            </li>
-          ))}
-        </ul>
 
         {oauthErrorKey ? (
           <div className="mt-6">
@@ -114,7 +101,7 @@ export default function AuthForm({
           onClick={(event) => {
             if (!googleReady) event.preventDefault();
           }}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-control border border-line bg-surface py-3.5 font-medium text-fg-muted shadow-card transition hover:border-line-strong hover:bg-surface-muted aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          className="mt-6 flex w-full items-center justify-center gap-3 rounded-control border border-line bg-surface py-3.5 font-medium text-fg-muted shadow-card transition hover:border-line-strong hover:bg-surface-muted aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >
           <Icon name="google" className="h-5 w-5" />
           {t("continueWithGoogle")}
@@ -142,6 +129,21 @@ export default function AuthForm({
               {mode === "login" ? t("register") : t("login")}
             </button>
           </p>
+        </div>
+
+        {/* Why an account: below the form, so the fields are the first thing on a phone. */}
+        <div className="mt-6 rounded-control bg-surface-muted p-4">
+          <p className="text-sm font-medium text-fg-muted">{t("benefitsIntro")}</p>
+          <ul className="mt-2 space-y-1.5 text-sm text-fg-muted">
+            {BENEFIT_KEYS.map((key) => (
+              <li key={key} className="flex gap-2">
+                <span aria-hidden className="font-semibold text-accent">
+                  ·
+                </span>
+                {t(key)}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

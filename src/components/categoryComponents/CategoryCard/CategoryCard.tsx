@@ -31,7 +31,7 @@ const CategoryCard = ({ category, isActive }: CategoryCardProps) => {
         inverted={isActive}
       />
 
-      <span className="font-medium text-xs lg:text-sm truncate w-full">{category.name}</span>
+      <span className="w-full text-xs font-medium leading-tight break-words lg:text-sm">{category.name}</span>
     </Link>
   );
 };

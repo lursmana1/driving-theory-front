@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import { absoluteUrl } from "@/lib/seo";
@@ -38,6 +39,9 @@ export async function POST(request: NextRequest) {
   if (!POST_PATH.test(path) || !(await isNewPost(id))) {
     return NextResponse.json({ error: "not a new post" }, { status: 400 });
   }
+
+  // The blog list and post pages are cached (PUBLIC_CACHE.blogs): show the new post right away.
+  revalidateTag("blogs", { expire: 0 });
 
   // Blog posts are Georgian only, so only the default-locale URLs are submitted.
   const urls = [path, "/blogs"].map((p) => absoluteUrl(p, routing.defaultLocale));

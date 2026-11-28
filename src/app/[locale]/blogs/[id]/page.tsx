@@ -1,4 +1,5 @@
 import { getBlog } from "@/api/blogs";
+import { apiErrorStatus } from "@/api/publicApi";
 import type { Blog } from "@/lib/types/blog";
 import { formatDate } from "@/utills/helpers/formatDate";
 import { getReadTime } from "@/utills/helpers/getReadTime";
@@ -65,8 +66,12 @@ export default async function BlogPage({ params }: Props) {
 
   try {
     blog = await getBlog(id);
-  } catch {
-    notFound();
+  } catch (err) {
+    // Only a real "no such post" is a 404. A busy or rate-limited API (429, 5xx, timeout) throws
+    // instead, so the visitor gets the error page and Google retries later rather than dropping the URL.
+    const status = apiErrorStatus(err);
+    if (status === 404 || status === 400) notFound();
+    throw err;
   }
 
   const dateTime = toIso(blog.createdAt) ?? "";

@@ -44,7 +44,7 @@ export default function SubjectPicker({
   };
 
   return (
-    <div className="mx-auto w-full pb-24 font-georgian md:pb-0">
+    <div className="mx-auto w-full font-georgian">
       <div className="mb-4 hidden md:flex md:justify-center">
         <StartExamButton
           disabled={!selected.length}

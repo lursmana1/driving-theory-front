@@ -2,8 +2,11 @@
 
 import { useEffect } from "react";
 
-/** Drop in your image or GIF path or URL. */
-export const NOT_FOUND_IMAGE_SRC = "/gif/wrongturngif.gif";
+/**
+ * The "wrong turn" animation as a muted looping video (WebM 25 KB / MP4 46 KB + 7 KB poster)
+ * instead of the 323 KB GIF; same frames. Files: public/gif/wrongturn.{webm,mp4,jpg}.
+ */
+const NOT_FOUND_VIDEO = "/gif/wrongturn";
 
 type NotFoundViewProps = {
   title: string;
@@ -25,11 +28,20 @@ export default function NotFoundView({ title, backLabel }: NotFoundViewProps) {
 
   return (
     <main className="section flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">
-      <img
-        src={NOT_FOUND_IMAGE_SRC}
-        alt={title}
-        className="mb-8 h-72 w-full max-w-2xl object-fill sm:h-80"
-      />
+      <video
+        width={220}
+        height={165}
+        poster={`${NOT_FOUND_VIDEO}.jpg`}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden
+        className="mb-8 h-72 w-full max-w-2xl object-fill motion-reduce:hidden sm:h-80"
+      >
+        <source src={`${NOT_FOUND_VIDEO}.webm`} type="video/webm" />
+        <source src={`${NOT_FOUND_VIDEO}.mp4`} type="video/mp4" />
+      </video>
       <h1 className="font-georgian text-2xl font-semibold text-fg sm:text-3xl">
         {title}
       </h1>

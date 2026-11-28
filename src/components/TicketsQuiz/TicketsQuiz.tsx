@@ -163,11 +163,7 @@ export default function TicketQuiz({
             <div className="mt-4">
               <AiTutorText
                 key={qId}
-                // A "Hello!" after every question reads oddly mid-lesson.
-                text={aiTutorText.replace(
-                  /^(?:გამარჯობა|hello|hi|привет|здравствуйте)[!,.]?\s*/iu,
-                  "",
-                )}
+                text={aiTutorText}
                 label={t("aiTutorShowText")}
                 defaultOpen
               />

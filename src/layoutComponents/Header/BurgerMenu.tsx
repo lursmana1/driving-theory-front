@@ -65,7 +65,7 @@ export default function BurgerMenu() {
         onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
         aria-expanded={menuOpen}
         aria-controls="mobile-menu"
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        aria-label={menuOpen ? tHeader("closeMenu") : tHeader("openMenu")}
         className={`relative z-60 flex h-10 w-10 shrink-0 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control transition-colors hover:bg-fg/5 lg:hidden`}
       >
         <span

@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import PravaLogo from "../../../public/images/jpg/pravaLogo.jpg";
 
 type ExamHeaderProps = {
@@ -11,6 +11,8 @@ type ExamHeaderProps = {
   mistakes: number;
   questionId: string | number;
   actions?: ReactNode;
+  /** Lets a running exam stop the logo link and ask first. */
+  onLogoClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
 const cellBase =
@@ -27,11 +29,17 @@ const ExamHeader = ({
   mistakes,
   questionId,
   actions,
+  onLogoClick,
 }: ExamHeaderProps) => {
   return (
     <div className="w-full min-w-0 flex justify-center mb-3 sm:mb-4">
       <div className="flex w-full min-w-0 items-stretch gap-1.5 sm:gap-2">
-        <Link href="/" className={logoCell} aria-label="prava.ge">
+        <Link
+          href="/"
+          className={logoCell}
+          aria-label="prava.ge"
+          onClick={onLogoClick}
+        >
           <Image
             src={PravaLogo}
             alt="prava.ge"

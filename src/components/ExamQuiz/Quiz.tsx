@@ -1,11 +1,15 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { PlanStepFinished } from "@/components/StudyPlan/PlanStepFinished";
+import { PlanConfirmSheet } from "@/components/StudyPlan/PlanPrimitives";
 import type { ExamQuestion } from "@/lib/types/exam";
 import type { CategoryExamRules } from "@/CONSTS/categories";
 import { EXAM_DURATION_SECONDS } from "@/CONSTS/QuizExamConstats";
 import { useExamQuiz } from "@/utills/helpers/hooks/exam";
+import { usePlanLeaveGuard } from "@/utills/helpers/hooks/usePlanLeaveGuard";
 
 import ExamCountDown from "../ExamCountDown/ExamCountDown";
 import ExamFooter from "../ExamFooter/ExamFooter";
@@ -44,6 +48,24 @@ export default function ExamQuiz({
     examRules,
     createdAt,
   );
+  const t = useTranslations("Exam");
+  const router = useRouter();
+  // Leave guard: once an answer is given and until the exam ends, Back,
+  // reload and the logo link ask first (the plan's day exam does the same).
+  // null = closed; "back" = Back was pressed; otherwise the link target.
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const running =
+    !exam.examEnded && !reviewing && exam.score + exam.mistake > 0;
+  const guard = usePlanLeaveGuard(running, () => setLeaveTarget("back"));
+  const stay = useCallback(() => setLeaveTarget(null), []);
+  const leave = () => {
+    const target = leaveTarget;
+    setLeaveTarget(null);
+    guard.leave(() => {
+      if (target === "back") window.history.back();
+      else if (target) router.push(target);
+    });
+  };
 
   if (!exam.safeQuestions.length || !exam.q) return null;
 
@@ -93,6 +115,11 @@ export default function ExamQuiz({
           correct={exam.score}
           mistakes={exam.mistake}
           questionId={q.id}
+          onLogoClick={(event) => {
+            if (!running) return;
+            event.preventDefault();
+            setLeaveTarget("/");
+          }}
         />
       </div>
 
@@ -159,6 +186,16 @@ export default function ExamQuiz({
             isGuest={!attemptId}
           />
         )}
+
+      <PlanConfirmSheet
+        open={leaveTarget != null}
+        title={t("leaveTitle")}
+        body={t("leaveBody")}
+        stayLabel={t("leaveStay")}
+        leaveLabel={t("leaveGo")}
+        onStay={stay}
+        onLeave={leave}
+      />
     </div>
   );
 }

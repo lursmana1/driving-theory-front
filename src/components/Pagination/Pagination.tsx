@@ -38,6 +38,7 @@ export default function Pagination({
   hash,
 }: PaginationProps) {
   const t = useTranslations("Profile");
+  const tA = useTranslations("A11y");
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(Math.max(1, page), totalPages);
@@ -62,7 +63,7 @@ export default function Pagination({
       {currentPage <= 1 ? (
         <span
           aria-disabled="true"
-          aria-label="Previous page"
+          aria-label={tA("prevPage")}
           className={disabledNavClass}
         >
           <Icon name="chevronLeft" className="h-4 w-4" />
@@ -70,7 +71,7 @@ export default function Pagination({
       ) : (
         <Link
           href={pageHref(pathname, params, currentPage - 1, hash)}
-          aria-label="Previous page"
+          aria-label={tA("prevPage")}
           className={navClass}
         >
           <Icon name="chevronLeft" className="h-4 w-4" />
@@ -103,7 +104,7 @@ export default function Pagination({
       {currentPage >= totalPages ? (
         <span
           aria-disabled="true"
-          aria-label="Next page"
+          aria-label={tA("nextPage")}
           className={disabledNavClass}
         >
           <Icon name="chevronRight" className="h-4 w-4" />
@@ -111,7 +112,7 @@ export default function Pagination({
       ) : (
         <Link
           href={pageHref(pathname, params, currentPage + 1, hash)}
-          aria-label="Next page"
+          aria-label={tA("nextPage")}
           className={navClass}
         >
           <Icon name="chevronRight" className="h-4 w-4" />
@@ -122,7 +123,7 @@ export default function Pagination({
 
   if (layout === "table") {
     return (
-      <nav className="contents" aria-label="Pagination">
+      <nav className="contents" aria-label={tA("pagination")}>
         {rangeLabel}
         <div
           className={`${EXAM_HISTORY_PAGINATION_COL_SPAN} flex items-center justify-end`}
@@ -136,7 +137,7 @@ export default function Pagination({
   return (
     <nav
       className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4"
-      aria-label="Pagination"
+      aria-label={tA("pagination")}
     >
       <div className="text-center sm:text-left">{rangeLabel}</div>
       <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">

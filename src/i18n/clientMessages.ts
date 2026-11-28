@@ -11,7 +11,9 @@ import type { AbstractIntlMessages } from "next-intl";
  * (or to the route layout), otherwise it renders the raw key.
  */
 export const CLIENT_NAMESPACES = [
+  "A11y",
   "Auth",
+  "ErrorPage",
   "Exam",
   "Header",
   "Notifications",

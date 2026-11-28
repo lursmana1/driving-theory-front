@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Blog } from "@/lib/types/blog";
 import { formatDate } from "@/utills/helpers/formatDate";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 const BlogIntroduction = async ({
   id,
@@ -12,6 +12,7 @@ const BlogIntroduction = async ({
   createdAt,
 }: Blog) => {
   const locale = await getLocale();
+  const t = await getTranslations("Blogs");
   return (
     <article className="flex flex-col sm:flex-row gap-6 py-6 border-b border-line last:border-b-0 first:pt-0">
       <div className="shrink-0 w-full sm:w-[35%] sm:max-w-[280px] aspect-4/3 relative rounded-control overflow-hidden bg-surface-sunken">
@@ -47,7 +48,7 @@ const BlogIntroduction = async ({
           href={`/blogs/${id}`}
           className="self-start text-danger hover:text-danger font-medium text-sm transition-colors"
         >
-          მეტის წაკითხვა
+          {t("readMore")}
         </Link>
       </div>
     </article>
