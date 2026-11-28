@@ -1,9 +1,9 @@
 "use client";
 
-import { Select } from "antd";
 import type { KeyboardEvent } from "react";
+import NativeSelect from "@/components/ui/NativeSelect";
 import RouteLegend from "./RouteLegend";
-import { badgeClass, chipClass, panelLabelClass, selectBoxClass } from "./classes";
+import { badgeClass, chipClass, panelLabelClass } from "./classes";
 import type { ViewerCity, ViewerGroup, ViewerLabels, ViewerRoute } from "./types";
 
 type Props = {
@@ -44,34 +44,26 @@ export default function RouteSidePanel({
       <div className="flex gap-2 lg:flex-col lg:gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className={panelLabelClass}>{labels.pickCity}</span>
-          <div className={selectBoxClass}>
-            <Select
-              size="large"
-              aria-label={labels.pickCity}
-              className="h-10! w-full"
-              popupMatchSelectWidth={false}
-              listHeight={420}
-              value={city}
-              onChange={onPickCity}
-              options={cities.map((c) => ({ value: c.slug, label: c.name }))}
-            />
-          </div>
+          <NativeSelect
+            size="md"
+            ariaLabel={labels.pickCity}
+            value={city}
+            onChange={onPickCity}
+            options={cities.map((c) => ({ value: c.slug, label: c.name }))}
+          />
         </div>
 
         {groups.length > 1 ? (
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className={panelLabelClass}>{labels.pickCategory}</span>
-            <div className={`${selectBoxClass} lg:hidden`}>
-              <Select
-                size="large"
-                aria-label={labels.pickCategory}
-                className="h-10! w-full"
-                popupMatchSelectWidth={false}
-                value={group}
-                onChange={onPickGroup}
-                options={groups.map((g) => ({ value: g.key, label: g.label }))}
-              />
-            </div>
+            <NativeSelect
+              size="md"
+              className="lg:hidden"
+              ariaLabel={labels.pickCategory}
+              value={group}
+              onChange={onPickGroup}
+              options={groups.map((g) => ({ value: g.key, label: g.label }))}
+            />
             <div role="group" aria-label={labels.pickCategory} className="hidden flex-wrap gap-1.5 lg:flex">
               {groups.map((g) => (
                 <button

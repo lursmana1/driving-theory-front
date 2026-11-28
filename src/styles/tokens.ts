@@ -57,6 +57,8 @@ export const color = {
   accentSoft: palette.brand50,
   /** Text on an accent fill (`--color-on-accent`). */
   onAccent: palette.neutral0,
+  check: palette.brand500,
+  onCheck: palette.neutral0,
   secondary: palette.neutral800,
   success: palette.green500,
   danger: palette.red500,
@@ -85,6 +87,8 @@ export const darkColor = {
   accentStrong: "#8cb5de",
   /** Dark text on the light night accent (`--color-on-accent`), 7:1+. */
   onAccent: "#0b1118",
+  check: "#618bb6",
+  onCheck: palette.neutral0,
   success: "#5fb46b",
   danger: "#e8737b",
   warning: "#e0a93a",

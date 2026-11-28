@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Popover } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { getPathname, Link } from "@/i18n/navigation";
 import { signGroupHref } from "@/CONSTS/signGroups";
@@ -9,6 +8,7 @@ import type { SignLookup } from "@/lib/types/signs";
 import { splitSignRefs } from "@/utills/helpers/signLinks";
 import { loadSignLookup } from "./signLookup";
 import { useMediaQuery } from "@/utills/helpers/hooks/useMediaQuery";
+import Popover from "@/components/ui/Popover";
 
 
 type SignLinkedTextProps = {
@@ -63,7 +63,8 @@ export default function SignLinkedText({ text, tone = "light", exceptSlug }: Sig
           <Popover
             key={i}
             trigger={canHover ? "hover" : "click"}
-            placement="top"
+            buttonLabel={t("showSign", { number })}
+            buttonClassName={`inline cursor-pointer font-semibold underline decoration-dotted underline-offset-4 ${linkClass}`}
             content={
               <div className="flex w-56 flex-col items-center gap-2 text-center">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static SVG sign */}
@@ -90,13 +91,7 @@ export default function SignLinkedText({ text, tone = "light", exceptSlug }: Sig
               </div>
             }
           >
-            <button
-              type="button"
-              aria-label={t("showSign", { number })}
-              className={`inline cursor-pointer font-semibold underline decoration-dotted underline-offset-4 ${linkClass}`}
-            >
-              {part.text}
-            </button>
+            {part.text}
           </Popover>
         );
       })}

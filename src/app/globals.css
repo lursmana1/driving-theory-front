@@ -127,6 +127,9 @@
   --color-accent-soft: var(--brand-50);
   --color-accent-muted: var(--brand-100);
   --color-on-accent: var(--neutral-0);
+  /* checked checkbox (same as the antd one it replaced: accent fill, white tick) */
+  --color-check: var(--brand-500);
+  --color-on-check: var(--neutral-0);
   /* Large brand areas (plan hero, profile banner): the accent on light, a
      deep road-sign blue with light text on dark (a light-blue panel glares). */
   --color-hero: var(--brand-500);
@@ -205,6 +208,8 @@
   --color-accent-soft: #15263a;
   --color-accent-muted: #1e3550;
   --color-on-accent: #0b1118;
+  --color-check: #618bb6;
+  --color-on-check: var(--neutral-0);
   --color-hero: var(--brand-700);
   --color-hero-strong: var(--brand-800);
   --color-on-hero: #e6eaf0;
@@ -301,9 +306,8 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"]:not([aria-disabled="true"]),
-  label.ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),
-  .ant-select:not(.ant-select-disabled) .ant-select-selector,
-  .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
   a[href] {
     cursor: pointer;
   }
@@ -311,6 +315,8 @@
   /* Phones (iOS Safari): no double-tap zoom or tap delay on controls, no grey tap flash. */
   button,
   a[href],
+  select,
+  label:has(> input[type="checkbox"]),
   [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -569,7 +575,39 @@
   min-height: 0;
   padding: 0;
 }
-/* ant */
-.ant-checkbox {
-  flex-shrink: 0 !important;
+
+/* Checkbox styled like the antd one it replaced: 16 px box, 6 px corners, brand fill + tick. */
+.ui-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.ui-checkbox:hover {
+  border-color: var(--color-accent);
+}
+.ui-checkbox:checked {
+  border-color: var(--color-check);
+  background-color: var(--color-check);
+}
+.ui-checkbox::before {
+  content: "";
+  width: 0.357rem;
+  height: 0.571rem;
+  margin-top: -0.0625rem;
+  border: solid var(--color-on-check);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.1s;
+}
+.ui-checkbox:checked::before {
+  transform: rotate(45deg) scale(1);
 }

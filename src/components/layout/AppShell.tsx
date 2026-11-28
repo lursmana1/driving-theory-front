@@ -10,8 +10,16 @@ import { ensureTheme } from "@/utills/helpers/theme";
 /** antd theme provider in its own chunk: pages without antd never download antd's runtime. */
 const AntdTheme = dynamic(() => import("./AntdTheme"));
 
-/** Routes that render no antd component. */
-const NO_ANTD_PATHS = new Set(["/"]);
+/**
+ * The only routes that render antd components (prefix match): the auth forms (antd Form) and the
+ * admin blog editor. Everything else uses the browser's own elements via `src/components/ui/`,
+ * so it never downloads antd (~100 KB gzip).
+ */
+const ANTD_PATH_PREFIXES = ["/auth", "/createblog"];
+
+function usesAntd(pathname: string): boolean {
+  return ANTD_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 export function AppShell({
   children,
@@ -36,11 +44,7 @@ export function AppShell({
   return (
     <>
       {!isMinimalChrome && <Header />}
-      {NO_ANTD_PATHS.has(pathname) ? (
-        children
-      ) : (
-        <AntdTheme>{children}</AntdTheme>
-      )}
+      {usesAntd(pathname) ? <AntdTheme>{children}</AntdTheme> : children}
       <ServiceWorkerRegister />
     </>
   );

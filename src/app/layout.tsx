@@ -9,14 +9,19 @@ import { color, darkColor } from "@/styles/tokens";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
 
+// Fallback only (Noto Sans Georgian covers Georgian + Latin): not preloaded, so it is
+// downloaded only if a page really needs one of its glyphs.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  preload: false,
 });
 
+// Only small number labels use it: not worth a preload on every first visit.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 const notoSansGeorgian = Noto_Sans_Georgian({
