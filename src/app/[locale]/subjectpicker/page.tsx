@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { getCategoriesServer } from "@/api/categoriesServer";
-import { resolveCategoryId } from "@/CONSTS/categories";
+import { licenseCategories, resolveCategoryId } from "@/CONSTS/categories";
 import CategoryPickerBar from "@/components/categoryComponents/CategoryPickerBar/CategoryPickerBar";
 import StatsRefreshListener from "@/components/SubjectPicker/StatsRefreshListener";
 import SubjectPickerContent from "@/components/SubjectPicker/SubjectPickerContent";
@@ -17,6 +17,20 @@ type SubjectPickerPageProps = {
   params: Promise<{ locale: string }>;
   searchParams?: Promise<SearchParamsRecord>;
 };
+
+/** Same chip names and order as /tickets and /plan („B, B1“, A first). */
+function withLocalNames(
+  categories: Awaited<ReturnType<typeof getCategoriesServer>>,
+) {
+  const order = new Map(licenseCategories.map((c, i) => [c.id, i]));
+  const rank = (id: number) => order.get(id) ?? licenseCategories.length;
+  return categories
+    .map((c) => {
+      const local = licenseCategories.find((l) => l.id === c.id);
+      return local ? { ...c, name: local.name } : c;
+    })
+    .sort((a, b) => rank(a.id) - rank(b.id));
+}
 
 export async function generateMetadata({ params }: SubjectPickerPageProps) {
   const { locale } = await params;
@@ -38,13 +52,13 @@ export default async function SubjectPickerPage({
   let categoriesError = false;
 
   try {
-    categories = await getCategoriesServer();
+    categories = withLocalNames(await getCategoriesServer());
   } catch {
     categoriesError = true;
   }
 
+  const t = await getTranslations("SubjectPicker");
   if (categoriesError) {
-    const t = await getTranslations("SubjectPicker");
     return (
       <div className="section py-16 text-center text-fg-subtle">
         {t("loadError")}
@@ -53,8 +67,15 @@ export default async function SubjectPickerPage({
   }
 
   return (
-    <div className="section flex flex-col gap-5 bg-surface-muted py-6 sm:gap-6 sm:py-8">
+    <div className="section flex flex-col gap-5 bg-surface-muted pt-6 pb-28 sm:gap-6 sm:pt-8 md:pb-8">
+      {/* pb-28 on phones: room for the fixed start bar, at the page end (not between the card and the banner). */}
       <StatsRefreshListener />
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold text-fg sm:text-3xl">
+          {t("heading")}
+        </h1>
+        <p className="text-sm text-fg-muted sm:text-base">{t("intro")}</p>
+      </header>
       <CategoryPickerBar
         categories={categories}
         activeCategoryId={categoryId}

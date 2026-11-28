@@ -77,7 +77,7 @@ export function QuestionAudioButton({
       title={playing ? stopLabel : listenLabel}
       aria-label={playing ? stopLabel : listenLabel}
       aria-pressed={playing}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border transition focus:outline-none focus-visible:ring-2 ${TONE_CLASS[tone]} ${
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full border transition after:absolute after:-inset-1 focus:outline-none focus-visible:ring-2 ${TONE_CLASS[tone]} ${
         labeled
           ? "h-8 gap-1.5 px-2.5 text-xs font-semibold sm:px-3"
           : compact

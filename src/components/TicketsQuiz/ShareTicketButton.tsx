@@ -61,7 +61,7 @@ export function ShareTicketButton({
       onClick={share}
       aria-label={copied ? t("linkCopied") : t("shareTicket")}
       title={copied ? t("linkCopied") : t("shareTicket")}
-      className="flex h-8 w-8 items-center justify-center rounded-full bg-stage-fg/25 text-stage-fg transition hover:bg-stage-fg/40"
+      className="relative flex h-8 w-8 items-center after:absolute after:-inset-1 justify-center rounded-full bg-stage-fg/25 text-stage-fg transition hover:bg-stage-fg/40"
     >
       <LineIcon name={copied ? "check" : "link"} className="h-4 w-4" />
       <span aria-live="polite" className="sr-only">

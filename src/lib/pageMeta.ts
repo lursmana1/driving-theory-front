@@ -110,5 +110,7 @@ export async function pageMeta(
     locale: options.locale,
     titleAbsolute: page === "home",
     index: options.index ?? !NOINDEX.has(page),
+    // The blog list shows Georgian-only posts: /en and /ru copies point to the Georgian list.
+    defaultLocaleOnly: page === "blogs",
   });
 }

@@ -63,6 +63,7 @@ export default function ForgotPasswordForm() {
     <AuthCard title={t("forgotTitle")} intro={t("forgotIntro")}>
       <Form
         layout="vertical"
+        noValidate
         validateTrigger="onBlur"
         onFinish={onFinish}
         onValuesChange={() => {

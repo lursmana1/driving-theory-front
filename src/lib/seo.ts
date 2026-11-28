@@ -63,7 +63,8 @@ type MetadataInput = {
   image?: { url: string; width?: number; height?: number; alt?: string };
   /**
    * Content that exists in Georgian only (blog posts): the canonical is the Georgian URL on every
-   * locale and no en/ru alternates are announced, so /en and /ru copies don't count as duplicates.
+   * locale, no en/ru alternates are announced and the /en and /ru copies are noindex, so they
+   * don't count as duplicates (the pages stay reachable).
    */
   defaultLocaleOnly?: boolean;
 };
@@ -71,6 +72,15 @@ type MetadataInput = {
 /** Drops a trailing "| prava.ge" an editor typed into a title; the site suffix is added once below. */
 const stripSiteSuffix = (value?: string) =>
   value?.replace(/\s*[|·—–-]\s*prava\.ge\s*$/i, "").trim() || undefined;
+
+/** Search results cut descriptions at ~160 characters: end on a whole word with „…“ instead. */
+const DESCRIPTION_MAX = 160;
+function clampDescription(value: string): string {
+  if (value.length <= DESCRIPTION_MAX) return value;
+  const cut = value.slice(0, DESCRIPTION_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 100 ? cut.slice(0, space) : cut).replace(/[\s,.:;—–-]+$/, "")}…`;
+}
 
 export const buildMetadata = ({
   title: rawTitle,
@@ -86,9 +96,12 @@ export const buildMetadata = ({
 }: MetadataInput = {}): Metadata => {
   const title = stripSiteSuffix(rawTitle);
   const loc = asLocale(locale);
+  const indexable = index && !(defaultLocaleOnly && loc !== routing.defaultLocale);
   const canonical = absoluteUrl(path, defaultLocaleOnly ? routing.defaultLocale : loc);
   const shareImage = image?.url ?? shareImageUrl();
-  const resolvedDescription = description ?? siteMetadata.description;
+  const resolvedDescription = clampDescription(
+    description ?? siteMetadata.description,
+  );
   const fullTitle = title
     ? titleAbsolute
       ? title
@@ -119,7 +132,7 @@ export const buildMetadata = ({
     creator: siteMetadata.creator,
     authors: [{ name: siteMetadata.creator }],
     robots: isCanonicalHost()
-      ? index
+      ? indexable
         ? { index: true, follow: true }
         : { index: false, follow: true }
       : { index: false, follow: false },

@@ -50,6 +50,7 @@ export default function RegisterForm() {
     <Form
       form={form}
       layout="vertical"
+      noValidate
       validateTrigger="onBlur"
       onFinish={onFinish}
       onValuesChange={() => {

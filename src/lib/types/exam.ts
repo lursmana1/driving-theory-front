@@ -28,12 +28,14 @@ export function getQuestionAudioUrl(q: ExamQuestion): string | null {
   return url.length > 0 ? url : null;
 }
 
-/** Resolve tutor text whether API sent snake_case or camelCase. */
+/** The tutor opens with a greeting; a "Hello!" before every ticket reads oddly. */
+export const TUTOR_GREETING = /^(?:გამარჯობა|hello|hi|привет|здравствуйте)[!,.]?\s*/iu;
+
+/** Resolve tutor text whether API sent snake_case or camelCase, minus the greeting. */
 export function getAiTutorText(q: ExamQuestion): string {
   const raw = q.ai_tutor ?? q.aiTutor;
   if (typeof raw !== "string") return "";
-  const s = raw.trim();
-  return s;
+  return raw.trim().replace(TUTOR_GREETING, "");
 }
 
 export type QuestionsResponse = {

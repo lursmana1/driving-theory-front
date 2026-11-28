@@ -80,7 +80,8 @@ export default function SignGrid({ signs, labelOf, selected, onSelect }: SignGri
                     className="h-full w-full object-contain"
                   />
                 </span>
-                <span className="mt-2 line-clamp-3 wrap-anywhere text-sm font-medium leading-5 text-fg">{label}</span>
+                {/* break-words: long Georgian words only break when they cannot fit at all; the smaller phone size lets most of them fit whole */}
+                <span className="mt-2 line-clamp-4 break-words text-xs font-medium leading-4 text-fg sm:line-clamp-3 sm:text-sm sm:leading-5">{label}</span>
               </button>
               {/* the explanation, for search engines; shown in the panel below */}
               <div hidden>

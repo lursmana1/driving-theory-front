@@ -42,7 +42,7 @@ export default function SignTile({ sign, label, href, priority = false }: SignTi
           decoding="async"
         />
       </span>
-      <span className="line-clamp-3 min-w-0 flex-1 wrap-anywhere text-sm font-medium leading-5 text-fg sm:mt-3 sm:line-clamp-2 sm:min-h-10 sm:flex-none">
+      <span className="line-clamp-3 min-w-0 flex-1 break-words text-sm font-medium leading-5 text-fg sm:mt-3 sm:line-clamp-2 sm:min-h-10 sm:flex-none">
         {label}
       </span>
     </Link>

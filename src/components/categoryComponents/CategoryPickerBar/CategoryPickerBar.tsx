@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { Category } from "@/lib/types/category";
 import { getCategoryIconSrc } from "@/CONSTS/categoryAssets";
@@ -45,6 +46,7 @@ export default function CategoryPickerBar({
 }: CategoryPickerBarProps) {
   const gutter = GUTTERS[inCard ? "card" : "page"];
   const router = useRouter();
+  const tA = useTranslations("A11y");
   const [isPending, startTransition] = useTransition();
   const trackRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
@@ -83,7 +85,7 @@ export default function CategoryPickerBar({
     >
       <button
         type="button"
-        aria-label="Previous categories"
+        aria-label={tA("prevCategories")}
         onClick={() => scrollByStep("left")}
         className={`${arrowClass} ${gutter.left}`}
       >
@@ -92,7 +94,7 @@ export default function CategoryPickerBar({
 
       <button
         type="button"
-        aria-label="Next categories"
+        aria-label={tA("nextCategories")}
         onClick={() => scrollByStep("right")}
         className={`${arrowClass} ${gutter.right}`}
       >
@@ -102,7 +104,7 @@ export default function CategoryPickerBar({
       <div
         ref={trackRef}
         role="tablist"
-        aria-label="License category"
+        aria-label={tA("licenseCategory")}
         className={`flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth py-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden ${gutter.track}`}
       >
         {categories.map((cat) => {

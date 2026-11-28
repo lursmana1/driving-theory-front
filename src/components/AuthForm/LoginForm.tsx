@@ -42,6 +42,7 @@ export default function LoginForm() {
     <Form
       form={form}
       layout="vertical"
+      noValidate
       validateTrigger="onBlur"
       onFinish={onFinish}
       onValuesChange={() => {

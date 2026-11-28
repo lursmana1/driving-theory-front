@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import Image from "next/image";
@@ -19,6 +19,7 @@ export default function LocaleSwitcher({
   className?: string;
 }) {
   const locale = useLocale();
+  const t = useTranslations("Header");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -42,8 +43,8 @@ export default function LocaleSwitcher({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label="Select language"
-        className="flex items-center gap-2 rounded-control border border-line bg-surface/60 px-2.5 py-1.5 text-fg transition-colors hover:border-line-strong hover:bg-surface sm:px-3 sm:py-2"
+        aria-label={t("selectLanguage")}
+        className="relative flex items-center gap-2 rounded-control border border-line bg-surface/60 px-2.5 py-1.5 after:absolute after:-inset-1.5 text-fg transition-colors hover:border-line-strong hover:bg-surface sm:px-3 sm:py-2"
       >
         <Image
           src={current.flag}

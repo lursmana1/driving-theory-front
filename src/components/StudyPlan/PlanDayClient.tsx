@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/UserContext";
 import {
   forgetPlanPreview,
@@ -244,6 +244,13 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     [index, fixMistake],
   );
 
+  // No plan at all (a guest who opened a day link): the picker is on /plan.
+  const router = useRouter();
+  const noPlan = ready && !unreachable && !plan;
+  useEffect(() => {
+    if (noPlan) router.replace("/plan");
+  }, [noPlan, router]);
+
   // Anonymous funnel event, once per day turning done in this page.
   const eventDay = request.data?.[1].days[index];
   const dayNowDone = plan && eventDay ? isDayDone(plan, eventDay) : null;
@@ -260,7 +267,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     wasDayDone.current = dayNowDone;
   }, [dayNowDone, index, dayCount, mode]);
 
-  if (!ready) return <ProfileSectionSpinner label={t("loading")} />;
+  if (!ready || noPlan) return <ProfileSectionSpinner label={t("loading")} />;
   if (unreachable) {
     return (
       <Shell>

@@ -3,6 +3,7 @@ import { routing } from "@/i18n/routing";
 import { licenseCategories } from "@/CONSTS/categories";
 import { getSubjectIds } from "@/CONSTS/subjects";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import { ssrApiKeyHeader } from "@/lib/ssrApiKey";
 import { BLOGS_PAGE_SIZE } from "@/CONSTS/pagination";
 import { absoluteUrl, languageAlternates } from "@/lib/seo";
 import { siteMetadata } from "@/lib/site-metadata";
@@ -55,6 +56,11 @@ export const ROBOTS_DISALLOW = [
   "/*/createleaderboard",
 ];
 
+/** Blog pages are Georgian only: their /en and /ru copies are noindex, so no alternates. */
+function isGeorgianOnly(href: string): boolean {
+  return href === "/blogs" || href.startsWith("/blogs?") || href.startsWith("/blogs/");
+}
+
 export function sitemapEntry(
   href: string,
   extra: Pick<MetadataRoute.Sitemap[number], "changeFrequency" | "priority" | "lastModified">,
@@ -78,7 +84,7 @@ async function fetchCategoryIds(): Promise<number[]> {
   try {
     const res = await fetch(`${base}/categories`, {
       next: { revalidate: 3600 },
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...ssrApiKeyHeader() },
     });
     if (!res.ok) return fallback;
     const payload: unknown = await res.json();
@@ -136,7 +142,7 @@ async function fetchBlogSitemap(): Promise<{
         `${base}/blogs?page=${page}&size=${BLOGS_PAGE_SIZE}`,
         {
           next: { revalidate: 3600 },
-          headers: { Accept: "application/json" },
+          headers: { Accept: "application/json", ...ssrApiKeyHeader() },
         },
       );
       if (!res.ok) break;
@@ -191,12 +197,14 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     .map((id) => ({ href: signGroupHref(id), changeFrequency: "monthly", priority: 0.7 }));
 
   return [
-    ...STATIC_SITEMAP_PATHS.map((item) => sitemapEntry(item.href, item)),
+    ...STATIC_SITEMAP_PATHS.map((item) =>
+      sitemapEntry(item.href, item, !isGeorgianOnly(item.href)),
+    ),
     ...cityRouteSitemap(),
     ...signGroupPaths.map((item) => sitemapEntry(item.href, item)),
     ...ticketPaths.map((item) => sitemapEntry(item.href, item)),
     ...subjectPaths.map((item) => sitemapEntry(item.href, item)),
-    ...blogListPaths.map((item) => sitemapEntry(item.href, item)),
+    ...blogListPaths.map((item) => sitemapEntry(item.href, item, false)),
     ...blogSitemap.posts.map((item) => ({
       ...sitemapEntry(
         item.href,

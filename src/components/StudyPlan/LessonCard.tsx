@@ -1,12 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import SignLinkedText from "@/components/Signs/SignLinkedText";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { QuestionAudioButton } from "@/components/QuestionAudio/QuestionAudioButton";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import type { LessonCard as LessonCardData } from "@/lib/types/studyPlan";
+import { lessonCardContent } from "@/utills/helpers/lessonCardText";
 
 type LessonCardProps = {
   card: LessonCardData;
@@ -30,7 +31,8 @@ export function LessonCard({
 }: LessonCardProps) {
   const t = useTranslations("StudyPlan");
   const count = card.questionIds.length;
-  const text = card.tutor ?? card.body;
+  const locale = useLocale();
+  const { text, audio } = lessonCardContent(card, locale);
 
   return (
     <article className="overflow-hidden rounded-card border border-line bg-surface shadow-raised">
@@ -57,10 +59,10 @@ export function LessonCard({
           )}
           <h2 className="text-xl font-bold text-fg">{card.title}</h2>
         </div>
-        {card.audio && (
+        {audio && (
           <QuestionAudioButton
             id={`card-audio-${card.id}`}
-            src={card.audio}
+            src={audio}
             size="labeled"
             tone="surface"
             label={t("cardListen")}
@@ -73,7 +75,7 @@ export function LessonCard({
         )}
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-fg-subtle">
-            {t("cardTickets", { count })}
+            {t(card.kind === "rule" ? "cardTicketsRule" : "cardTickets", { count })}
           </p>
           <button
             type="button"
