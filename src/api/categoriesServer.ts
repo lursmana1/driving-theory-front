@@ -1,22 +1,27 @@
 import { cache } from "react";
-import { getServerBaseApi } from "@/api/ServerBaseApi";
+import { getLocale } from "next-intl/server";
+import { PUBLIC_CACHE, publicApiGet } from "@/api/publicApi";
 import {
   normalizeCategoryDetail,
   normalizeCategoryList,
 } from "@/api/categories";
 import type { Category, CategoryWithSubjects } from "@/lib/types/category";
 
-/** Server Components only. Forwards cookies and the request locale. */
+/** Server Components only. Public data, cached per locale (PUBLIC_CACHE). */
 export const getCategoriesServer = cache(async (): Promise<Category[]> => {
-  const api = await getServerBaseApi();
-  const res = await api.get<Category[]>("/categories");
-  return normalizeCategoryList(res.data);
+  const rows = await publicApiGet<Category[]>("/categories", {
+    locale: await getLocale(),
+    cache: PUBLIC_CACHE.categories,
+  });
+  return normalizeCategoryList(rows);
 });
 
 export const getCategoryByIdServer = cache(
   async (id: number, locale?: string): Promise<CategoryWithSubjects> => {
-    const api = await getServerBaseApi();
-    const res = await api.get<CategoryWithSubjects>(`/categories/${id}`);
-    return normalizeCategoryDetail(res.data, locale);
+    const row = await publicApiGet<CategoryWithSubjects>(`/categories/${id}`, {
+      locale: locale ?? (await getLocale()),
+      cache: PUBLIC_CACHE.categories,
+    });
+    return normalizeCategoryDetail(row, locale);
   },
 );

@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
+import { ssrApiKeyHeader } from "@/lib/ssrApiKey";
 
 /** Server-side API. Forwards request cookies and Accept-Language to backend. Use in Server Components only. */
 export async function getServerBaseApi(): Promise<AxiosInstance> {
@@ -27,6 +28,7 @@ export async function getServerBaseApi(): Promise<AxiosInstance> {
     headers: {
       "Content-Type": "application/json",
       "Accept-Language": acceptLanguage,
+      ...ssrApiKeyHeader(),
       ...(cookieHeader ? { Cookie: cookieHeader } : {}),
     },
   });

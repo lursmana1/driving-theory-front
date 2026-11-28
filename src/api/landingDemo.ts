@@ -1,10 +1,9 @@
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
-import type { ExamQuestion } from "@/lib/types/exam";
+import { ssrApiKeyHeader } from "@/lib/ssrApiKey";
+import { getAiTutorText, type ExamQuestion } from "@/lib/types/exam";
 
 /** Real ticket shown in the landing hero (red / blue car at crossing paths). */
 export const LANDING_DEMO_QUESTION_ID = 13;
-
-const GREETING = /^(?:გამარჯობა|hello|hi|привет|здравствуйте)[!,.]?\s*/iu;
 
 export type LandingDemoQuestion = Pick<
   ExamQuestion,
@@ -27,7 +26,7 @@ export async function getLandingDemoQuestion(
   try {
     const res = await fetch(
       `${base}/questions/${LANDING_DEMO_QUESTION_ID}?lang=${locale}`,
-      { next: { revalidate: 86400 } },
+      { next: { revalidate: 86400 }, headers: ssrApiKeyHeader() },
     );
     if (!res.ok) return null;
     const q = (await res.json()) as ExamQuestion | null;
@@ -36,7 +35,7 @@ export async function getLandingDemoQuestion(
       (a): a is string => typeof a === "string" && a.trim().length > 0,
     );
     if (answers.length < 2) return null;
-    const ai = (q.ai_tutor ?? q.aiTutor ?? "").trim().replace(GREETING, "");
+    const ai = getAiTutorText(q);
     return {
       id: q.id,
       question: q.question,

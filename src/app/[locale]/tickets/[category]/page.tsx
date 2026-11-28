@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { getTicketQuestions } from "@/api/questions";
+import { apiErrorStatus } from "@/api/publicApi";
 import { getCategoryById, licenseCategories } from "@/CONSTS/categories";
 import { getSubjectName, isKnownSubjectId } from "@/CONSTS/subjects";
 import { TICKETS_PAGE_SIZE } from "@/CONSTS/pagination";
@@ -97,8 +98,6 @@ export default async function TicketsCategoryPage({
 
   let questions: ExamQuestion[] = [];
   let pagination = { page: 1, total: 0 };
-  let questionsUnavailable = false;
-
   try {
     const result = await getTicketQuestions({
       locale,
@@ -110,8 +109,10 @@ export default async function TicketsCategoryPage({
     });
     questions = result.questions;
     pagination = { page: result.page, total: result.total };
-  } catch {
-    questionsUnavailable = true;
+  } catch (err) {
+    // A ticket link with an unknown id shows "not found" below. Anything else (API down) goes to
+    // the error page with status 500, so Google never indexes an empty tickets page as a real one.
+    if (!(questionId && apiErrorStatus(err) === 404)) throw err;
   }
 
   const listingHeading = listing.subjectName
@@ -160,11 +161,7 @@ export default async function TicketsCategoryPage({
         activeCategoryId={categoryId}
       />
 
-      {questionsUnavailable && (
-        <p className="text-center text-fg-subtle">{t("loadError")}</p>
-      )}
-
-      {!questionsUnavailable && questionId && questions.length === 0 && (
+      {questionId && questions.length === 0 && (
         <p className="text-center text-fg-subtle">
           {t("questionNotFound", { id: questionId })}
         </p>
@@ -199,7 +196,7 @@ export default async function TicketsCategoryPage({
             />
           </div>
 
-          {!questionsUnavailable && questions.length > 0 && (
+          {questions.length > 0 && (
             <p className="text-sm text-fg-subtle">{t("audioHint")}</p>
           )}
 

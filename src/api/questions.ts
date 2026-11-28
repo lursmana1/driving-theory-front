@@ -1,4 +1,4 @@
-import { getServerBaseApi } from "@/api/ServerBaseApi";
+import { PUBLIC_CACHE, publicApiGet } from "@/api/publicApi";
 import type { ExamQuestion, QuestionsResponse } from "@/lib/types/exam";
 
 export type TicketQuestionsResult = {
@@ -19,18 +19,20 @@ type TicketQuestionsParams = {
 export async function getTicketQuestions(
   params: TicketQuestionsParams,
 ): Promise<TicketQuestionsResult> {
-  const api = await getServerBaseApi();
+  // Cached for everyone (same tickets for every visitor), see PUBLIC_CACHE.
+  const opts = { locale: params.locale, cache: PUBLIC_CACHE.questions };
 
   if (params.questionId) {
-    const res = await api.get<ExamQuestion | null>(
+    const one = await publicApiGet<ExamQuestion | null>(
       `/questions/${params.questionId}`,
-      { params: { lang: params.locale } },
+      { ...opts, params: { lang: params.locale } },
     );
-    const questions = res.data ? [res.data] : [];
+    const questions = one ? [one] : [];
     return { questions, page: 1, total: questions.length };
   }
 
-  const res = await api.get<QuestionsResponse>("/questions", {
+  const questionsRes = await publicApiGet<QuestionsResponse>("/questions", {
+    ...opts,
     params: {
       category: params.categoryId,
       subjects: params.subjects,
@@ -39,7 +41,6 @@ export async function getTicketQuestions(
       lang: params.locale,
     },
   });
-  const questionsRes = res.data;
   const rawItems: unknown = questionsRes?.items ?? questionsRes;
   const questions = Array.isArray(rawItems)
     ? (rawItems as ExamQuestion[])
