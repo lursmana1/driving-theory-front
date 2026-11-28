@@ -9,6 +9,14 @@
         "ka": {
           "title": "სასწავლო სვლა ავტომაგისტრალზე",
           "body": "სასწავლო სვლა, როცა საჭესთან მოსწავლე ზის, ავტომაგისტრალზე აკრძალულია. აკრძალვა მის შესასვლელსა და გამოსასვლელზეც მოქმედებს."
+        },
+        "en": {
+          "title": "Learner driving on a motorway",
+          "body": "Learner driving, when a learner is at the wheel, is prohibited on a motorway, as well as at its entry and exit."
+        },
+        "ru": {
+          "title": "Учебная езда по автомагистрали",
+          "body": "Учебная езда, когда за рулём сидит обучаемый, запрещена на автомагистрали, а также на въезде на неё и съезде с неё."
         }
       },
       "questions": [
@@ -24,6 +32,14 @@
         "ka": {
           "title": "სასწავლო სვლა საცხოვრებელ ზონაში",
           "body": "საცხოვრებელ ზონასა და ქვეითთა ზონად გამოცხადებულ ადგილზე სასწავლო სვლა აკრძალულია. იქ ასევე არ შეიძლება გამჭოლი მოძრაობა და ჩართული ძრავით დგომა."
+        },
+        "en": {
+          "title": "Learner driving in a residential zone",
+          "body": "Learner driving is prohibited in residential and pedestrian zones. Through traffic and parking with the engine running are also not allowed there."
+        },
+        "ru": {
+          "title": "Учебная езда в жилой зоне",
+          "body": "В жилой и пешеходной зоне учебная езда запрещена. Там также нельзя сквозное движение и стоянка с работающим двигателем."
         }
       },
       "questions": [
