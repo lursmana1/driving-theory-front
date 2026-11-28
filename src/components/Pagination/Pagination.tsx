@@ -62,6 +62,7 @@ export default function Pagination({
     <div className="flex items-center justify-center gap-0.5 sm:justify-end sm:gap-1">
       {currentPage <= 1 ? (
         <span
+          role="link"
           aria-disabled="true"
           aria-label={tA("prevPage")}
           className={disabledNavClass}
@@ -103,6 +104,7 @@ export default function Pagination({
 
       {currentPage >= totalPages ? (
         <span
+          role="link"
           aria-disabled="true"
           aria-label={tA("nextPage")}
           className={disabledNavClass}

@@ -14,8 +14,6 @@ export const navButtonClass =
 /** Small uppercase label above a control in the desktop side panel. */
 export const panelLabelClass = "hidden text-xs font-semibold uppercase text-fg-subtle lg:block";
 
-/** Fixed-height box: antd's styles load lazily, and the unstyled Select is taller (CLS). */
-export const selectBoxClass = "h-10 overflow-hidden";
 
 export const infoCardClass = "rounded-card border border-line bg-surface p-5";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
 import type { Subject } from "@/lib/types/subject";
 import { Icon } from "@/components/Icon/Icon";
@@ -28,6 +27,10 @@ export function SubjectPickerTopics({
   }, [subjects]);
 
   const allChecked = selected.length === allIds.length && allIds.length > 0;
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+  // keep the subjects' own order, as the old checkbox group did
+  const toggle = (id: number) =>
+    onSelectedChange(allIds.filter((x) => (x === id ? !selectedSet.has(id) : selectedSet.has(x))));
 
   const filteredSubjects = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,26 +100,29 @@ export function SubjectPickerTopics({
           {filteredSubjects.length === 0 ? (
             <p className="px-2 py-6 text-center text-sm text-fg-subtle">{t("noTopicsFound")}</p>
           ) : (
-            <Checkbox.Group
-              value={selected}
-              onChange={(values) => onSelectedChange(values as number[])}
-              className="block w-full [&_.ant-checkbox-wrapper]:flex! [&_.ant-checkbox-wrapper]:gap-2.5! [&_.ant-checkbox]:mt-0.5! [&_.ant-checkbox+span]:min-w-0 [&_.ant-checkbox+span]:flex-1 [&_.ant-checkbox-checked_.ant-checkbox-inner]:border-success! [&_.ant-checkbox-checked_.ant-checkbox-inner]:bg-success! [&_.ant-checkbox-inner]:rounded-xs! [&_.ant-checkbox-wrapper]:m-0! [&_.ant-checkbox-wrapper]:w-full [&_.ant-checkbox-wrapper]:items-start! [&_.ant-checkbox-wrapper]:rounded-control [&_.ant-checkbox-wrapper]:px-3 [&_.ant-checkbox-wrapper]:py-1.5 [&_.ant-checkbox-wrapper]:hover:bg-surface-muted sm:[&_.ant-checkbox-wrapper]:py-2"
-            >
-              <div className="grid grid-cols-1 gap-0.5 md:grid-cols-2 lg:grid-cols-3">
-                {filteredSubjects.map((s) => {
-                  const idx = subjects.findIndex((subject) => subject.id === s.id);
-                  return (
-                    <div key={s.id} className="rounded-control">
-                      <Checkbox value={s.id}>
-                        <span className="text-xs font-semibold leading-snug text-fg sm:text-sm">
-                          {idx + 1}. {s.name}
-                        </span>
-                      </Checkbox>
-                    </div>
-                  );
-                })}
-              </div>
-            </Checkbox.Group>
+            <div className="grid grid-cols-1 gap-0.5 md:grid-cols-2 lg:grid-cols-3">
+              {filteredSubjects.map((s) => {
+                const idx = subjects.findIndex((subject) => subject.id === s.id);
+                const checked = selectedSet.has(s.id);
+                return (
+                  <label
+                    key={s.id}
+                    className="flex w-full cursor-pointer items-center gap-4.5 self-start rounded-control"
+                  >
+                    {/* same look as the live antd rows: 22 px lines, box centred, text inset like antd */}
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggle(s.id)}
+                      className="ui-checkbox"
+                    />
+                    <span className="min-w-0 flex-1 pr-4.75 text-xs font-semibold leading-5.5 text-fg sm:text-sm">
+                      {idx + 1}. {s.name}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
           )}
         </div>
       </div>

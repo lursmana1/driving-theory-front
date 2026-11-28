@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Select } from "antd";
+import NativeSelect from "@/components/ui/NativeSelect";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { signGroupHref } from "@/CONSTS/signGroups";
@@ -74,6 +74,7 @@ export default function SignsExplorer({ groups, activeGroup: group, items }: Sig
     return () => window.removeEventListener("hashchange", openFromHash);
   }, [items]);
 
+  const activeGroup = groups.find((g) => g.id === group);
   const markings = items.length > 0 && items[0].kind === "marking";
   const visible = items.filter(matches);
 
@@ -117,31 +118,30 @@ export default function SignsExplorer({ groups, activeGroup: group, items }: Sig
 
       <div className="sticky top-12 z-40 border-b border-line bg-canvas/95 backdrop-blur-md sm:top-14 lg:mt-4">
         <div className="section flex flex-col gap-2 py-3 md:flex-row md:items-center">
-          {/* Fixed-height box: antd's styles load lazily, and the unstyled Select is taller (CLS). */}
-          <div className="h-12 w-full overflow-hidden md:w-80 md:shrink-0 lg:hidden">
-          <Select
-            size="large"
-            aria-label={t("groupLabel")}
-            className="h-12! w-full"
-            popupMatchSelectWidth
-            listHeight={420}
-            value={group}
-            onChange={(id: number) => {
-              setQuery("");
-              router.push(signGroupHref(id), { scroll: false });
-            }}
-            options={groups.map((g) => ({
-              value: g.id,
-              label: (
-                <span className="flex items-center gap-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static SVG icon */}
-                  <img src={g.icon} alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-xs bg-plate object-contain" />
-                  <span className="min-w-0 truncate">{t(`groups.${g.id}`)}</span>
-                  <span className="ml-auto pl-2 font-mono text-2xs text-fg-faint">{g.count}</span>
+          {/* phones: the system picker; the closed box keeps the old look (icon, name, count) */}
+          <div className="w-full md:w-80 md:shrink-0 lg:hidden">
+            <NativeSelect
+              ariaLabel={t("groupLabel")}
+              value={group}
+              onChange={(id) => {
+                setQuery("");
+                router.push(signGroupHref(id), { scroll: false });
+              }}
+              options={groups.map((g) => ({
+                value: g.id,
+                label: `${t(`groups.${g.id}`)} · ${g.count}`,
+              }))}
+              face={
+                <span className="flex w-full min-w-0 items-center gap-2">
+                  {activeGroup ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- static SVG icon
+                    <img src={activeGroup.icon} alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-xs bg-plate object-contain" />
+                  ) : null}
+                  <span className="min-w-0 truncate">{t(`groups.${group}`)}</span>
+                  <span className="ml-auto pl-2 font-mono text-2xs text-fg-faint">{activeGroup?.count}</span>
                 </span>
-              ),
-            }))}
-          />
+              }
+            />
           </div>
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">{t("searchLabel")}</span>
