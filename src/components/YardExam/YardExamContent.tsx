@@ -4,6 +4,7 @@ import type {
   YardExamItem,
 } from "@/lib/types/yardExam";
 import { isYardExamImageSrc } from "@/lib/types/yardExam";
+import YardLoopVideo from "./YardLoopVideo";
 
 type YardExamElementCardProps = {
   element: YardExamElement;
@@ -39,14 +40,7 @@ export default function YardExamElementCard({ element }: YardExamElementCardProp
 
       {imageSrc ? (
         <div className="relative mt-4 overflow-hidden rounded-control border border-line bg-surface-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element -- animated GIFs */}
-          <img
-            src={imageSrc}
-            alt={element.title}
-            className="mx-auto max-h-80 w-full object-contain object-center"
-            loading="lazy"
-            decoding="async"
-          />
+          <YardLoopVideo gifSrc={imageSrc} title={element.title} />
         </div>
       ) : null}
 
