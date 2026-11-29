@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
   isGlobalAudioPlaying,
@@ -38,6 +39,8 @@ export function QuestionAudioButton({
 }: QuestionAudioButtonProps) {
   const t = useTranslations(namespace);
   const [playing, setPlaying] = useState(false);
+  // Playback failed (codec the browser can't play, network): say so instead of silently resetting.
+  const [failed, setFailed] = useState(false);
   const labeled = size === "labeled";
   const compact = size === "compact" || labeled;
 
@@ -58,12 +61,27 @@ export function QuestionAudioButton({
       return;
     }
 
+    const fail = () => {
+      stopGlobalAudio();
+      setFailed(true);
+    };
+    setFailed(false);
     const audio = new Audio(src);
     audio.onended = () => stopGlobalAudio();
-    audio.onerror = () => stopGlobalAudio();
+    audio.onerror = fail;
     playGlobalAudio(id, audio);
-    audio.play().catch(() => stopGlobalAudio());
+    audio.play().catch((err: unknown) => {
+      // AbortError = the user (or another button) stopped it before it started: not a failure.
+      if (err instanceof DOMException && err.name === "AbortError") stopGlobalAudio();
+      else fail();
+    });
   }, [id, playing, src]);
+
+  useEffect(() => {
+    if (!failed) return;
+    const timer = setTimeout(() => setFailed(false), 4000);
+    return () => clearTimeout(timer);
+  }, [failed]);
 
   const listenLabel = label ?? t("questionListen");
   const stopLabel = t("questionStop");
@@ -93,6 +111,19 @@ export function QuestionAudioButton({
       {labeled ? (
         <span>{playing ? stopLabel : (label ?? t("questionListenShort"))}</span>
       ) : null}
+      {/* A toast on <body>: inside the ticket card the photo would paint over it, and the button's backdrop-blur
+          would trap a fixed element. */}
+      {failed
+        ? createPortal(
+            <div
+              role="status"
+              className="fixed inset-x-4 bottom-6 z-110 mx-auto max-w-sm rounded-control bg-fg px-4 py-3 text-center pointer-events-none text-sm font-medium text-canvas shadow-overlay sm:bottom-8"
+            >
+              {t("audioFailed")}
+            </div>,
+            document.body,
+          )
+        : null}
     </button>
   );
 }

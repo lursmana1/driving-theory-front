@@ -37,7 +37,7 @@ export function PageJump({ totalPages, hrefOf }: PageJumpProps) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={t("pageJumpPlaceholder")}
-        className="h-9 w-24 rounded-control border border-line bg-surface px-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="h-9 w-24 rounded-control border border-line bg-surface px-2 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
       <button
         type="submit"

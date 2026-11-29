@@ -6,7 +6,7 @@ export default function HeaderLogo() {
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-1.5 text-sm font-bold text-fg transition-opacity hover:opacity-80 sm:text-base md:gap-2 md:text-lg"
+      className="relative flex shrink-0 items-center gap-1.5 text-sm font-bold text-fg transition-opacity after:absolute after:-inset-1.5 hover:opacity-80 sm:text-base md:gap-2 md:text-lg"
     >
       <Image
         src={PravaLogo}

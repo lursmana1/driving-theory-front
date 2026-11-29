@@ -66,7 +66,7 @@ export default function BurgerMenu() {
         aria-expanded={menuOpen}
         aria-controls="mobile-menu"
         aria-label={menuOpen ? tHeader("closeMenu") : tHeader("openMenu")}
-        className={`relative z-60 flex h-10 w-10 shrink-0 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control transition-colors hover:bg-fg/5 lg:hidden`}
+        className={`relative z-60 flex h-11 w-11 shrink-0 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control transition-colors hover:bg-fg/5 lg:hidden`}
       >
         <span
           className={`block h-0.5 w-6 rounded-full transition-all duration-200 bg-fg ${menuOpen ? "translate-y-2 rotate-45" : ""}`}

@@ -44,7 +44,7 @@ export default function ForgotPasswordForm() {
           <button
             type="button"
             onClick={() => setSentTo(null)}
-            className="font-semibold text-accent transition hover:text-accent-strong hover:underline"
+            className="hit-area font-semibold text-accent transition hover:text-accent-strong hover:underline"
           >
             {t("forgotSendAgain")}
           </button>
@@ -103,7 +103,7 @@ export default function ForgotPasswordForm() {
       </Form>
       <Link
         href="/auth"
-        className="mt-6 inline-block text-sm font-semibold text-accent hover:text-accent-strong hover:underline"
+        className="hit-area mt-6 inline-block text-sm font-semibold text-accent hover:text-accent-strong hover:underline"
       >
         {t("backToLogin")}
       </Link>

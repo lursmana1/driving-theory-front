@@ -81,7 +81,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
             ) : (
               <Link
                 href="/signs"
-                className="w-fit text-2xs font-semibold uppercase tracking-eyebrow text-stage-highlight hover:text-stage-fg"
+                className="hit-area w-fit text-2xs font-semibold uppercase tracking-eyebrow text-stage-highlight hover:text-stage-fg"
               >
                 {t("eyebrow")}
               </Link>

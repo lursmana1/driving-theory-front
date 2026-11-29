@@ -101,7 +101,7 @@ export default async function BlogPage({ params }: Props) {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/blogs"
-              className="text-sm text-fg-subtle transition-colors hover:text-fg-muted"
+              className="hit-area text-sm text-fg-subtle transition-colors hover:text-fg-muted"
             >
               ← {t("back")}
             </Link>

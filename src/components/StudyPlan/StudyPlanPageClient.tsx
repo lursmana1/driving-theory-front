@@ -66,7 +66,10 @@ export default function StudyPlanPageClient({
           <PlanHistoryList mode={mode} />
         </>
       )}
-      {children}
+      {/* The server-rendered "how it works" text stays in the HTML (crawlers), but is shown only once the picker or
+          plan home above it has rendered: otherwise it sits at the top first and jumps ~2,600 px down on phones
+          (CLS 0.36–0.77 on a first visit). */}
+      {children ? <div className={ready ? undefined : "hidden"}>{children}</div> : null}
     </main>
   );
 }

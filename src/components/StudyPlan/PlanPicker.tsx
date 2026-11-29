@@ -16,7 +16,6 @@ import {
   examCtaPillBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
-import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
 import { PlanDayList } from "./PlanDayList";
 import { PlanNote, PlanStat, PlanStickyBar } from "./PlanPrimitives";
@@ -111,7 +110,7 @@ export function PlanPicker({
 
         <div className="space-y-3">
           <StepTitle n={2}>{t("planLengthLabel")}</StepTitle>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {STUDY_PLAN_PRESET_DAYS.map((n) => {
               const active = !custom && days === n;
               // Only the two ends carry a label; the rest is the learner's choice.
@@ -248,7 +247,7 @@ export function PlanPicker({
 
       {/* min-w-0: the preview's one-line day summaries must not widen the grid column. */}
       <section className="min-w-0 space-y-5 lg:col-span-3">
-        {request.loading && <ProfileSectionSpinner label={t("loading")} />}
+        {request.loading && <PlanPreviewSkeleton dayCount={days} label={t("loading")} />}
 
         {request.error != null && (
           <div className="space-y-3 rounded-card border border-line bg-surface p-5 text-center">
@@ -323,6 +322,23 @@ export function PlanPicker({
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+/**
+ * Placeholder while the preview loads. It holds roughly the preview's height (stats card + one row per day, a heading
+ * per week), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
+ */
+function PlanPreviewSkeleton({ dayCount, label }: { dayCount: number; label: string }) {
+  const weeks = Math.max(1, Math.ceil(dayCount / 7));
+  return (
+    <div role="status" aria-label={label} className="space-y-5">
+      <div className="h-44 rounded-panel border border-line bg-surface shadow-card motion-safe:animate-pulse" />
+      <div
+        className="rounded-card bg-surface-muted/60 motion-safe:animate-pulse"
+        style={{ minHeight: `calc(${dayCount} * 4.25rem + ${weeks} * 1.5rem + ${weeks - 1} * 1.5rem)` }}
+      />
     </div>
   );
 }

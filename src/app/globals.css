@@ -247,9 +247,9 @@
   --radius-panel: 1.5rem;
 
   /* ---- Type scale (size / line-height) ---- */
-  --text-3xs: 0.625rem;
-  --text-3xs--line-height: 0.875rem;
-  --text-2xs: 0.6875rem;
+  --text-3xs: 0.6875rem;
+  --text-3xs--line-height: 1rem;
+  --text-2xs: 0.75rem;
   --text-2xs--line-height: 1rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.75rem;
@@ -343,6 +343,16 @@
   }
   .pb-safe-sheet {
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Small text links: a bigger invisible tap zone (≥ 24 px, WCAG 2.5.8) without moving the layout. */
+  .hit-area {
+    position: relative;
+  }
+  .hit-area::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.25rem;
   }
 }
 

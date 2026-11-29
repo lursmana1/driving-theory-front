@@ -20,7 +20,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       aria-label={label}
       title={label}
       // Unknown until hydrated: keep the slot, show nothing.
-      className={`${headerStreak} h-8 w-8 justify-center px-0 ${className}`}
+      className={`${headerStreak} relative h-8 w-8 justify-center px-0 after:absolute after:-inset-1.5 ${className}`}
     >
       {theme && <LineIcon name={dark ? "sun" : "moon"} className="h-4 w-4" />}
     </button>

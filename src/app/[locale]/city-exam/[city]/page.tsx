@@ -118,7 +118,7 @@ export default async function CityRoutesPage({ params }: Props) {
       <section className="section flex flex-col gap-5 py-6 sm:gap-6 sm:py-8">
         <div className="flex flex-col gap-2">
           <nav className="text-sm text-fg-muted">
-            <Link href="/city-exam" className="hover:text-fg">
+            <Link href="/city-exam" className="hit-area hover:text-fg">
               {t("breadcrumb")}
             </Link>{" "}
             / {names.city}
