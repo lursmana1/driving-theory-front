@@ -84,7 +84,7 @@ export default function LoginForm() {
         <div className="-mt-3 text-right">
           <Link
             href="/auth/forgot-password"
-            className="text-sm font-medium text-accent hover:text-accent-strong hover:underline"
+            className="hit-area text-sm font-medium text-accent hover:text-accent-strong hover:underline"
           >
             {t("forgotLink")}
           </Link>

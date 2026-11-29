@@ -156,7 +156,7 @@ export default function SignsExplorer({ groups, activeGroup: group, items }: Sig
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="h-12 w-full rounded-control border border-line bg-surface pl-10 pr-3 text-sm text-fg shadow-card outline-none transition placeholder:text-fg-faint focus:border-accent"
+              className="h-12 w-full rounded-control border border-line bg-surface pl-10 pr-3 text-base text-fg shadow-card outline-none transition placeholder:text-fg-faint focus:border-accent"
             />
           </label>
         </div>

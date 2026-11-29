@@ -1,3 +1,5 @@
+import { LineIcon } from "@/components/Icon/LineIcon";
+
 type QuizButtonProps = {
   selectAnswer: (value: string) => void;
   answerKey: string;
@@ -97,6 +99,14 @@ const QuizButton = ({
         {answerKey}
       </span>
       <span className="min-w-0 overflow-hidden wrap-break-word">{answerText}</span>
+      {/* Not colour alone: a mark for colour-blind users (red and green look alike to ~8 % of men). */}
+      {state === "correct" || state === "wrong" ? (
+        <LineIcon
+          name={state === "correct" ? "check" : "x"}
+          strokeWidth={2.5}
+          className="ml-auto h-5 w-5 shrink-0"
+        />
+      ) : null}
     </button>
   );
 };

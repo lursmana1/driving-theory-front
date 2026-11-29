@@ -37,6 +37,8 @@ function antdTheme(dark: boolean): ThemeConfig {
       borderRadius: radius.control,
       borderRadiusLG: radius.card,
       borderRadiusSM: radius.xs,
+      // "large" inputs and buttons (auth forms) at 48 px: a comfortable thumb target (antd default 40).
+      controlHeightLG: 48,
     },
     components: {
       // Text on primary buttons: white on light, dark on the light night

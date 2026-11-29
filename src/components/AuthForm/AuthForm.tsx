@@ -124,7 +124,7 @@ export default function AuthForm({
             <button
               type="button"
               onClick={() => setMode(mode === "login" ? "register" : "login")}
-              className="font-semibold text-accent transition hover:text-accent-strong hover:underline"
+              className="hit-area font-semibold text-accent transition hover:text-accent-strong hover:underline"
             >
               {mode === "login" ? t("register") : t("login")}
             </button>

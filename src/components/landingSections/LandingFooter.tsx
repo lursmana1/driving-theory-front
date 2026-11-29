@@ -90,10 +90,10 @@ export default async function LandingFooter() {
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
             <span>{t("footerCopyright", { year })}</span>
-            <Link href="/about" className="underline-offset-2 hover:text-fg hover:underline">
+            <Link href="/about" className="hit-area underline-offset-2 hover:text-fg hover:underline">
               {t("footerAbout")}
             </Link>
-            <Link href="/privacy" className="underline-offset-2 hover:text-fg hover:underline">
+            <Link href="/privacy" className="hit-area underline-offset-2 hover:text-fg hover:underline">
               {t("footerPrivacy")}
             </Link>
           </p>
