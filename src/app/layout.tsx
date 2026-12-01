@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Georgian } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { preconnect } from "react-dom";
 import { getLocale } from "next-intl/server";
@@ -9,25 +9,35 @@ import { color, darkColor } from "@/styles/tokens";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
 
+/*
+ * Fonts live in the repo (src/fonts, OFL; built by subsetting google/fonts' variable fonts to Google's own
+ * "latin" + "georgian" ranges plus № and arrows). next/font/google downloaded them from Google on every build,
+ * and a bad response failed the whole build at random (deploy f586567, 2026-11-29). Visitors get the same files
+ * from prava.ge as before, now 3 files / 109 KB instead of 18 / 254 KB.
+ */
+
 // Fallback only (Noto Sans Georgian covers Georgian + Latin): not preloaded, so it is
 // downloaded only if a page really needs one of its glyphs.
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../fonts/Geist-var.woff2",
+  weight: "100 900",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
   preload: false,
 });
 
 // Only small number labels use it: not worth a preload on every first visit.
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../fonts/GeistMono-var.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
   preload: false,
 });
 
-const notoSansGeorgian = Noto_Sans_Georgian({
+// One variable file for weights 400–700 (Georgian + Latin).
+const notoSansGeorgian = localFont({
+  src: "../fonts/NotoSansGeorgian-400-700.woff2",
+  weight: "400 700",
   variable: "--font-georgian",
-  subsets: ["georgian", "latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
