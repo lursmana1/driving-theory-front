@@ -2,9 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { formatRouteNumbers, routeGroupKeys, routeUpdates, routesByCategory, cityRouteGroups } = await import(
-  "./cityRoutes"
-);
+const {
+  formatRouteNumbers,
+  routeGroupKeys,
+  routeUpdates,
+  routesByCategory,
+  cityRouteGroups,
+  cityCategories,
+  hasHeavyRoutes,
+  newestRouteDate,
+  joinWithAnd,
+} = await import("./cityRoutes");
 type Route = Parameters<typeof routeGroupKeys>[0];
 
 const route = (no: number, categories: string[], date = "2026-07-21"): Route => ({
@@ -60,5 +68,28 @@ describe("routeUpdates", () => {
 
   it("marks nothing when all maps come from one file", () => {
     expect(routeUpdates([route(1, B), route(2, B)]).updated).toEqual([]);
+  });
+});
+
+describe("city facts for titles and intros", () => {
+  it("lists the city's categories once, in the agency's order", () => {
+    expect(cityCategories([route(5, ["C", "C1", "D1"]), route(1, B), route(2, B)])).toEqual(["B", "BE", "C", "C1", "D1"]);
+    expect(cityCategories([route(1, B)])).toEqual(["B", "BE"]);
+  });
+
+  it("knows whether a city has truck / bus routes", () => {
+    expect(hasHeavyRoutes([route(1, B)])).toBe(false);
+    expect(hasHeavyRoutes([route(1, B), route(4, ["C", "C1", "D1"])])).toBe(true);
+  });
+
+  it("finds the newest map date", () => {
+    expect(newestRouteDate([route(1, B), route(2, B, "2026-10-27")])).toBe("2026-10-27");
+    expect(newestRouteDate([])).toBe("");
+  });
+
+  it("joins a list with the given word for 'and'", () => {
+    expect(joinWithAnd(["B", "BE"], "და")).toBe("B და BE");
+    expect(joinWithAnd(["B", "BE", "C"], "and")).toBe("B, BE and C");
+    expect(joinWithAnd(["B"], "и")).toBe("B");
   });
 });

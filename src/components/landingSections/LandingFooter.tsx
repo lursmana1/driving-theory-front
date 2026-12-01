@@ -68,7 +68,7 @@ export default async function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/city-exam#routes" className={footerLink}>
+                  <Link href="/city-exam/routes" className={footerLink}>
                     {t("footerCityRoutes")}
                   </Link>
                 </li>

@@ -20,3 +20,6 @@ export function getOfficialRoutes(slug: string): OfficialRoute[] | null {
 
 /** "2026-07-21" → "21.07.2026" */
 export const formatRouteDate = (iso: string) => iso.split("-").reverse().join(".");
+
+/** Every city with its routes, in the data file's (= the agency's) order. */
+export const getAllOfficialRoutes = (): [string, OfficialRoute[]][] => Object.entries(DATA).filter(([, r]) => r.length);
