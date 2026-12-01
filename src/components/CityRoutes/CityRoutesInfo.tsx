@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { infoCardClass } from "./classes";
@@ -5,10 +6,12 @@ import { infoCardClass } from "./classes";
 type Props = {
   /** "B, BE: №1–№4" rows, from `routesByCategory` */
   byCategory: { label: string; numbers: string }[];
+  /** Extra line under the rows (B-only cities: where the C / D routes are). */
+  categoryNote?: ReactNode;
 };
 
 /** Text under the map: routes by category and where to prepare. Server component. */
-export default async function CityRoutesInfo({ byCategory }: Props) {
+export default async function CityRoutesInfo({ byCategory, categoryNote }: Props) {
   const t = await getTranslations("CityRoutes");
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -22,6 +25,7 @@ export default async function CityRoutesInfo({ byCategory }: Props) {
             </div>
           ))}
         </dl>
+        {categoryNote}
       </div>
 
       <div className={`${infoCardClass} flex flex-col gap-3`}>

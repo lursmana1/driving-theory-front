@@ -60,3 +60,22 @@ export function routeUpdates(routes: OfficialRoute[]) {
   const updated = dates.length > 1 ? routes.filter((r) => r.source.date === newest) : [];
   return { oldest: dates[0], newest, updated };
 }
+
+/** The city's categories in the agency's order, each once: ["B", "BE", "C", "C1", "D1"]. */
+export function cityCategories(routes: OfficialRoute[]): string[] {
+  const seen = new Set(routes.flatMap((r) => r.categories));
+  const order = CITY_ROUTE_GROUPS.flatMap((g) => g.label.split(", "));
+  return [...order.filter((c) => seen.has(c)), ...[...seen].filter((c) => !order.includes(c))];
+}
+
+/** True when the city has routes for trucks or buses (any group other than B, BE). */
+export const hasHeavyRoutes = (routes: OfficialRoute[]) => routes.some((r) => routeGroupKeys(r).some((k) => k !== "b"));
+
+/** Newest agency file date among these routes ("2026-10-27"). */
+export const newestRouteDate = (routes: OfficialRoute[]) => routes.map((r) => r.source.date).sort().at(-1) ?? "";
+
+/** ["B", "BE", "C"] → "B, BE და C" (the word for "and" comes from the copy). */
+export function joinWithAnd(items: string[], and: string): string {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`;
+}

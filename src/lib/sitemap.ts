@@ -7,8 +7,9 @@ import { ssrApiKeyHeader } from "@/lib/ssrApiKey";
 import { BLOGS_PAGE_SIZE } from "@/CONSTS/pagination";
 import { absoluteUrl, languageAlternates } from "@/lib/seo";
 import { siteMetadata } from "@/lib/site-metadata";
-import { EXAM_CITIES, cityRouteHref } from "@/CONSTS/cityRoutes";
-import { getOfficialRoutes } from "@/data/cityRoutes/official";
+import { CITY_ROUTES_HUB_HREF, cityRouteHref } from "@/CONSTS/cityRoutes";
+import { getAllOfficialRoutes, type OfficialRoute } from "@/data/cityRoutes/official";
+import { newestRouteDate } from "@/lib/cityRoutes";
 import { DEFAULT_SIGN_GROUP_ID, SIGN_GROUP_SLUGS, signGroupHref } from "@/CONSTS/signGroups";
 
 type SitemapPath = {
@@ -216,22 +217,31 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   ];
 }
 
-/** One entry per exam city: lastModified = newest agency map date, the route maps as sitemap images. */
+/**
+ * The routes hub (each city's route-1 map as images) + one entry per exam city.
+ * lastModified = newest agency map date; the route maps are sitemap images.
+ */
 function cityRouteSitemap(): MetadataRoute.Sitemap {
   const base = siteMetadata.url.replace(/\/$/, "");
-  return EXAM_CITIES.flatMap(({ slug }) => {
-    const routes = getOfficialRoutes(slug);
-    if (!routes) return [];
-    const newest = routes.map((r) => r.source.date).sort().at(-1);
-    return [
-      {
-        ...sitemapEntry(cityRouteHref(slug), {
-          changeFrequency: "monthly",
-          priority: 0.75,
-          lastModified: newest ? new Date(newest) : undefined,
-        }),
-        images: routes.map((r) => `${base}${r.image}`),
-      },
-    ];
-  });
+  const all = getAllOfficialRoutes();
+  const entry = (href: string, priority: number, routes: OfficialRoute[], images: string[]) => {
+    const newest = newestRouteDate(routes);
+    return {
+      ...sitemapEntry(href, {
+        changeFrequency: "monthly",
+        priority,
+        lastModified: newest ? new Date(newest) : undefined,
+      }),
+      images: images.map((image) => `${base}${image}`),
+    };
+  };
+  return [
+    entry(
+      CITY_ROUTES_HUB_HREF,
+      0.8,
+      all.flatMap(([, routes]) => routes),
+      all.map(([, routes]) => routes[0].image),
+    ),
+    ...all.map(([slug, routes]) => entry(cityRouteHref(slug), 0.75, routes, routes.map((r) => r.image))),
+  ];
 }

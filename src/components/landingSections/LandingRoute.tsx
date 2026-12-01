@@ -8,7 +8,7 @@ import { LandingSectionHeader } from "./LandingSectionHeader";
 const STAGES = [
   { n: 1, key: "route1", href: `/tickets/${DEFAULT_CATEGORY_ID}` },
   { n: 2, key: "route2", href: "/yard-exam" },
-  { n: 3, key: "route3", href: "/city-exam", extra: { key: "route3RoutesLink", href: "/city-exam#routes" } },
+  { n: 3, key: "route3", href: "/city-exam", extra: { key: "route3RoutesLink", href: "/city-exam/routes" } },
 ] as const;
 
 /** Theory → yard → city: shows the whole route and links the practical modules. */

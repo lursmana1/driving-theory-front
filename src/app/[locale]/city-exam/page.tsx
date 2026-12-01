@@ -10,6 +10,8 @@ import { buildMetadata } from "@/lib/seo";
 import type { SearchParamsRecord } from "@/lib/searchParams";
 import { searchParamsToRecord } from "@/lib/searchParams";
 import ExamCityLinks from "@/components/CityRoutes/ExamCityLinks";
+import { CITY_ROUTES_HUB_HREF } from "@/CONSTS/cityRoutes";
+import { Link } from "@/i18n/navigation";
 
 type CityExamPageProps = {
   params: Promise<{ locale: string }>;
@@ -95,6 +97,12 @@ export default async function CityExamPage({
             {t("routesText")}
           </p>
           <ExamCityLinks locale={locale} className="mt-4" />
+          <Link
+            href={CITY_ROUTES_HUB_HREF}
+            className="hit-area mt-4 inline-block text-sm font-semibold text-accent hover:underline"
+          >
+            {t("routesAllLink")} →
+          </Link>
         </div>
 
         <CityExamCategorySwitcher activeKey={activeKey} labels={labels} />

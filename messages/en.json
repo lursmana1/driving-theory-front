@@ -445,7 +445,8 @@
     "typeVerbal": "Verbal",
     "typePractical": "Practical",
     "routesTitle": "Exam routes by city",
-    "routesText": "The city exam is held in 10 cities, not in Tbilisi. Pick a city to see its official routes on a map."
+    "routesText": "The city exam is held in 10 cities, not in Tbilisi. Pick a city to see its official routes on a map.",
+    "routesAllLink": "All cities and categories on one page"
   },
   "YardExamPage": {
     "title": "Practical exam — penalty points system",
@@ -725,11 +726,10 @@
     "daysUpdated": "{count, plural, one {Day {days} was updated} other {Days {days} were updated}}: the tickets changed, so the steps start fresh. Finished days stay as they are."
   },
   "CityRoutes": {
-    "metaTitle": "{city} driving test routes: official maps",
-    "metaDescription": "All {count} official city exam routes in {city} on the Public Service Agency's maps (order №598), sorted by category.",
+    "metaTitle": "{city} driving test routes {year}: {count, plural, one {# official map} other {# official maps}}",
+    "metaDescription": "All {count} official city exam routes in {city} on the Public Service Agency's maps, {date}. Categories: {categories}.",
     "breadcrumb": "City exam",
     "title": "{city} city exam routes",
-    "subtitle": "{count, plural, one {# official exam route} other {# official exam routes}} on the Public Service Agency's maps. Pick a city and a route; tap the map to open it full screen.",
     "tbilisiTitle": "From Tbilisi?",
     "tbilisiText": "There is no city exam in Tbilisi. Rustavi is the nearest.",
     "route": "Route №{no}",
@@ -755,7 +755,43 @@
     "yardLink": "Yard exam",
     "pickCategory": "Category",
     "loading": "Loading the map…",
-    "byCategoryTitle": "Routes by category"
+    "byCategoryTitle": "Routes by category",
+    "intro": "The city exam in {cityLoc} uses {count, plural, one {# official route} other {# official routes}} for categories {categories}. The maps come from the annex to the Public Service Agency's order №598, last updated {date}. Pick a route; tap the map to open it full screen.",
+    "and": "and",
+    "noHeavy": "There are no C or D category exam routes in {cityLoc}. They are in these cities:",
+    "otherCities": "Exam routes in other cities",
+    "hubLink": "All cities and categories"
+  },
+  "CityRoutesHub": {
+    "metaTitle": "City driving test routes {year}: maps for all 10 cities",
+    "metaDescription": "All {total} official city exam routes in 10 cities: {cities}. Maps by city and by category (B, C, D).",
+    "breadcrumb": "Exam routes",
+    "title": "City driving test routes {year}",
+    "intro": "The city exam is held in 10 cities, not in Tbilisi (Rustavi is the nearest). Here are all {total} official routes on the Public Service Agency's maps. Pick a city.",
+    "citiesTitle": "Routes by city",
+    "cityHeading": "{city} routes",
+    "routeCount": "{count, plural, one {# route} other {# routes}}",
+    "mapAlt": "{city}, exam route №{no}: Public Service Agency map",
+    "byCategoryTitle": "Routes by category",
+    "group_b": "Category B and BE routes",
+    "group_c": "Category C, C1 and D1 routes",
+    "group_d": "Category D routes",
+    "group_e": "Category CE, DE, C1E and D1E routes",
+    "groupAll": "In all 10 cities.",
+    "groupSome": "Only in these cities:",
+    "faqTitle": "FAQ",
+    "q1": "Where is the city exam held?",
+    "a1": "In 10 cities: {cities}.",
+    "q2": "Is there a city exam in Tbilisi?",
+    "a2": "No. There is no city exam in Tbilisi; Rustavi is the nearest city.",
+    "q3": "Where do these routes come from?",
+    "a3": "From the annex to the Public Service Agency's order №598 (sa.gov.ge, \"Normative acts\"). The main file is dated {date}.",
+    "a3Updated": "Some of the maps in {cityLoc} were updated on {date}.",
+    "q4": "Do the routes change?",
+    "a4": "Yes, the agency changes the maps from time to time. Check the latest version on sa.gov.ge before your exam.",
+    "q5": "What happens before you start driving?",
+    "a5": "Before you start driving, the examiner gives you 2 questions or tasks. All official questions and answers are on the technical questions page.",
+    "questionsLink": "Examiner's technical questions"
   },
   "Privacy": {
     "metaTitle": "Privacy policy",
