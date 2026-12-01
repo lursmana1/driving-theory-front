@@ -90,6 +90,8 @@ export default async function RootLayout({
           <Script
             src="https://cloud.umami.is/script.js"
             data-website-id="057369d0-1bed-428b-9e09-f25863e52de4"
+            // count prava.ge only: a local production build (next start on localhost) must not add visits
+            data-domains="prava.ge"
             // after the page is idle, so it does not compete with React on slow phones
             strategy="lazyOnload"
           />
