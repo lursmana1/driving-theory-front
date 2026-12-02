@@ -15,6 +15,8 @@ export type PlanEvent =
   | "plan_start"
   | "plan_reset"
   | "plan_step_done"
+  /** Left an open step before its end: day, step, item reached (`at` of `of`). */
+  | "plan_step_left"
   | "plan_day_test"
   | "plan_day_done"
   | "plan_guest_moved"

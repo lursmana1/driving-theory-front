@@ -59,6 +59,7 @@ import {
 } from "./PlanPrimitives";
 import { PlanSaveAlert } from "./PlanSaveNotice";
 import { trackPlanEvent } from "@/utills/helpers/planAnalytics";
+import { hasStepResume, stepResumeKey } from "@/utills/helpers/planStepResume";
 import { useLessonTitle } from "./planLabels";
 import { STEP_ICON, STEP_LABEL } from "./planSteps";
 
@@ -152,9 +153,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
       return;
     }
     row.scrollIntoView({ block: "center" });
-    row
-      .querySelector<HTMLElement>("a, button")
-      ?.focus({ preventScroll: true });
+    row.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
   }, [active]);
 
   const categoryId = plan?.categoryId;
@@ -347,6 +346,18 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   }
 
   const openMistakesRound = () => open(MISTAKES);
+  // Resume inside a step after Back / reload; a changed day starts fresh.
+  const resumeKeyOf = (stepIndex: number) =>
+    session.hash
+      ? stepResumeKey({
+          categoryId: plan.categoryId,
+          dayCount: plan.dayCount,
+          startDay: plan.startDay,
+          dayIndex: index,
+          stepIndex,
+          dayHash: session.hash,
+        })
+      : undefined;
 
   if (active === MISTAKES) {
     // `?fix=1` opens the round before any click: freeze the list on first
@@ -404,6 +415,13 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     const signGroup = lesson ? SUBJECT_SIGN_GROUP[lesson.subjectId] : undefined;
     const signsHref = signGroup != null ? signGroupHref(signGroup) : undefined;
     const lessonCards = lesson ? cardsByLesson.get(lesson.id) : undefined;
+    const resumeKey = resumeKeyOf(active);
+    const tracking = {
+      day: index + 1,
+      step: active + 1,
+      days: plan.dayCount,
+      mode,
+    };
     return (
       <Page>
         <StepHeader
@@ -443,6 +461,8 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
             questions={questionsOf(activeStep)}
             onFinish={finish}
             onAnswered={onLessonAnswer}
+            resumeKey={resumeKey}
+            tracking={tracking}
           />
         ) : (
           <PlanQuizRunner
@@ -450,6 +470,8 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
             questions={questionsOf(activeStep)}
             onFinish={finish}
             onAnswered={onLessonAnswer}
+            resumeKey={resumeKey}
+            tracking={tracking}
             intro={
               signsHref ? (
                 <Link
@@ -572,6 +594,10 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
         nextStep={nextStep}
         signedIn={!!user}
         onStart={open}
+        hasResume={(i) => {
+          const key = resumeKeyOf(i);
+          return !!key && hasStepResume(key);
+        }}
       />
     </Page>
   );

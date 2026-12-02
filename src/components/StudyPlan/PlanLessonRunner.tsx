@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import TicketQuiz from "@/components/TicketsQuiz/TicketsQuiz";
 import type { ExamQuestion } from "@/lib/types/exam";
@@ -9,8 +9,12 @@ import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { PLAN_IMAGE_CLASS } from "@/CONSTS/studyPlan";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { useScrollIntoViewOnChange } from "@/utills/helpers/hooks/useScrollIntoViewOnChange";
+import {
+  usePlanStepProgress,
+  type PlanStepTracking,
+} from "@/utills/helpers/hooks/usePlanStepProgress";
 import { LessonCard } from "./LessonCard";
-import { PlanProgressBar } from "./PlanPrimitives";
+import { PlanProgressBar, PlanResumeNotice } from "./PlanPrimitives";
 
 type LessonItem =
   | { kind: "card"; card: LessonCardData; cardNumber: number }
@@ -50,6 +54,10 @@ type PlanLessonRunnerProps = {
   onFinish: () => void;
   /** Every pick, with whether it was right (day mistakes list). */
   onAnswered?: (questionId: number, correct: boolean) => void;
+  /** Keeps the place in this browser (`stepResumeKey`); omit to not resume. */
+  resumeKey?: string;
+  /** Day / step for the `plan_step_left` event. */
+  tracking?: Omit<PlanStepTracking, "runner">;
 };
 
 /**
@@ -62,24 +70,40 @@ export function PlanLessonRunner({
   questions,
   onFinish,
   onAnswered,
+  resumeKey,
+  tracking,
 }: PlanLessonRunnerProps) {
   const t = useTranslations("StudyPlan");
   const items = useMemo(() => buildItems(cards, questions), [cards, questions]);
-  const [position, setPosition] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const {
+    position,
+    setPosition,
+    answers,
+    setAnswers,
+    resumedAt,
+    restart,
+    finished,
+  } = usePlanStepProgress(
+    resumeKey,
+    items.length,
+    tracking && { ...tracking, runner: "lesson" },
+  );
 
   // Next card / ticket: back up to its sign, not left mid-page.
   const itemRef = useScrollIntoViewOnChange<HTMLDivElement>(position);
   const isLast = position >= items.length - 1;
   const next = () => {
-    if (isLast) onFinish();
-    else setPosition((p) => p + 1);
+    if (isLast) {
+      finished();
+      onFinish();
+    } else setPosition((p) => p + 1);
   };
   const item = items[position];
   if (!item) return null;
 
   return (
     <div className="space-y-4">
+      {resumedAt != null && <PlanResumeNotice onRestart={restart} />}
       <LessonStrip cards={cards} items={items} position={position} />
       <PlanProgressBar
         value={position}

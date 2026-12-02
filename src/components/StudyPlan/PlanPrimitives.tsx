@@ -255,3 +255,23 @@ export function PlanUpdatedNotice({
     </p>
   );
 }
+
+/** A step that opened where the user stopped last time, with a way back to its start. */
+export function PlanResumeNotice({ onRestart }: { onRestart: () => void }) {
+  const t = useTranslations("StudyPlan");
+  return (
+    <p
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-control bg-surface-muted px-3 py-2 text-sm text-fg-muted"
+    >
+      <span>{t("stepResumed")}</span>
+      <button
+        type="button"
+        onClick={onRestart}
+        className="hit-area font-medium text-accent hover:underline"
+      >
+        {t("stepRestart")}
+      </button>
+    </p>
+  );
+}
