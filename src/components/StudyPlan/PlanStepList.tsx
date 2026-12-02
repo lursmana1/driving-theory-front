@@ -29,6 +29,8 @@ type PlanStepListProps = {
   nextStep: number | undefined;
   signedIn: boolean;
   onStart: (stepIndex: number) => void;
+  /** Whether a step was left midway (its button says "continue"). */
+  hasResume?: (stepIndex: number) => boolean;
 };
 
 /** The day path: one node per step on a vertical line. */
@@ -40,6 +42,7 @@ export function PlanStepList({
   nextStep,
   signedIn,
   onStart,
+  hasResume,
 }: PlanStepListProps) {
   const t = useTranslations("StudyPlan");
   const lessonTitle = useLessonTitle();
@@ -148,6 +151,7 @@ export function PlanStepList({
                 categoryId={plan.categoryId}
                 signedIn={signedIn}
                 planStep={`${dayIndex}.${i}`}
+                resumable={hasResume?.(i) ?? false}
                 onStart={() => onStart(i)}
               />
             </div>
@@ -167,6 +171,8 @@ type StepActionProps = {
   signedIn: boolean;
   /** `<day>.<step>`: the exam / trainer page marks it done when finished. */
   planStep: string;
+  /** Left midway: "continue" instead of "start" / "again". */
+  resumable: boolean;
   onStart: () => void;
 };
 
@@ -181,6 +187,7 @@ function StepAction({
   categoryId,
   signedIn,
   planStep,
+  resumable,
   onStart,
 }: StepActionProps) {
   const t = useTranslations("StudyPlan");
@@ -207,7 +214,7 @@ function StepAction({
 
   return (
     <button type="button" onClick={onStart} className={className}>
-      {done ? t("stepAgain") : t("stepStart")}
+      {resumable ? t("stepContinue") : done ? t("stepAgain") : t("stepStart")}
     </button>
   );
 }

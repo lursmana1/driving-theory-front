@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import TicketQuiz from "@/components/TicketsQuiz/TicketsQuiz";
 import type { ExamQuestion } from "@/lib/types/exam";
@@ -8,8 +8,12 @@ import useArrowNavigation from "@/utills/helpers/hooks/useArrowNavigation";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { PLAN_IMAGE_CLASS } from "@/CONSTS/studyPlan";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { PlanProgressBar } from "./PlanPrimitives";
+import { PlanProgressBar, PlanResumeNotice } from "./PlanPrimitives";
 import { useScrollIntoViewOnChange } from "@/utills/helpers/hooks/useScrollIntoViewOnChange";
+import {
+  usePlanStepProgress,
+  type PlanStepTracking,
+} from "@/utills/helpers/hooks/usePlanStepProgress";
 
 type PlanQuizRunnerProps = {
   questions: ExamQuestion[];
@@ -20,6 +24,10 @@ type PlanQuizRunnerProps = {
   onAnswered?: (questionId: number, correct: boolean) => void;
   /** Finish button label; defaults to "finish step". */
   finishLabel?: string;
+  /** Keeps the place in this browser (`stepResumeKey`); omit to not resume. */
+  resumeKey?: string;
+  /** Day / step for the `plan_step_left` event. */
+  tracking?: Omit<PlanStepTracking, "runner">;
 };
 
 /**
@@ -33,17 +41,33 @@ export function PlanQuizRunner({
   onFinish,
   onAnswered,
   finishLabel,
+  resumeKey,
+  tracking,
 }: PlanQuizRunnerProps) {
   const t = useTranslations("StudyPlan");
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const {
+    position: index,
+    setPosition: setIndex,
+    answers,
+    setAnswers,
+    resumedAt,
+    restart,
+    finished,
+  } = usePlanStepProgress(
+    resumeKey,
+    questions.length,
+    tracking && { ...tracking, runner: "quiz" },
+  );
   const question = questions[index];
   const isLast = index >= questions.length - 1;
 
-  const prev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
+  const prev = useCallback(
+    () => setIndex((i) => Math.max(0, i - 1)),
+    [setIndex],
+  );
   const next = useCallback(
     () => setIndex((i) => Math.min(questions.length - 1, i + 1)),
-    [questions.length],
+    [questions.length, setIndex],
   );
   useArrowNavigation(prev, next);
   // Next ticket: back up to its picture, not left mid-page.
@@ -65,6 +89,7 @@ export function PlanQuizRunner({
   return (
     <div className="space-y-4">
       {index === 0 && intro}
+      {resumedAt != null && <PlanResumeNotice onRestart={restart} />}
       <div className="flex items-center gap-3">
         <span className="flex shrink-0 gap-2 text-xs font-semibold tabular-nums">
           <span className="inline-flex items-center gap-0.5 text-success-strong">
@@ -120,7 +145,10 @@ export function PlanQuizRunner({
               !isLast
                 ? next
                 : allAnswered
-                  ? onFinish
+                  ? () => {
+                      finished();
+                      onFinish();
+                    }
                   : () => setIndex(firstSkipped)
             }
             className={`inline-flex h-12 items-center gap-2 px-7 text-base shadow-raised ${examCtaPillBase}`}

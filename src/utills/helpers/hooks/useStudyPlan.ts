@@ -187,7 +187,11 @@ export function useStudyPlan() {
         on: studyDayOf(),
       });
       if (changed) {
-        trackPlanEvent("plan_step_done", { day: dayIndex + 1, mode });
+        trackPlanEvent("plan_step_done", {
+          day: dayIndex + 1,
+          step: stepIndex + 1,
+          mode,
+        });
       }
     },
     [act, mode],
