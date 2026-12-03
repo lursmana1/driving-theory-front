@@ -3,6 +3,20 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** Sent with every response of this app (the API sets its own with helmet). */
+const SECURITY_HEADERS = [
+  // always https for a year; browsers ignore it on http://localhost
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  // other sites can't show prava.ge inside a frame
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // browsers must not guess another file type than the one we send
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // other sites see only "https://prava.ge/", not the full page address
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // the site never uses these
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -21,9 +35,10 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: ["10.0.0.153"],
 
-  // the service worker must never be served from the HTTP cache, or app updates get stuck
   async headers() {
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // the service worker must never be served from the HTTP cache, or app updates get stuck
       {
         source: "/sw.js",
         headers: [
