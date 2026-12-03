@@ -1,7 +1,10 @@
 /** One route as the client viewer needs it (built on the server from the official data). */
 export type ViewerRoute = {
   no: number;
+  /** short label for the controls: „მარშრუტი №3“ */
   title: string;
+  /** full heading with the city, worded like the search queries: „გორის საგამოცდო მარშრუტი №3“ */
+  heading: string;
   categories: string;
   /** keys of the category groups this route belongs to */
   groups: string[];

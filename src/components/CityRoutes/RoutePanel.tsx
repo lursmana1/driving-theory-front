@@ -33,9 +33,10 @@ export default function RoutePanel({ route, shown, priority, position, labels, o
       hidden={!shown}
       className="overflow-hidden rounded-card border border-line bg-surface shadow-card"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="font-georgian text-lg font-bold text-fg">{route.title}</h2>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line px-4 py-3">
+        {/* Phones: the heading gets its own row, category and arrows share the next one. */}
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 max-sm:contents">
+          <h2 className="font-georgian text-lg font-bold text-fg max-sm:w-full max-sm:text-body">{route.heading}</h2>
           <span className="text-sm text-fg-muted">{route.categories}</span>
           {route.badge ? <span className={`${badgeClass} lg:hidden`}>{route.badge}</span> : null}
         </div>
