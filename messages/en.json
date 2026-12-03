@@ -736,6 +736,7 @@
     "tbilisiTitle": "From Tbilisi?",
     "tbilisiText": "There is no city exam in Tbilisi. Rustavi is the nearest.",
     "route": "Route №{no}",
+    "routeHeading": "{city} exam route №{no}",
     "mapAlt": "{city}, exam route №{no} ({categories}): Public Service Agency map",
     "mapSource": "Map: Public Service Agency, {date}",
     "openFull": "Open file",

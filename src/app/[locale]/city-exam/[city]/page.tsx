@@ -120,12 +120,13 @@ export default async function CityRoutesPage({ params }: Props) {
     return {
       no: r.no,
       title: t("route", { no: r.no }),
+      heading: t("routeHeading", { ...names, no: r.no }),
       categories,
       groups: routeGroupKeys(r),
       image: r.image,
       width: r.width,
       height: r.height,
-      alt: t("mapAlt", { city: names.city, no: r.no, categories }),
+      alt: t("mapAlt", { ...names, no: r.no, categories }),
       source: t("mapSource", { date: formatRouteDate(r.source.date) }),
       badge:
         updated.includes(r) && r.source.inForce
