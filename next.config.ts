@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  // `railpack.json` ships only this folder: the server files and the few packages they use
+  output: "standalone",
   productionBrowserSourceMaps: false,
   enablePrerenderSourceMaps: false,
 
@@ -51,7 +53,7 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    // The server that builds this has 3.8 GB of memory: together these cut the peak from ~2.1 to ~1.5 GB (2026-12-04).
+    // The server that builds this has 3.8 GB of memory: together these cut the peak from ~2.1 to ~1.4 GB (2026-12-04).
     serverSourceMaps: false,
     turbopackFileSystemCacheForBuild: false,
     cpus: 1,

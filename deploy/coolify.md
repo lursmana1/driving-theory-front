@@ -1,23 +1,29 @@
 # Deploying prava.ge on Coolify
 
-Build pack is **Nixpacks** — no Dockerfile. Coolify detects Next.js, runs `npm ci` and
-`npm run build`, starts it with `npm start`, and handles Traefik + Let's Encrypt itself, so
-there is no nginx config in this repo either.
+Build pack is **Railpack** — no Dockerfile. Coolify runs `npm install` and `npm run build`, and
+handles Traefik + Let's Encrypt itself, so there is no nginx config in this repo either.
+
+`railpack.json` decides what is shipped: only `.next/standalone` (Next's `output: "standalone"` plus `public` and
+`.next/static`) and Node itself, started with `node .next/standalone/server.js`. The image is ~650 MB instead of
+~1.8 GB with all of `node_modules`, so a deploy spends far less time packing. Leave the install / build / start
+command fields in Coolify **empty**: a start command there would replace ours, and `npm start` doesn't exist in the image.
 
 ## Application settings
 
 | Setting | Value |
 |---|---|
-| Build Pack | Nixpacks |
+| Build Pack | Railpack |
 | Branch | `main` |
-| Install / Build / Start | defaults (`npm ci` / `npm run build` / `npm start`) |
+| Install / Build / Start | empty (see `railpack.json`) |
 | Ports Exposes | `3000` |
 | Domain | `https://prava.ge` (add `www.prava.ge` too if you want it to resolve) |
 | Health check path | `/api/health` |
 
-Node 22 and `HOSTNAME=0.0.0.0` are set in `nixpacks.toml`; `npm start` also binds
-`0.0.0.0:3000` so Traefik can reach the process. That port is inside this container and
+Node 22, `HOSTNAME=0.0.0.0` and `PORT=3000` are set in `railpack.json`, so Traefik can reach the process. That port is inside this container and
 does not clash with NestJS on the host.
+
+The server has 3.8 GB of memory (4 GB swap since 2026-12-04). The build settings in `next.config.ts`
+(`cpus`, no source maps, no build cache) keep the peak at ~1.4 GB.
 
 ## Environment variables
 

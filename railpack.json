@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "packages": {
+    "node": "22"
+  },
+  "steps": {
+    "build": {
+      "commands": [
+        "...",
+        "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/"
+      ]
+    }
+  },
+  "deploy": {
+    "startCommand": "node .next/standalone/server.js",
+    "variables": {
+      "HOSTNAME": "0.0.0.0",
+      "PORT": "3000"
+    },
+    "inputs": [
+      {
+        "step": "packages:mise",
+        "include": [
+          "/mise/installs"
+        ]
+      },
+      {
+        "step": "build",
+        "include": [
+          ".next/standalone"
+        ]
+      }
+    ],
+    "paths": [
+      "/mise/installs/node/22/bin"
+    ]
+  }
+}
