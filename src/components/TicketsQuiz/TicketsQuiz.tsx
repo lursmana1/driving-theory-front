@@ -10,6 +10,7 @@ import {
 import { usePracticeAnswers } from "@/utills/helpers/hooks/usePracticeAnswers";
 import useAnswerKeyboard from "@/utills/helpers/hooks/useAnswerKeyboard";
 import type { PracticeAnswerResponse } from "@/api/practiceAnswers";
+import { LiveTicketPhoto } from "@/components/LiveTicket/LiveTicketPhoto";
 import QuestionImage from "@/components/QuestionImage/QuestionImage";
 import QuizButton from "../QuizButton/QuizButton";
 import ExamFooter from "../ExamFooter/ExamFooter";
@@ -126,12 +127,19 @@ export default function TicketQuiz({
           />
 
           {!!question.hasImg && question.img && (
-            <QuestionImage
-              src={question.img}
-              alt={question.question || ""}
-              className={imageClassName}
-              priority={priority}
-            />
+            <LiveTicketPhoto
+              key={qId}
+              questionId={qId}
+              answered={!!selectedAnswer}
+              early={!revealExplanation}
+            >
+              <QuestionImage
+                src={question.img}
+                alt={question.question || ""}
+                className={imageClassName}
+                priority={priority}
+              />
+            </LiveTicketPhoto>
           )}
 
           <p className="font-georgian mb-4 min-w-0 rounded-control border border-stage-line bg-stage-deep/60 p-4 text-sm font-medium tracking-wide text-stage-fg">

@@ -238,7 +238,16 @@
     "nextPage": "Next page",
     "shareTicket": "Share a link to this ticket",
     "linkCopied": "Link copied",
-    "shareTitle": "Ticket #{id} · prava.ge"
+    "shareTitle": "Ticket #{id} · prava.ge",
+    "liveShow": "See it in motion",
+    "liveShowEarly": "See it in motion (shows the answer)",
+    "liveLocked": "Animation after the answer",
+    "liveFailed": "Couldn't load. Try again",
+    "livePlay": "Play",
+    "livePause": "Pause",
+    "liveReplay": "Watch again",
+    "liveBack": "Photo",
+    "liveAlt": "The junction from above: the vehicles go in the right order"
   },
   "Auth": {
     "streakLabel": "{count}-day streak",
@@ -810,7 +819,7 @@
     "browserTitle": "Cookies and browser storage",
     "browserText": "After you sign in, the site keeps one httpOnly cookie: it only keeps you signed in, and JavaScript cannot read it. Browser storage (localStorage) keeps your theme (light or dark), auto-advance settings and, if you are not signed in, your study plan and its history. When you sign in, the plan moves to your account.",
     "analyticsTitle": "Anonymous statistics",
-    "analyticsText": "We count visits with Umami Cloud. It uses no cookies and cannot tell who you are: we only see general numbers (which page was opened, from which country, on what device) and anonymous study plan events, for example that a plan was started or a day was finished.",
+    "analyticsText": "We count visits with Umami Cloud. It uses no cookies and cannot tell who you are: we only see general numbers (which page was opened, from which country, on what device) and anonymous events, for example that a study plan was started, a day was finished or a ticket animation was opened.",
     "notTitle": "What we don't do",
     "notText": "We don't sell your data or share it with anyone for advertising. The site has no advertising trackers (Google Analytics, Facebook Pixel and the like).",
     "servicesTitle": "Other services",
