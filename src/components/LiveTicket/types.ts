@@ -11,6 +11,8 @@ export type LiveActor = {
   size: readonly [number, number];
   path: readonly Segment[];
   keys: readonly MotionKey[];
+  /** The way it must not take (overtaking where that is forbidden), drawn in red; it really drives `path`. */
+  forbidden?: readonly Segment[];
   /** Distance on the path where it stands before its turn (first and last picture). */
   waitsAt: number;
   blinker?: "left" | "right";

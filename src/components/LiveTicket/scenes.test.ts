@@ -35,6 +35,9 @@ const inside = (c: Corner[]) => c.every(([x, y]) => x > 0 && x < WIDTH && y > 0 
 
 /** The double that carries the number of a vehicle's second turn drives exactly where the vehicle does. */
 const isDouble = (a: LiveActor, b: LiveActor) => "secondTurnOf" in a && a.secondTurnOf === b.id;
+/** There to be followed or overtaken: belongs to a turn, but is a vehicle of its own. */
+const isTraffic = (actor: LiveActor) => "traffic" in actor;
+const isPartOf = (a: LiveActor, b: LiveActor) => a.partOf === b.id && !isTraffic(a);
 /** Drawings of one car, one per direction, stand on top of each other. */
 const areCopies = (a: LiveActor, b: LiveActor) => "copyOf" in a && "copyOf" in b && a.copyOf === b.copyOf;
 
@@ -54,22 +57,48 @@ describe.each(Object.keys(LIVE_TICKETS))("live ticket %s", (id) => {
     const { default: scene } = await LIVE_TICKETS[id]();
     const stopped = new Set(scene.steps.filter((s) => s.mark === "stop").flatMap((s) => s.actors));
     for (const actor of scene.actors) {
-      let d = 0;
-      for (const s of actor.path.slice(0, -1)) {
-        d += segmentLength(s);
-        const [a, b] = [poseAt(actor.path, d - 0.01), poseAt(actor.path, d + 0.01)];
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(0.1);
-        expect(Math.abs(Math.sin(((a.heading - b.heading) / 2) * RAD))).toBeLessThan(0.01);
+      for (const path of [actor.path, actor.forbidden ?? []]) {
+        let d = 0;
+        for (const s of path.slice(0, -1)) {
+          d += segmentLength(s);
+          const [a, b] = [poseAt(path, d - 0.01), poseAt(path, d + 0.01)];
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(0.1);
+          expect(Math.abs(Math.sin(((a.heading - b.heading) / 2) * RAD))).toBeLessThan(0.01);
+        }
       }
       expect(distanceAt(actor.keys, scene.duration)).toBeLessThan(pathLength(actor.path) + 300);
       const end = corners(actor, scene.duration);
-      if (stopped.has(actor.partOf ?? actor.id)) {
+      const stands = distanceAt(actor.keys, scene.duration) === distanceAt(actor.keys, 1.5);
+      // whoever may not overtake either stands still too or drives on behind the others
+      const drivesOn = !!actor.forbidden && !stands;
+      // ... they may come to a stop at a red light, whole in the picture
+      const stopsLater =
+        (drivesOn || isTraffic(actor)) &&
+        distanceAt(actor.keys, scene.duration) === distanceAt(actor.keys, scene.duration - 1);
+      if (stopsLater && inside(end)) continue;
+      if (stopped.has(isTraffic(actor) ? actor.id : (actor.partOf ?? actor.id)) && !drivesOn) {
         // whoever may not go stands still, and is there to be seen
-        expect(distanceAt(actor.keys, scene.duration)).toBe(distanceAt(actor.keys, 1.5));
+        expect(stands).toBe(true);
         expect(outside(end)).toBe(false);
         continue;
       }
       expect(outside(end) || (onFoot(actor) && inside(end))).toBe(true);
+    }
+  });
+
+  it("changes lanes gently", async () => {
+    const { default: scene } = await LIVE_TICKETS[id]();
+    if (!scene.steps.some((s) => s.mark)) return;
+    for (const actor of scene.actors) {
+      for (const path of [actor.path, actor.forbidden ?? []]) {
+        path.slice(1).forEach((b, i) => {
+          const a = path[i];
+          if (a.type !== "arc" || b.type !== "arc") return;
+          const [first, second] = [a.to - a.from, b.to - b.from];
+          // an arc and the same arc back: an S into the next lane, not a turn
+          if (Math.abs(first + second) < 0.01) expect(Math.abs(first), actor.id).toBeLessThan(33);
+        });
+      }
     }
   });
 
@@ -78,7 +107,7 @@ describe.each(Object.keys(LIVE_TICKETS))("live ticket %s", (id) => {
     for (let t = 0; t <= scene.duration; t += 0.05) {
       scene.actors.forEach((a, i) =>
         scene.actors.slice(i + 1).forEach((b) => {
-          if (a.partOf === b.id || b.partOf === a.id || isDouble(a, b) || isDouble(b, a) || areCopies(a, b)) return;
+          if (isPartOf(a, b) || isPartOf(b, a) || isDouble(a, b) || isDouble(b, a) || areCopies(a, b)) return;
           const [p, q] = [corners(a, t), corners(b, t)];
           if (outside(p) || outside(q)) return;
           expect(gap(p, q), `${a.id} / ${b.id} at ${t.toFixed(2)} s`).toBeGreaterThan(5);
