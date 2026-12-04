@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_TICKETS } from "@/CONSTS/liveTickets";
-import { distanceAt, pathLength, poseAt, segmentLength } from "./motion";
+import { distanceAt, HEIGHT, pathLength, poseAt, RAD, segmentLength, WIDTH } from "./motion";
 import type { LiveActor } from "./types";
 
 type Corner = [number, number];
-const RAD = Math.PI / 180;
 
 function corners(actor: LiveActor, time: number): Corner[] {
   const { x, y, heading } = poseAt(actor.path, distanceAt(actor.keys, time));
@@ -28,11 +27,11 @@ function gap(a: Corner[], b: Corner[]): number {
 }
 
 const outside = (c: Corner[]) =>
-  c.every(([x]) => x <= 0) || c.every(([x]) => x >= 1006) || c.every(([, y]) => y <= 0) || c.every(([, y]) => y >= 542);
+  c.every(([x]) => x <= 0) || c.every(([x]) => x >= WIDTH) || c.every(([, y]) => y <= 0) || c.every(([, y]) => y >= HEIGHT);
 
 /** Pedestrians may stop on the far pavement, whole inside the picture. */
 const onFoot = (actor: LiveActor) => "onFoot" in actor;
-const inside = (c: Corner[]) => c.every(([x, y]) => x > 0 && x < 1006 && y > 0 && y < 542);
+const inside = (c: Corner[]) => c.every(([x, y]) => x > 0 && x < WIDTH && y > 0 && y < HEIGHT);
 
 /** The double that carries the number of a vehicle's second turn drives exactly where the vehicle does. */
 const isDouble = (a: LiveActor, b: LiveActor) => "secondTurnOf" in a && a.secondTurnOf === b.id;

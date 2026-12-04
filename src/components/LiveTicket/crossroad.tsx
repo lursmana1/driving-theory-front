@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
 import { ART, Tree, TrafficLight, type TrafficLightState } from "./art";
-import { pathData, segmentLength, type MotionKey, type Segment } from "./motion";
+import {
+  HEIGHT,
+  pathData,
+  RAD,
+  segmentLength,
+  WIDTH,
+  type MotionKey,
+  type Point,
+  type Segment,
+} from "./motion";
 import type { Walker } from "./people";
 import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
 
@@ -9,7 +18,6 @@ import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
  * Arms are named as on a map, `s` = our side of the photo (the bottom), `n` = the far side.
  */
 type Arm = "n" | "e" | "s" | "w";
-type Point = readonly [number, number];
 
 type ArmConfig = {
   /** Lanes towards and away from the junction; one each by default. */
@@ -116,7 +124,6 @@ type CrossroadConfig = {
   vehicles: readonly (Vehicle | Pedestrian)[];
 };
 
-const [WIDTH, HEIGHT] = [1006, 542];
 const CX = WIDTH / 2;
 const KERB_R = 34;
 /** From the junction's edge: crosswalk, stop line, and where vehicles stand. */
@@ -348,7 +355,6 @@ function World({ config, at, step }: { config: CrossroadConfig; at: Layout; step
   );
 }
 
-const RAD = Math.PI / 180;
 
 /** Draws a path like a driver: straight on, or along an arc; `sweep` < 0 turns left. */
 function driver(start: Point, startHeading: number) {

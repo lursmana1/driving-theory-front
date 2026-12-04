@@ -31,7 +31,7 @@ export function LiveTicketPhoto({
   children,
 }: LiveTicketPhotoProps) {
   const t = useTranslations("Tickets");
-  const [live, setLive] = useState<Live | null>(null);
+  const [live, setLive] = useState<(Live & { buttonHeight: number }) | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   const [photoBox, setPhotoBox] = useState<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +55,8 @@ export function LiveTicketPhoto({
   const open = async () => {
     setStatus("loading");
     try {
-      setLive(await loadLive(load));
+      const loaded = await loadLive(load);
+      setLive({ ...loaded, buttonHeight: buttonRef.current?.offsetHeight ?? 44 });
       setStatus("idle");
       trackLiveTicket("live_open", questionId, answered);
     } catch {
@@ -68,7 +69,7 @@ export function LiveTicketPhoto({
   const close = () => {
     setLive(null);
     // the button is back in the next frame
-    requestAnimationFrame(() => buttonRef.current?.focus());
+    requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
   };
 
   return (
@@ -97,7 +98,13 @@ export function LiveTicketPhoto({
         </button>
       )}
       {unlocked && live && photoBox && (
-        <live.Player scene={live.scene} onClose={close} onFinish={finish} photoBox={photoBox} />
+        <live.Player
+          scene={live.scene}
+          onClose={close}
+          onFinish={finish}
+          buttonHeight={live.buttonHeight}
+          photoBox={photoBox}
+        />
       )}
     </>
   );

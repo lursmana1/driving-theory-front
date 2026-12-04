@@ -1,16 +1,20 @@
 /** Pure geometry and timing of live tickets: where a vehicle is at time t. Units: scene px, seconds, degrees. */
 
+/** Scene size in px, the same as the ticket photos. */
+export const [WIDTH, HEIGHT] = [1006, 542];
+export const RAD = Math.PI / 180;
+
+export type Point = readonly [number, number];
+
 /** `arc`: degrees as in SVG (0 = right, 90 = down); `to < from` turns left (counter-clockwise on screen). */
 export type Segment =
-  | { type: "line"; from: readonly [number, number]; to: readonly [number, number] }
-  | { type: "arc"; center: readonly [number, number]; r: number; from: number; to: number };
+  | { type: "line"; from: Point; to: Point }
+  | { type: "arc"; center: Point; r: number; from: number; to: number };
 
 /** At time `t` the vehicle has driven `d` px along its path at speed `v` (px/s). */
 export type MotionKey = { t: number; d: number; v: number };
 
 export type Pose = { x: number; y: number; heading: number };
-
-const RAD = Math.PI / 180;
 
 export function segmentLength(s: Segment): number {
   return s.type === "line"

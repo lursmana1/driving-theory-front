@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { ART } from "./art";
 import { Sign } from "./crossroad";
-import { along, beside, freeform, RAD, type FreeVehicle, type Line } from "./freeform";
+import { along, beside, freeform, type FreeVehicle, type Line } from "./freeform";
 import type { LiveScene } from "./types";
+import { HEIGHT, RAD, WIDTH } from "./motion";
 
 /**
  * The roundabout of tickets 13, 88 and 91, copied from their photos: an island with a black-and-white kerb, two lanes with a
@@ -68,7 +69,7 @@ function World({ giveWay, objects }: { giveWay?: boolean; objects?: ReactNode })
   const signX = cx + 270;
   return (
     <>
-      <rect width={1006} height={542} fill={ART.grass} />
+      <rect width={WIDTH} height={HEIGHT} fill={ART.grass} />
       <Asphalt stroke={ART.pavement} strokeWidth={56} />
       <Asphalt stroke={ART.kerb} strokeWidth={7} />
       <Asphalt fill={ART.road} />
