@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { timing, turns } from "./crossroad";
-import { HEIGHT, RAD, segmentLength, WIDTH, type Segment } from "./motion";
+import { drive, HEIGHT, poseAt, RAD, segmentLength, WIDTH, type Move, type Segment } from "./motion";
 import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
 
 /** Live tickets whose roads don't meet at right angles: routes and kerbs are straight lines joined by arcs. */
@@ -10,6 +10,8 @@ export type Line = { at: Point; heading: number };
 
 /** A waiting vehicle rolls this far before it stops. */
 export const ROLL = 38;
+/** A turn in which nobody drives stays this long, so its caption can be read. */
+const READING = 3.5;
 
 /** The point `ahead` px along a line and `right` px to the right of it. */
 export function along({ at: [x, y], heading }: Line, ahead: number, right = 0): Point {
@@ -54,6 +56,12 @@ export type FreeVehicle = {
   speed?: number;
   blinker?: "left" | "right";
   numberRight?: boolean;
+  /** Never drives; `go` is then the second its turn starts. */
+  stays?: boolean;
+  /** One of several drawings of the same car, one per direction; they stand exactly on top of each other. */
+  copyOf?: string;
+  /** The way it must not take, drawn in red. */
+  forbidden?: readonly Segment[];
   go: number;
   mark?: LiveStep["mark"];
   label?: LiveText;
@@ -87,16 +95,33 @@ export function freeform(config: {
       art: <g transform={`scale(${config.scale})`}>{v.art}</g>,
       size,
       path,
-      keys: timing(v.go, 0, turned + exit, turned, v.speed ?? 125),
+      keys: v.stays
+        ? [{ t: 0, d: 0, v: 50 }, { t: 1.5, d: ROLL, v: 0 }, { t: v.go + READING, d: ROLL, v: 0 }]
+        : timing(v.go, 0, turned + exit, turned, v.speed ?? 125),
       waitsAt: ROLL,
       blinker: v.blinker,
       numberRight: v.numberRight,
+      ...(v.forbidden && { forbidden: v.forbidden }),
+      ...(v.copyOf && { copyOf: v.copyOf }),
     };
   });
   return {
     duration: Math.max(...actors.map((a) => a.keys[a.keys.length - 1].t)),
     renderWorld: config.renderWorld,
-    actors,
+    // the copy that drives first is drawn last, on top of the others
+    actors: actors.some((a) => "copyOf" in a) ? actors.reverse() : actors,
     steps: turns(config.vehicles),
+  };
+}
+
+/** A finished scene with the way this vehicle must not take, from its place: drawn in red, never driven. */
+export function withWrongWay(scene: LiveScene, id: string, moves: readonly Move[]): LiveScene {
+  return {
+    ...scene,
+    actors: scene.actors.map((actor) => {
+      if (actor.id !== id) return actor;
+      const { x, y, heading } = poseAt(actor.path, actor.waitsAt);
+      return { ...actor, forbidden: drive([x, y], heading, moves) };
+    }),
   };
 }

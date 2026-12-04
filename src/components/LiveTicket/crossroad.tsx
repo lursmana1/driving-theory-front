@@ -32,6 +32,21 @@ type ArmConfig = {
   /** `zoneEnd`: end of a living street, whoever leaves it gives way to everyone. */
   sign?: "main" | "giveWay" | "zoneEnd";
   light?: TrafficLightState;
+  /** The light changes when this step (0-based) starts, or at this second. */
+  lightFrom?: { light: TrafficLightState } & ({ step: number } | { at: number });
+  /** Our own light, drawn large, when the ticket is about its lamps; a sign stands right of it. */
+  bigLight?: boolean;
+};
+
+/** Stands there the whole time and has no turn (queue, traffic jam). */
+type Standing = {
+  art: ReactNode;
+  arm: Arm;
+  /** Drives away from the junction, not towards it. */
+  away?: boolean;
+  lane?: number;
+  /** From the junction's edge to its middle, px. */
+  at: number;
 };
 
 type Rails = {
@@ -120,6 +135,7 @@ type CrossroadConfig = {
   trees?: readonly (readonly [x: number, y: number, r?: number])[];
   /** Drawn on the asphalt, under the markings. */
   surface?: ReactNode;
+  standing?: readonly Standing[];
   /** In the order of the correct answer. */
   vehicles: readonly (Vehicle | Pedestrian)[];
 };
@@ -132,6 +148,9 @@ const STOP_LINE = 60;
 /** A waiting vehicle rolls this far before it stops. */
 const ROLL = 38;
 const U_TURN_R = 62;
+const BIG_LIGHT = 2.4;
+/** From the kerb to the middle of the large light; further away when its extra section is on the left, next to the marks. */
+const bigLightAt = (state?: TrafficLightState) => (state === "greenLeft" || state === "redLeft" || state === "arrowsUpRight" ? 154 : 96);
 /** px/s, and how far from the kerb a pedestrian stands. */
 const WALK_SPEED = 48;
 const ON_PAVEMENT = 22;
@@ -244,10 +263,11 @@ function World({ config, at, step }: { config: CrossroadConfig; at: Layout; step
   const { arms, main } = config;
   const { x, y, edge, CY } = at;
   const R = KERB_R;
+  const big = arms.s?.bigLight;
   const lights: Record<Arm, Point> = {
     n: [x.nl - 32, CY - edge.n - 42],
     e: [CX + edge.e + 42, y.et - 42],
-    s: [x.sr + 32, CY + edge.s + 40],
+    s: big ? [x.sr + bigLightAt(arms.s?.light), CY + edge.s + 88] : [x.sr + 32, CY + edge.s + 40],
     w: [CX - edge.w - 42, y.wb + 42],
   };
   const corner = (cx: number, cy: number) => `A${R} ${R} 0 0 0 ${cx} ${cy}`;
@@ -271,7 +291,7 @@ function World({ config, at, step }: { config: CrossroadConfig; at: Layout; step
   const signs: Record<Arm, Point> = {
     n: [x.nl - 32, CY - edge.n - 92],
     e: [CX + edge.e + 92, y.et - 32],
-    s: [x.sr + 34, CY + edge.s + (arms.s?.light ? 96 : 84)],
+    s: big ? [x.sr + bigLightAt(arms.s?.light) + 82, CY + edge.s + 50] : [x.sr + 34, CY + edge.s + (arms.s?.light ? 96 : 84)],
     w: [CX - edge.w - 92, y.wb + 32],
   };
   return (
@@ -319,18 +339,39 @@ function World({ config, at, step }: { config: CrossroadConfig; at: Layout; step
       )}
       {(["n", "e", "s", "w"] as const).map((arm) => {
         const own = arms[arm];
+        const next = own?.lightFrom;
+        const light = next && "step" in next && step >= next.step ? next.light : own?.light;
         return (
           own && (
             <g key={arm}>
               <ArmMarkings arm={arm} config={own} at={at} />
               {own.sign && <Sign type={own.sign} x={signs[arm][0]} y={signs[arm][1] + (own.sign === "zoneEnd" ? 14 : 0)} />}
-              {own.light && (
-                <g transform={`translate(${lights[arm].join(" ")})`}>
-                  <TrafficLight state={own.light} />
+              {light && (
+                <g transform={`translate(${lights[arm].join(" ")})${own.bigLight ? ` scale(${BIG_LIGHT})` : ""}`}>
+                  <TrafficLight state={light} />
+                  {next && "at" in next && (
+                    <g data-from={next.at} opacity={0}>
+                      <TrafficLight state={next.light} />
+                    </g>
+                  )}
                 </g>
               )}
             </g>
           )
+        );
+      })}
+      {config.standing?.map(({ art, arm, away = false, lane = 1, at: distance }) => {
+        const [ox, oy] = OUT[arm];
+        const side = (lane - 0.5) * at.laneOf(arm) * (away ? -1 : 1);
+        const out = edge[arm] + distance;
+        const heading = Math.atan2(oy, ox) / RAD + (away ? 0 : 180);
+        return (
+          <g
+            key={`${arm} ${away} ${lane} ${distance}`}
+            transform={`translate(${CX + ox * out + oy * side} ${CY + oy * out - ox * side}) rotate(${heading}) scale(${config.scale})`}
+          >
+            {art}
+          </g>
         );
       })}
       {config.oneWay && (

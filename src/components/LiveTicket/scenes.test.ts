@@ -102,6 +102,30 @@ describe.each(Object.keys(LIVE_TICKETS))("live ticket %s", (id) => {
     }
   });
 
+  it("stands still where it changes between reverse and forwards", async () => {
+    const { default: scene } = await LIVE_TICKETS[id]();
+    for (const { path, keys } of scene.actors) {
+      let d = 0;
+      path.slice(1).forEach((s, i) => {
+        d += segmentLength(path[i]);
+        if (s.back !== path[i].back) expect(keys.some((k) => Math.abs(k.d - d) < 0.1 && k.v === 0)).toBe(true);
+      });
+    }
+  });
+
+  it("never spins a vehicle on the spot", async () => {
+    const { default: scene } = await LIVE_TICKETS[id]();
+    for (const actor of scene.actors) {
+      // the player's 20 positions a second; the browser turns straight from one heading to the next
+      let last = poseAt(actor.path, distanceAt(actor.keys, 0)).heading;
+      for (let t = 0.05; t <= scene.duration; t += 0.05) {
+        const { heading } = poseAt(actor.path, distanceAt(actor.keys, t));
+        expect(Math.abs(heading - last), `${actor.id} at ${t.toFixed(2)} s`).toBeLessThan(45);
+        last = heading;
+      }
+    }
+  });
+
   it("never lets two vehicles touch", async () => {
     const { default: scene } = await LIVE_TICKETS[id]();
     for (let t = 0; t <= scene.duration; t += 0.05) {

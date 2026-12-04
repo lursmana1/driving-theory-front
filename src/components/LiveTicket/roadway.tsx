@@ -2,13 +2,16 @@ import type { ReactNode } from "react";
 import { ART, Tree } from "./art";
 import {
   distanceAt,
+  drive,
   HEIGHT,
   pathData,
   pathLength,
+  poseAt,
   RAD,
   segmentLength,
   WIDTH,
   type MotionKey,
+  type Move,
   type Point,
   type Segment,
 } from "./motion";
@@ -29,9 +32,6 @@ type Bend = { x: number; r: number; sweep: number };
 /** There to be followed or overtaken: drives in the first turn, without a number and a route. */
 export type Traffic = LiveActor & { traffic: true };
 
-/** Free drive from the waiting place: px straight on, or an arc (`sweep` > 0 turns right). */
-type Move = number | readonly [r: number, sweep: number];
-
 type Vehicle = {
   id: string;
   art: ReactNode;
@@ -45,6 +45,8 @@ type Vehicle = {
   shifts?: readonly Shift[];
   /** The overtaking it must not do, given like `shifts`: drawn in red, never driven. `[]`: its own lane is red. */
   forbidden?: readonly Shift[];
+  /** The turn or reversing it must not do, as free moves from its place: drawn in red, never driven. */
+  wrongMoves?: readonly Move[];
   /** Drives behind the vehicle with this id and keeps the distance between their places (`cruise`, `speed` from there). */
   follows?: string;
   /** It comes up this many px to that distance first. */
@@ -52,9 +54,14 @@ type Vehicle = {
   /** Doesn't get any further than its waiting place. */
   stays?: boolean;
   traffic?: true;
-  /** Instead of `shifts`, for a vehicle that comes from beside the road; -90 = upwards. */
+  /**
+   * Free drive from the waiting place instead of `shifts`: out of a yard (`heading` -90 = upwards), a U-turn, in reverse.
+   * Then straight on out of the picture.
+   */
   heading?: number;
   moves?: readonly Move[];
+  /** One of several drawings of the same car, one per direction; they stand exactly on top of each other. */
+  copyOf?: string;
   /** Standing at the start: doesn't roll up to its place. */
   parked?: boolean;
   /** Keeps driving at this speed until its turn, as in a lane change. */
@@ -70,6 +77,8 @@ type Vehicle = {
   numberRight?: boolean;
   /** Second it starts. */
   go: number;
+  /** Second its step starts, when that isn't `go`. */
+  shownFrom?: number;
   mark?: LiveStep["mark"];
   /** Second of the still picture, when `go` + 1.5 isn't the best. */
   still?: number;
@@ -133,6 +142,8 @@ const CLOSING_TIME = 1.8;
 /** A waiting vehicle rolls this far before it stops. */
 const ROLL = 38;
 const LEAVING = 250;
+/** Stands this long before it drives the other way. */
+const GEAR_CHANGE = 0.5;
 const WALK_SPEED = 48;
 
 /** From `x`, `y` straight on, round the bend and `exit` px out of the picture. */
@@ -288,32 +299,15 @@ function wrongWay(v: Vehicle, exit: number, config: RoadwayConfig): Segment[] | 
 
 /** The free drive: from `roll` px before the waiting place until it has left the picture. */
 function freeRoute(v: Vehicle, roll: number, exit: number): Segment[] {
-  const path: Segment[] = [];
-  let heading = v.heading ?? 0;
-  const [dx, dy] = [Math.cos(heading * RAD), Math.sin(heading * RAD)];
-  let [x, y] = [v.x - roll * dx, v.y - roll * dy];
-  const straight = (length: number) => {
-    const to = [x + length * Math.cos(heading * RAD), y + length * Math.sin(heading * RAD)] as const;
-    path.push({ type: "line", from: [x, y], to });
-    [x, y] = to;
-  };
-  if (roll) straight(roll);
-  for (const move of v.moves ?? []) {
-    if (typeof move === "number") {
-      straight(move);
-      continue;
-    }
-    const [r, sweep] = move;
-    const from = heading - Math.sign(sweep) * 90;
-    const center = [x - r * Math.cos(from * RAD), y - r * Math.sin(from * RAD)] as const;
-    path.push({ type: "arc", center, r, from, to: from + sweep });
-    heading += sweep;
-    x = center[0] + r * Math.cos((from + sweep) * RAD);
-    y = center[1] + r * Math.sin((from + sweep) * RAD);
-  }
-  // leaves to the right or upwards
-  straight(Math.cos(heading * RAD) > 0.5 ? WIDTH + exit - x : y + exit);
-  return path;
+  const heading = v.heading ?? (v.oncoming ? 180 : 0);
+  const start = [v.x - roll * Math.cos(heading * RAD), v.y - roll * Math.sin(heading * RAD)] as const;
+  const moves = [...(roll ? [roll] : []), ...(v.moves ?? [])];
+  const path = drive(start, heading, moves);
+  const { x, y, heading: last } = poseAt(path, pathLength(path));
+  const [dx, dy] = [Math.cos(last * RAD), Math.sin(last * RAD)];
+  if (dx > 0.5) return drive(start, heading, [...moves, WIDTH + exit - x]);
+  if (dx < -0.5) return drive(start, heading, [...moves, x + exit]);
+  return drive(start, heading, [...moves, dy > 0 ? HEIGHT + exit - y : y + exit]);
 }
 
 function walker(v: Pedestrian, scale: number): Walker {
@@ -372,6 +366,17 @@ function timing(v: Vehicle, path: readonly Segment[], roll: number): MotionKey[]
     moveTo(stop, 0);
     return [...keys, { t: keys[keys.length - 1].t + HALTED, d: stop, v: 0 }];
   }
+  // it stands where it changes between reverse and forwards
+  let driven = 0;
+  path.slice(1).forEach((s, i) => {
+    driven += segmentLength(path[i]);
+    if (s.back === path[i].back || driven <= keys[keys.length - 1].d) return;
+    const [from, slow] = [keys[keys.length - 1].d, speed * 0.6];
+    moveTo(Math.min(from + 0.5 * slow, (from + driven) / 2), slow);
+    moveTo(driven - 0.5 * slow, slow);
+    moveTo(driven, 0);
+    keys.push({ t: keys[keys.length - 1].t + GEAR_CHANGE, d: driven, v: 0 });
+  });
   moveTo(keys[keys.length - 1].d + 0.65 * speed, speed);
   if (pause) {
     const stop = distanceTo(path, pause.x);
@@ -429,6 +434,8 @@ export function roadway(config: RoadwayConfig): LiveScene {
       blinker: v.blinker,
       numberRight: v.numberRight,
       ...(v.forbidden && { forbidden: wrongWay(v, exit, config) }),
+      ...(v.wrongMoves && { forbidden: drive([v.x, v.y], v.heading ?? (v.oncoming ? 180 : 0), v.wrongMoves) }),
+      ...(v.copyOf && { copyOf: v.copyOf }),
     };
   };
   const actors = config.vehicles.map((v): LiveActor | Traffic => {
@@ -440,7 +447,7 @@ export function roadway(config: RoadwayConfig): LiveScene {
     if (v.traffic) continue;
     if (v.label && v.caption) {
       // the first turn is there from the start, even when its vehicle stands for a moment
-      const go = "onFoot" in v ? 0 : v.go;
+      const go = "onFoot" in v ? 0 : (v.shownFrom ?? v.go);
       const start = steps.length === 0 ? 0 : go;
       const { mark, still = go + 1.5 } = "onFoot" in v ? {} : v;
       steps.push({ actors: [v.id], start, still, label: v.label, caption: v.caption, ...(mark && { mark }) });
@@ -451,7 +458,8 @@ export function roadway(config: RoadwayConfig): LiveScene {
   return {
     duration: Math.max(...actors.map((a) => a.keys[a.keys.length - 1].t)),
     renderWorld: () => (config.bend ? <BendWorld config={config} /> : <World config={config} />),
-    actors,
+    // the copy that drives first is drawn last, on top of the others
+    actors: actors.some((a) => "copyOf" in a) ? actors.reverse() : actors,
     steps,
   };
 }

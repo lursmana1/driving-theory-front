@@ -127,6 +127,14 @@ function drawLights(stage: HTMLElement, scene: LiveScene, time: number) {
   // one clock for every light: each change costs a redraw
   const phase = Math.floor(time * 3) % 2;
 
+  // traffic lights: flashing (always lit in a still picture), and those that change at a second
+  stage.querySelectorAll("[data-flash]").forEach((light) => {
+    setOpacity(light, done || phase === 0 || reducedMotion() ? "1" : "0");
+  });
+  stage.querySelectorAll<SVGElement>("[data-from]").forEach((light) => {
+    setOpacity(light, time >= Number(light.dataset.from) ? "1" : "0");
+  });
+
   for (const actor of scene.actors) {
     const el = stage.querySelector(`[data-actor="${actor.id}"]`);
     if (!el) continue;
