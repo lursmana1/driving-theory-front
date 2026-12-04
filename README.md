@@ -17,7 +17,7 @@ Georgian driving-license theory exam prep — practice tickets, timed exams, and
 |---|---|
 | **Frontend** | This repo — [github.com/lursmana1/driving-theory-front](https://github.com/lursmana1/driving-theory-front) |
 | **Backend** | [github.com/lursmana1/driving-theory-back](https://github.com/lursmana1/driving-theory-back) |
-| **Host** | Hetzner via Coolify (Nixpacks). Site `https://prava.ge`, API `https://api.prava.ge`. |
+| **Host** | Hetzner via Coolify (Railpack). Site `https://prava.ge`, API `https://api.prava.ge`. |
 
 ## Features
 
@@ -92,11 +92,11 @@ npm test           # vitest: study plan saving / sync logic (src/**/*.test.ts)
 
 ## Deploy (Coolify / Hetzner)
 
-The production app is **https://prava.ge**. Coolify uses **Nixpacks** (no Dockerfile). Full checklist: [`deploy/coolify.md`](deploy/coolify.md).
+The production app is **https://prava.ge**. Coolify uses **Railpack** (no Dockerfile). Full checklist: [`deploy/coolify.md`](deploy/coolify.md).
 
 | Setting | Value |
 |---|---|
-| Build pack | Nixpacks |
+| Build pack | Railpack |
 | Ports Exposes | `3000` |
 | Domain | `https://prava.ge` |
 | Health check | `/api/health` |
