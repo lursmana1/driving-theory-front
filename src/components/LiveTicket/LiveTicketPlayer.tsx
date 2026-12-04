@@ -44,8 +44,8 @@ const BADGE_FILL = { go: ART.go, stop: ART.signRed } as const;
 /** The number of the turn, or ✓ / ✕ when the ticket is about who may go. */
 const signOf = (step: LiveStep, index: number) => (step.mark ? MARK[step.mark] : String(index + 1));
 
-const mayNotGo = (scene: LiveScene, actorId: string) =>
-  scene.steps.some((s) => s.mark === "stop" && s.actors.includes(actorId));
+const mayNotGo = (scene: LiveScene, actor: LiveActor) =>
+  !!actor.forbidden || scene.steps.some((s) => s.mark === "stop" && s.actors.includes(actor.id));
 
 const stepAt = (scene: LiveScene, time: number) =>
   time >= scene.duration ? -1 : scene.steps.findLastIndex((s) => time >= s.start);
@@ -353,9 +353,9 @@ export default function LiveTicketPlayer({
               .map((actor) => (
                 <path
                   key={actor.id}
-                  d={pathData(actor.path)}
+                  d={pathData(actor.forbidden ?? actor.path)}
                   fill="none"
-                  stroke={mayNotGo(scene, actor.id) ? ART.signRed : ART.route}
+                  stroke={mayNotGo(scene, actor) ? ART.signRed : ART.route}
                   strokeWidth={8}
                   strokeLinecap="round"
                   strokeDasharray="3 20"
