@@ -1,4 +1,5 @@
 import { ART } from "./art";
+import { WIDTH } from "./motion";
 
 /** Places beside a straight road: yards, car parks, slip roads, their signs. Fixed colours like in `art.tsx`. */
 type At = { x: number; y: number };
@@ -35,11 +36,11 @@ export function ParkingBays({ x, y, count, length = 88 }: At & { count: number; 
 export function DividedRoadTop({ y }: { y: number }) {
   return (
     <>
-      <rect y={-10} width={1006} height={y - 40} fill={ART.road} />
-      <path d={`M0 ${y - 58}H1006`} stroke={ART.marking} strokeWidth={4} />
-      <rect y={y - 50} width={1006} height={32} fill={ART.grass} />
-      <rect y={y - 18} width={1006} height={16} fill={ART.kerb} />
-      <path d={`M0 ${y - 4}H1006`} stroke={ART.pavement} strokeWidth={5} />
+      <rect y={-10} width={WIDTH} height={y - 40} fill={ART.road} />
+      <path d={`M0 ${y - 58}H${WIDTH}`} stroke={ART.marking} strokeWidth={4} />
+      <rect y={y - 50} width={WIDTH} height={32} fill={ART.grass} />
+      <rect y={y - 18} width={WIDTH} height={16} fill={ART.kerb} />
+      <path d={`M0 ${y - 4}H${WIDTH}`} stroke={ART.pavement} strokeWidth={5} />
     </>
   );
 }

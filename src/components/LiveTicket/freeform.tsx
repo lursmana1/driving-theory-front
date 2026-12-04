@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { timing, turns } from "./crossroad";
-import { segmentLength, type Segment } from "./motion";
+import { HEIGHT, RAD, segmentLength, WIDTH, type Segment } from "./motion";
 import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
 
 /** Live tickets whose roads don't meet at right angles: routes and kerbs are straight lines joined by arcs. */
@@ -8,8 +8,6 @@ export type Point = readonly [number, number];
 /** Degrees as in SVG: 0 = right, 90 = down. */
 export type Line = { at: Point; heading: number };
 
-export const RAD = Math.PI / 180;
-const [WIDTH, HEIGHT] = [1006, 542];
 /** A waiting vehicle rolls this far before it stops. */
 export const ROLL = 38;
 

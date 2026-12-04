@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ART, Tree } from "./art";
-import { segmentLength, type MotionKey, type Segment } from "./motion";
+import { HEIGHT, RAD, segmentLength, WIDTH, type MotionKey, type Point, type Segment } from "./motion";
 import type { Walker } from "./people";
 import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
 
@@ -8,7 +8,6 @@ import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
  * Builds a live ticket on a straight road, seen from above. The photo is turned a quarter: far away in the photo =
  * right in the scene, the photo's right side = the bottom. So "our" lanes are the lower ones and drive to the right.
  */
-type Point = readonly [number, number];
 
 /** Moves sideways to `y` between two places on the road, in driving order. */
 type Shift = readonly [fromX: number, toX: number, y: number];
@@ -89,12 +88,10 @@ type RoadwayConfig = {
   vehicles: readonly (Vehicle | Pedestrian)[];
 };
 
-const [WIDTH, HEIGHT] = [1006, 542];
 /** A waiting vehicle rolls this far before it stops. */
 const ROLL = 38;
 const LEAVING = 250;
 const WALK_SPEED = 48;
-const RAD = Math.PI / 180;
 
 function World({ config }: { config: RoadwayConfig }) {
   const { lane, oncoming, ours, centreY, centre, country, bay, dash = "30 22" } = config;

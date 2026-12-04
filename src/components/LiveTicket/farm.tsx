@@ -1,5 +1,6 @@
 import { ART, Tree } from "./art";
 import type { LiveScene } from "./types";
+import { HEIGHT, WIDTH } from "./motion";
 
 /** Field roads and the vehicles of the country tickets; same size and view as in `art.tsx`. */
 function Tractor({ body, rims }: { body: string; rims: string }) {
@@ -86,7 +87,7 @@ export function FieldRoads({
     (west ? `H${l}Q${l} ${b} ${l - R} ${b}H-10V${t}H${l - R}Q${l} ${t} ${l} ${t - R}Z` : `H${l}V${t - R}Z`);
   return (
     <>
-      <rect width={1006} height={542} fill={ART.grass} />
+      <rect width={WIDTH} height={HEIGHT} fill={ART.grass} />
       {fields.map(([x, y, w, h]) => (
         <rect key={`${x} ${y}`} x={x} y={y} width={w} height={h} fill="#d8b25c" />
       ))}

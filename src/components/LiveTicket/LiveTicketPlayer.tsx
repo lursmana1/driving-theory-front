@@ -11,17 +11,20 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { QUESTION_IMAGE } from "@/utills/helpers/getQuestionImageSrc";
 import { ART } from "./art";
-import { distanceAt, pathData, poseAt } from "./motion";
+import { distanceAt, HEIGHT, pathData, poseAt, RAD, WIDTH } from "./motion";
 import type { LiveActor, LiveScene, LiveStep, LiveText } from "./types";
 
 /** Scene seconds per real second. */
 const SPEED = 1.15;
+/** Scene seconds ↔ the browser's animation clock. */
+const toMs = (time: number) => (time / SPEED) * 1000;
+const timeOf = (animation: Animation) => (Number(animation.currentTime ?? 0) / 1000) * SPEED;
+/** The photo and its button turn into the animation and its panel (and back) in this time, ms. */
+const SWITCH_MS = 240;
 /** Badge distance from the vehicle's centre, px: on its left, where the other lane is usually free. */
 const BADGE_OFFSET = 60;
 
-const { width: WIDTH, height: HEIGHT } = QUESTION_IMAGE;
 const BUTTON =
   "inline-flex h-11 items-center justify-center rounded-control border px-1 text-xs font-semibold whitespace-nowrap sm:px-3 sm:text-sm transition";
 
@@ -30,6 +33,8 @@ type LiveTicketPlayerProps = {
   onClose: () => void;
   /** Watched to the end, counted once. */
   onFinish: () => void;
+  /** Height of the button the panel takes the place of. */
+  buttonHeight: number;
   /** The element exactly around the photo; the picture is drawn over it. */
   photoBox: HTMLElement;
 };
@@ -38,6 +43,9 @@ const MARK = { go: "✓", stop: "✕" } as const;
 const BADGE_FILL = { go: ART.go, stop: ART.signRed } as const;
 /** The number of the turn, or ✓ / ✕ when the ticket is about who may go. */
 const signOf = (step: LiveStep, index: number) => (step.mark ? MARK[step.mark] : String(index + 1));
+
+const mayNotGo = (scene: LiveScene, actorId: string) =>
+  scene.steps.some((s) => s.mark === "stop" && s.actors.includes(actorId));
 
 const stepAt = (scene: LiveScene, time: number) =>
   time >= scene.duration ? -1 : scene.steps.findLastIndex((s) => time >= s.start);
@@ -60,7 +68,7 @@ const TICK_MS = 80;
 /** CSS positions of a vehicle and its number after `d` px. */
 function transformsAt(actor: LiveActor, d: number) {
   const { x, y, heading } = poseAt(actor.path, d);
-  const ahead = (heading * Math.PI) / 180;
+  const ahead = heading * RAD;
   const side = ahead + (actor.numberRight ? Math.PI / 2 : -Math.PI / 2);
   // beside the cab of a long vehicle, so the number is in the picture when its back isn't
   const forward = Math.max(0, actor.size[0] / 2 - 50);
@@ -81,7 +89,7 @@ function transformsAt(actor: LiveActor, d: number) {
 function createAnimations(stage: HTMLElement, scene: LiveScene): Animation[] {
   const count = Math.round(scene.duration * SAMPLES);
   const options: KeyframeAnimationOptions = {
-    duration: (scene.duration / SPEED) * 1000,
+    duration: toMs(scene.duration),
     fill: "both",
   };
   return scene.actors.flatMap((actor) => {
@@ -102,7 +110,7 @@ function createAnimations(stage: HTMLElement, scene: LiveScene): Animation[] {
 
 function playFrom(animations: readonly Animation[], time: number) {
   for (const animation of animations) {
-    animation.currentTime = (time / SPEED) * 1000;
+    animation.currentTime = toMs(time);
     animation.play();
   }
 }
@@ -163,11 +171,13 @@ export default function LiveTicketPlayer({
   scene,
   onClose,
   onFinish,
+  buttonHeight,
   photoBox,
 }: LiveTicketPlayerProps) {
   const t = useTranslations("Tickets");
   const locale = useLocale() as keyof LiveText;
   const stageRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
   // Plays at once; with reduced motion it opens on the last picture (the whole order).
   // Loaded without SSR, so `window` is there on the first render.
@@ -191,7 +201,7 @@ export default function LiveTicketPlayer({
       for (const animation of animationsRef.current) {
         animation.pause();
         if (done) animation.cancel(); // back to the waiting places (`layerStyle`)
-        else animation.currentTime = (time / SPEED) * 1000;
+        else animation.currentTime = toMs(time);
       }
       if (stageRef.current) drawLights(stageRef.current, scene, time);
       setStep(stepAt(scene, time));
@@ -207,7 +217,7 @@ export default function LiveTicketPlayer({
     animationsRef.current = animations;
     for (const animation of animations) {
       if (timeRef.current >= scene.duration) animation.cancel();
-      else animation.currentTime = (timeRef.current / SPEED) * 1000;
+      else animation.currentTime = toMs(timeRef.current);
     }
     drawLights(stage, scene, timeRef.current);
     playRef.current?.focus({ preventScroll: true });
@@ -223,7 +233,7 @@ export default function LiveTicketPlayer({
     if (!stage || animations.length === 0) return;
     playFrom(animations, timeRef.current);
     const tick = () => {
-      const time = (Number(animations[0].currentTime ?? 0) / 1000) * SPEED;
+      const time = timeOf(animations[0]);
       if (time >= stopAtRef.current - 0.001) {
         // the end of one turn stays in that turn
         show(stopAtRef.current === scene.duration ? scene.duration : stopAtRef.current - 0.001);
@@ -237,18 +247,53 @@ export default function LiveTicketPlayer({
       timeRef.current = time;
       drawLights(stage, scene, time);
       setStep(stepAt(scene, time));
-      const left = ((stopAtRef.current - time) / SPEED) * 1000;
-      timer = setTimeout(tick, Math.min(TICK_MS, left));
+      timer = setTimeout(tick, Math.min(TICK_MS, toMs(stopAtRef.current - time)));
     };
     let timer = setTimeout(tick, TICK_MS);
     return () => {
       clearTimeout(timer);
       if (animations[0].playState !== "running") return; // `show` already stopped it
       // the exact moment, so "play" goes on from where the cars stand
-      timeRef.current = (Number(animations[0].currentTime ?? 0) / 1000) * SPEED;
+      timeRef.current = timeOf(animations[0]);
       animations.forEach((animation) => animation.pause());
     };
   }, [playing, run, scene, show]);
+
+  /** Opens or closes smoothly, so the question below glides instead of jumping. */
+  const glide = useCallback(
+    (direction: "normal" | "reverse") => {
+      const [panel, stage] = [panelRef.current, stageRef.current];
+      if (!panel || !stage || reducedMotion()) return [];
+      const options: KeyframeAnimationOptions = {
+        duration: SWITCH_MS,
+        easing: "ease-in-out",
+        direction,
+        fill: direction === "reverse" ? "forwards" : "none",
+      };
+      const clip = { overflow: "hidden" };
+      return [
+        panel.animate(
+          [
+            { height: `${buttonHeight}px`, opacity: 0.3, ...clip },
+            { height: `${panel.offsetHeight}px`, opacity: 1, ...clip },
+          ],
+          options,
+        ),
+        stage.animate([{ opacity: 0 }, { opacity: 1 }], options),
+      ];
+    },
+    [buttonHeight],
+  );
+
+  useLayoutEffect(() => {
+    const opening = glide("normal");
+    return () => opening.forEach((animation) => animation.cancel());
+  }, [glide]);
+
+  const close = () => {
+    setPlaying(false);
+    void Promise.allSettled(glide("reverse").map((animation) => animation.finished)).then(onClose);
+  };
 
   // Scrolled away: pause.
   useEffect(() => {
@@ -285,7 +330,9 @@ export default function LiveTicketPlayer({
   };
 
   const caption = ended
-    ? scene.steps.map((s, i) => `${s.mark ? MARK[s.mark] : `${i + 1}.`} ${s.label[locale]}`).join(" → ")
+    ? scene.steps
+        .map((s, i) => `${signOf(s, i)}${s.mark ? "" : "."} ${s.label[locale]}`)
+        .join(scene.steps[0].mark ? ", " : " → ") // ✓ and ✕ are not an order
     : scene.steps[Math.max(step, 0)].caption[locale];
   const playLabel = t(playing ? "livePause" : ended ? "liveReplay" : "livePlay");
 
@@ -301,18 +348,20 @@ export default function LiveTicketPlayer({
         >
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden className="absolute inset-0 h-full w-full">
             {scene.renderWorld(step)}
-            {scene.actors.filter((actor) => !actor.partOf).map((actor) => (
-              <path
-                key={actor.id}
-                d={pathData(actor.path)}
-                fill="none"
-                stroke={scene.steps.some((s) => s.mark === "stop" && s.actors.includes(actor.id)) ? ART.signRed : ART.route}
-                strokeWidth={8}
-                strokeLinecap="round"
-                strokeDasharray="3 20"
-                opacity={ended || scene.steps[step]?.actors.includes(actor.id) ? 0.95 : 0.2}
-              />
-            ))}
+            {scene.actors
+              .filter((actor) => !actor.partOf)
+              .map((actor) => (
+                <path
+                  key={actor.id}
+                  d={pathData(actor.path)}
+                  fill="none"
+                  stroke={mayNotGo(scene, actor.id) ? ART.signRed : ART.route}
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                  strokeDasharray="3 20"
+                  opacity={ended || scene.steps[step]?.actors.includes(actor.id) ? 0.95 : 0.2}
+                />
+              ))}
           </svg>
           {scene.actors.map((actor) => (
             <svg
@@ -325,27 +374,32 @@ export default function LiveTicketPlayer({
               {actor.art}
             </svg>
           ))}
-          {scene.steps.flatMap((s, i) => s.actors.map((id) => (
-            <svg
-              key={id}
-              data-badge={id}
-              viewBox={layerViewBox(BADGE_SIZE)}
-              aria-hidden
-              style={layerStyle(BADGE_SIZE, waitingBadge(scene, id))}
-            >
-              <g opacity={0}>
-                <circle r={27} fill={s.mark ? BADGE_FILL[s.mark] : ART.ink} stroke={ART.white} strokeWidth={5} />
-                <text y={12} textAnchor="middle" fontSize={34} fontWeight={700} fill={ART.white}>
-                  {signOf(s, i)}
-                </text>
-              </g>
-            </svg>
-          )))}
+          {scene.steps.flatMap((s, i) =>
+            s.actors.map((id) => (
+              <svg
+                key={id}
+                data-badge={id}
+                viewBox={layerViewBox(BADGE_SIZE)}
+                aria-hidden
+                style={layerStyle(BADGE_SIZE, waitingBadge(scene, id))}
+              >
+                <g opacity={0}>
+                  <circle r={27} fill={s.mark ? BADGE_FILL[s.mark] : ART.ink} stroke={ART.white} strokeWidth={5} />
+                  <text y={12} textAnchor="middle" fontSize={34} fontWeight={700} fill={ART.white}>
+                    {signOf(s, i)}
+                  </text>
+                </g>
+              </svg>
+            )),
+          )}
         </div>,
         photoBox,
       )}
 
-      <div className="mt-2 mb-3 rounded-control border border-stage-line bg-stage-raised p-3 font-georgian text-stage-fg">
+      <div
+        ref={panelRef}
+        className="mt-2 mb-3 rounded-control border border-stage-line bg-stage-raised p-3 font-georgian text-stage-fg"
+      >
         {/* room for the longest caption, so the buttons never move */}
         <p aria-live="polite" className="min-h-15 text-sm leading-5 font-medium sm:min-h-10 md:min-h-5">
           {caption}
@@ -379,7 +433,7 @@ export default function LiveTicketPlayer({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={close}
               className={`${BUTTON} flex-1 border-stage-line hover:bg-stage-hover`}
             >
               {t("liveBack")}
