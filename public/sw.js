@@ -26,6 +26,9 @@ const PRIVATE_PAGE = /^\/(?:(?:en|ru)\/)?(?:auth|exam|profile|createblog)(?:\/|$
 const HASHED_ASSET = /^\/_next\/static\//;
 const REUSED_ASSET = /^\/(?:_next\/image|images|gif|svg|png|icons|ticket_media|fonts)(?:\/|$)/;
 
+/** `next dev` reuses file names after a change, so a saved copy would be old code (hydration errors). */
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(self.location.hostname);
+
 const LIMITS = { [PAGES]: 40, [STATIC]: 200, [IMAGES]: 400 };
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 
@@ -68,6 +71,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (HASHED_ASSET.test(url.pathname)) {
+    if (IS_LOCAL) return;
     event.respondWith(cacheFirst(event, STATIC));
     return;
   }
