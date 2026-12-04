@@ -6,10 +6,14 @@ export const RAD = Math.PI / 180;
 
 export type Point = readonly [number, number];
 
-/** `arc`: degrees as in SVG (0 = right, 90 = down); `to < from` turns left (counter-clockwise on screen). */
-export type Segment =
+/**
+ * `arc`: degrees as in SVG (0 = right, 90 = down); `to < from` turns left (counter-clockwise on screen).
+ * `back`: the vehicle drives this part in reverse, so it faces the other way.
+ */
+export type Segment = (
   | { type: "line"; from: Point; to: Point }
-  | { type: "arc"; center: Point; r: number; from: number; to: number };
+  | { type: "arc"; center: Point; r: number; from: number; to: number }
+) & { back?: true };
 
 /** At time `t` the vehicle has driven `d` px along its path at speed `v` (px/s). */
 export type MotionKey = { t: number; d: number; v: number };
@@ -27,6 +31,12 @@ export function pathLength(path: readonly Segment[]): number {
 }
 
 function poseOn(s: Segment, d: number): Pose {
+  const pose = travelOn(s, d);
+  return s.back ? { ...pose, heading: pose.heading + 180 } : pose;
+}
+
+/** `heading` = the direction of travel. */
+function travelOn(s: Segment, d: number): Pose {
   const p = d / segmentLength(s);
   if (s.type === "line") {
     const dx = s.to[0] - s.from[0];
@@ -44,13 +54,55 @@ function poseOn(s: Segment, d: number): Pose {
 /** Position and direction after `d` px (kept inside the path). */
 export function poseAt(path: readonly Segment[], d: number): Pose {
   let left = Math.max(0, d);
+  let end: Pose | undefined;
   for (const s of path) {
     const length = segmentLength(s);
-    if (left <= length) return poseOn(s, left);
+    if (length === 0) continue;
+    // after a U-turn 90° would follow -270°: the same direction, but the browser would spin the drawing between them
+    const round = end ? 360 * Math.round((end.heading - poseOn(s, 0).heading) / 360) : 0;
+    const pose = poseOn(s, Math.min(left, length));
+    end = { ...pose, heading: pose.heading + round };
+    if (left <= length) return end;
     left -= length;
   }
-  const last = path[path.length - 1];
-  return poseOn(last, segmentLength(last));
+  return end!;
+}
+
+/** Drive straight on (px), or along an arc (`sweep` > 0 turns right). */
+type Forward = number | readonly [r: number, sweep: number];
+/** In reverse, `back` is given as seen in the direction of travel. */
+export type Move = Forward | { back: readonly Forward[] };
+
+/** The path of these moves, one after another. */
+export function drive(start: Point, startHeading: number, moves: readonly Move[]): Segment[] {
+  const path: Segment[] = [];
+  let [x, y] = start;
+  let heading = startHeading;
+  const go = (move: Forward, back?: true) => {
+    if (typeof move === "number") {
+      const to = [x + move * Math.cos(heading * RAD), y + move * Math.sin(heading * RAD)] as const;
+      path.push({ type: "line", from: [x, y], to, ...(back && { back }) });
+      [x, y] = to;
+      return;
+    }
+    const [r, sweep] = move;
+    const from = heading - Math.sign(sweep) * 90;
+    const center = [x - r * Math.cos(from * RAD), y - r * Math.sin(from * RAD)] as const;
+    path.push({ type: "arc", center, r, from, to: from + sweep, ...(back && { back }) });
+    heading += sweep;
+    x = center[0] + r * Math.cos((from + sweep) * RAD);
+    y = center[1] + r * Math.sin((from + sweep) * RAD);
+  };
+  for (const move of moves) {
+    if (typeof move === "object" && "back" in move) {
+      heading += 180;
+      move.back.forEach((m) => go(m, true));
+      heading -= 180;
+    } else {
+      go(move);
+    }
+  }
+  return path;
 }
 
 /** Distance at time `t`: smooth between the keys, so a vehicle never jumps or changes speed at once. */

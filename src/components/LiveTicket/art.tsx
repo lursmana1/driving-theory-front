@@ -232,41 +232,136 @@ export function TramPart({ back = false }: { back?: boolean }) {
   );
 }
 
-export type TrafficLightState = "off" | "green" | "greenLeft" | "greenRight" | "yellow" | "red" | "redLeft" | "redUp" | "redRight";
+type ArrowName = "left" | "up" | "right" | "upLeft" | "upRight";
 
-/** Turn of the green arrow in the extra section, which stands left or right of the light. */
-const ARROWS: Partial<Record<TrafficLightState, { x: number; turn: number }>> = {
-  redLeft: { x: -26, turn: 180 },
-  redUp: { x: 26, turn: -90 },
-  redRight: { x: 26, turn: 0 },
-  greenLeft: { x: -26, turn: 180 },
-  greenRight: { x: 26, turn: 0 },
+/** Lit lamps; a lamp with arrows counts only for those directions. `section`: the extra one at the side, dark without `lit`. */
+type LightProps = {
+  red?: boolean | ArrowName;
+  yellow?: boolean | "flashing";
+  green?: boolean | ArrowName;
+  section?: { side: "left" | "right"; lit?: ArrowName };
 };
 
-/** `redLeft` / `redUp` / `redRight` / `greenLeft` / `greenRight`: with a lit green arrow section. */
-export function TrafficLight({ state }: { state: TrafficLightState }) {
-  const arrow = ARROWS[state];
-  const green = state.startsWith("green");
-  const red = state === "red" || (!!arrow && !green);
+const LIGHTS = {
+  off: {},
+  green: { green: true },
+  greenLeft: { green: true, section: { side: "left", lit: "left" } },
+  greenRight: { green: true, section: { side: "right", lit: "right" } },
+  /** Green arrows in the main light, the extra section is dark. */
+  arrowsUpRight: { green: "upRight", section: { side: "left" } },
+  arrowsUpLeft: { green: "upLeft", section: { side: "right" } },
+  yellow: { yellow: true },
+  yellowFlashing: { yellow: "flashing" },
+  red: { red: true },
+  redYellow: { red: true, yellow: true },
+  redLeft: { red: true, section: { side: "left", lit: "left" } },
+  redUp: { red: true, section: { side: "right", lit: "up" } },
+  redRight: { red: true, section: { side: "right", lit: "right" } },
+} satisfies Record<string, LightProps>;
+
+export type TrafficLightState = keyof typeof LIGHTS;
+
+const DARK_LAMP = "#3b444f";
+const GREEN_LAMP = "#35d06a";
+
+/** Drawn inside a lamp; only readable on a `big` light. */
+const LAMP_ARROWS: Record<ArrowName, string> = {
+  left: "M5 0H-5M-1.5 -3.5L-5 0L-1.5 3.5",
+  up: "M0 5V-5M-3.5 -1.5L0 -5L3.5 -1.5",
+  right: "M-5 0H5M1.5 -3.5L5 0L1.5 3.5",
+  upLeft: "M2 5.5V-5M-0.8 -2.2L2 -5L4.8 -2.2M2 2H-5.2M-2.6 -0.6L-5.2 2L-2.6 4.6",
+  upRight: "M-2 5.5V-5M-4.8 -2.2L-2 -5L0.8 -2.2M-2 2H5.2M2.6 -0.6L5.2 2L2.6 4.6",
+};
+
+function Lamp({ y, color, lit = false }: { y: number; color: string; lit?: boolean | ArrowName }) {
+  const arrow = typeof lit === "string";
+  return (
+    <g transform={`translate(0 ${y})`}>
+      <circle r={7.5} fill={lit && !arrow ? color : arrow ? "#0a0e13" : DARK_LAMP} />
+      {arrow && (
+        <path
+          transform="scale(1.2)"
+          d={LAMP_ARROWS[lit]}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </g>
+  );
+}
+
+export function LightHead({ red, yellow, green, section }: LightProps) {
+  const lit = section?.lit;
   return (
     <>
       <rect x={-13} y={-30} width={26} height={60} rx={7} fill={ART.ink} stroke={ART.kerb} strokeWidth={2} />
-      <circle cy={-18} r={7.5} fill={red ? ART.brake : "#3b444f"} />
-      <circle r={7.5} fill={state === "yellow" ? ART.blinker : "#3b444f"} />
-      <circle cy={18} r={7.5} fill={green ? "#35d06a" : "#3b444f"} />
-      {arrow && (
-        <g transform={`translate(${arrow.x} 18)`}>
+      <Lamp y={-18} color={ART.brake} lit={red} />
+      <Lamp y={0} color={ART.blinker} lit={yellow === true} />
+      {yellow === "flashing" && (
+        <g data-flash>
+          <circle r={11.5} fill={ART.blinker} opacity={0.4} />
+          <circle r={7.5} fill={ART.blinker} />
+        </g>
+      )}
+      <Lamp y={18} color={GREEN_LAMP} lit={green} />
+      {section && (
+        <g transform={`translate(${section.side === "left" ? -26 : 26} 18)`}>
           <rect x={-13} y={-13} width={26} height={25} rx={6} fill={ART.ink} stroke={ART.kerb} strokeWidth={2} />
-          <path
-            transform={`rotate(${arrow.turn})`}
-            d="M-8 0H7M1 -7L8 0L1 7"
-            fill="none"
-            stroke="#35d06a"
-            strokeWidth={4.5}
-          />
+          {lit ? (
+            <path
+              transform={`rotate(${lit === "left" ? 180 : lit === "up" ? -90 : 0})`}
+              d="M-8 0H7M1 -7L8 0L1 7"
+              fill="none"
+              stroke={GREEN_LAMP}
+              strokeWidth={4.5}
+            />
+          ) : (
+            <circle r={7.5} fill={DARK_LAMP} />
+          )}
         </g>
       )}
     </>
+  );
+}
+
+export function TrafficLight({ state }: { state: TrafficLightState }) {
+  return <LightHead {...LIGHTS[state]} />;
+}
+
+/** Light for trams and buses with a lane of their own: three lamps above, one below. */
+export function TramLight({ top, bottom }: { top: readonly [boolean, boolean, boolean]; bottom: boolean }) {
+  const lamp = (lit: boolean) => (lit ? ART.signYellow : DARK_LAMP);
+  return (
+    <>
+      <path
+        d="M-30 -24H30V0H13V22H-13V0H-30Z"
+        fill={ART.ink}
+        stroke={ART.kerb}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      {top.map((lit, i) => (
+        <circle key={i} cx={(i - 1) * 19} cy={-12} r={7.5} fill={lamp(lit)} />
+      ))}
+      <circle cy={10} r={7.5} fill={lamp(bottom)} />
+    </>
+  );
+}
+
+/** Blue round sign: only the directions of the arrow are allowed. */
+export function OnlySign({ x, y, way }: { x: number; y: number; way: "right" | "upRight" }) {
+  return (
+    <g transform={`translate(${x} ${y})`} fill="none" stroke={ART.white} strokeWidth={5}>
+      <circle r={25} fill="#1f5fc0" strokeWidth={2.5} />
+      {way === "right" ? (
+        <path d="M-9 15V-4H11M4 -11L12 -4L4 3" />
+      ) : (
+        <path d="M-6 17V-14M-13 -7L-6 -15L1 -7M-6 4H13M7 -3L14 4L7 11" />
+      )}
+    </g>
   );
 }
 

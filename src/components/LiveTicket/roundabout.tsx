@@ -63,7 +63,7 @@ function Asphalt(props: { fill?: string; stroke?: string; strokeWidth?: number }
   );
 }
 
-function World({ giveWay, objects }: { giveWay?: boolean; objects?: ReactNode }) {
+function World({ giveWay, plainRing, objects }: { giveWay?: boolean; plainRing?: boolean; objects?: ReactNode }) {
   const [cx, cy] = CENTRE;
   const kerb = 2 * Math.PI * (ISLAND - 5);
   const signX = cx + 270;
@@ -74,7 +74,7 @@ function World({ giveWay, objects }: { giveWay?: boolean; objects?: ReactNode })
       <Asphalt stroke={ART.kerb} strokeWidth={7} />
       <Asphalt fill={ART.road} />
       <g fill="none" stroke={ART.marking}>
-        <circle cx={cx} cy={cy} r={LANE_LINE} strokeWidth={5} strokeDasharray="30 22" />
+        {!plainRing && <circle cx={cx} cy={cy} r={LANE_LINE} strokeWidth={5} strokeDasharray="30 22" />}
         {Object.values(ROADS).map(({ heading }) => (
           <path
             key={heading}
@@ -122,12 +122,14 @@ export function roundabout(config: {
   scale: number;
   /** Give-way line and sign where the south-east road enters. */
   giveWay?: boolean;
+  /** No line between the two lanes of the ring. */
+  plainRing?: boolean;
   objects?: ReactNode;
   vehicles: readonly FreeVehicle[];
 }): LiveScene {
   return freeform({
     scale: config.scale,
-    renderWorld: () => <World giveWay={config.giveWay} objects={config.objects} />,
+    renderWorld: () => <World giveWay={config.giveWay} plainRing={config.plainRing} objects={config.objects} />,
     vehicles: config.vehicles,
   });
 }

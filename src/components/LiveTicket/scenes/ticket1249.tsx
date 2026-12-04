@@ -1,0 +1,65 @@
+import { roadway } from "../roadway";
+import { RED_CAR, YELLOW_CAR } from "../vehicles";
+
+/** Ticket 1249, copied from its photo: the road of 1248 with a dashed centre line. Both cars may turn back. */
+export default roadway({
+  lane: 110,
+  oncoming: 1,
+  ours: 1,
+  centreY: 246,
+  centre: "dashed",
+  scale: 0.68,
+  trees: [
+    [40, 60, 36],
+    [160, 50, 32],
+    [285, 64, 36],
+    [420, 48, 34],
+    [550, 62, 32],
+    [690, 50, 36],
+    [830, 62, 34],
+    [960, 48, 34],
+    [90, 440, 30],
+    [250, 440, 32],
+    [410, 440, 30],
+    [570, 440, 32],
+    [730, 440, 30],
+    [890, 440, 32],
+  ],
+  vehicles: [
+    {
+      id: "yellow",
+      ...YELLOW_CAR,
+      x: 250,
+      y: 301,
+      moves: [30, [55, -180]],
+      speed: 110,
+      blinker: "left",
+      go: 1.8,
+      mark: "go",
+      label: { ka: "ყვითელი", en: "Yellow", ru: "Жёлтый" },
+      caption: {
+        ka: "შუა ხაზი წყვეტილია, ამიტომ ყვითელს გადაკვეთა და მობრუნება შეუძლია.",
+        en: "The centre line is dashed, so the yellow car may cross it and turn back.",
+        ru: "Осевая линия прерывистая, поэтому жёлтый может её пересечь и развернуться.",
+      },
+    },
+    {
+      id: "red",
+      ...RED_CAR,
+      x: 740,
+      y: 191,
+      oncoming: true,
+      moves: [30, [55, -180]],
+      speed: 110,
+      blinker: "left",
+      go: 5.4,
+      mark: "go",
+      label: { ka: "წითელი", en: "Red", ru: "Красный" },
+      caption: {
+        ka: "წყვეტილი ხაზის გადაკვეთა ორივე მხრიდან შეიძლება, ამიტომ წითელიც ბრუნდება.",
+        en: "A dashed line may be crossed from both sides, so the red car may turn back too.",
+        ru: "Прерывистую линию можно пересекать с обеих сторон, поэтому разворачивается и красный.",
+      },
+    },
+  ],
+});
