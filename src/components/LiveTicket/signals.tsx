@@ -36,20 +36,31 @@ export function LaneLights({
   );
 }
 
-/** Signal of a reversible lane: red ✕, yellow arrow into the next lane on the right, green arrow down; dark when not lit. */
-export function LaneSignal({ x, y, scale = 1, lit = [] }: At & { scale?: number; lit?: readonly ("cross" | "aside" | "down")[] }) {
-  const lamps = [
+/**
+ * Signal of a reversible lane: red ✕, yellow arrow into the next lane on the right, green arrow down; dark when not lit.
+ * `plain`: without the yellow arrow.
+ */
+export function LaneSignal({
+  x,
+  y,
+  scale = 1,
+  lit = [],
+  plain = false,
+}: At & { scale?: number; lit?: readonly ("cross" | "aside" | "down")[]; plain?: boolean }) {
+  const all = [
     ["cross", ART.brake, "M-10 -10L10 10M10 -10L-10 10"],
     ["aside", ART.signYellow, "M-9 -9L9 9M9 -5V9H-5"],
     ["down", "#35d06a", "M0 -11V10M-9 2L0 11L9 2"],
   ] as const;
+  const lamps = all.filter(([name]) => !plain || name !== "aside");
+  const half = plain ? 38 : 55;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <rect x={-55} y={-20} width={110} height={40} rx={5} fill={ART.ink} stroke={ART.kerb} strokeWidth={2.5} />
+      <rect x={-half} y={-20} width={2 * half} height={40} rx={5} fill={ART.ink} stroke={ART.kerb} strokeWidth={2.5} />
       {lamps.map(([name, color, d], i) => (
         <path
           key={name}
-          transform={`translate(${(i - 1) * 35} 0)`}
+          transform={`translate(${(i - (lamps.length - 1) / 2) * 35} 0)`}
           d={d}
           fill="none"
           stroke={lit.includes(name) ? color : "#3b444f"}
