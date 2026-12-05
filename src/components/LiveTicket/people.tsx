@@ -97,6 +97,56 @@ export function OfficerCloseUp({ x, y }: { x: number; y: number }) {
   );
 }
 
+const VEST = "#ee7d32";
+const VEST_STRIPE = "#f6e9b8";
+const SHIRT = "#b9c2cb";
+const SKIN = "#e3b48f";
+
+/** Keeper of a level crossing from above, facing a driver who comes from the left; with a red flag, `up` or in an arm held `out`. */
+export function Keeper({ x, y, arms, scale = 1.25 }: { x: number; y: number; arms: "up" | "out"; scale?: number }) {
+  const hands = arms === "up" ? [[10, 17], [-3, -20]] : [[0, 40], [0, -40]];
+  return (
+    <g transform={`translate(${x} ${y}) rotate(180) scale(${scale})`}>
+      <path d="M0 0L62 -36A72 72 0 0 1 62 36Z" fill={ART.white} opacity={0.2} />
+      <ellipse cx={3} cy={5} rx={16} ry={21} fill={ART.shadow} />
+      {hands.map(([hx, hy], i) => (
+        <g key={hy} strokeLinecap="round">
+          <path d={`M0 ${i ? -13 : 13}L${hx} ${hy}`} stroke={ART.ink} strokeWidth={11} />
+          <path d={`M0 ${i ? -13 : 13}L${hx} ${hy}`} stroke={SHIRT} strokeWidth={8} />
+          <circle cx={hx} cy={hy} r={5} fill={SKIN} />
+        </g>
+      ))}
+      <ellipse rx={11} ry={19} fill={VEST} stroke={ART.white} strokeWidth={2} />
+      <path d="M-5 -15V15M6 -14V14" stroke={VEST_STRIPE} strokeWidth={3} />
+      <circle r={8.5} fill="#2b2119" stroke={ART.white} strokeWidth={1.5} />
+      <g transform={`translate(${hands[0].join(" ")})`}>
+        <path d={arms === "up" ? "M0 0L24 4" : "M-6 4H26"} stroke={ART.ink} strokeWidth={4} />
+        <path d={arms === "up" ? "M8 1L36 -12V16Z" : "M4 5H26V24H4Z"} fill={ART.signRed} stroke={ART.white} strokeWidth={2} />
+      </g>
+    </g>
+  );
+}
+
+/** The round close-up of the photo: the keeper with the red flag above his head, which is hard to see from above. */
+export function KeeperCloseUp({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r={70} fill="#7fb3bf" stroke={ART.signYellow} strokeWidth={6} />
+      <g transform="translate(4 14)">
+        <path d="M17 -4L25 34" stroke={SHIRT} strokeWidth={10} strokeLinecap="round" />
+        <path d="M-17 -4L-25 -26L-22 -44" fill="none" stroke={SHIRT} strokeWidth={10} strokeLinejoin="round" />
+        <path d="M-20 46V2Q-20 -12 -8 -12H8Q20 -12 20 2V46Q0 56 -20 46Z" fill={VEST} />
+        <path d="M-20 20H20M-20 32H20" stroke={VEST_STRIPE} strokeWidth={4} />
+        <path d="M-22 -40V-78" stroke={ART.ink} strokeWidth={3} />
+        <path d="M-22 -78L-40 -58L-22 -54Z" fill={ART.signRed} stroke={ART.white} strokeWidth={1.5} />
+        <circle cx={-22} cy={-46} r={6} fill={SKIN} />
+        <circle cy={-24} r={12} fill={SKIN} />
+        <path d="M-13 -24Q-14 -39 0 -39Q14 -39 13 -24Q8 -32 0 -32Q-8 -32 -13 -24Z" fill="#2b2119" />
+      </g>
+    </g>
+  );
+}
+
 type PersonModel = { art: ReactNode; size: readonly [number, number] };
 
 const person = (top: string, hair: string, legs: string): PersonModel => ({

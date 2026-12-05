@@ -351,16 +351,21 @@ export function TramLight({ top, bottom }: { top: readonly [boolean, boolean, bo
   );
 }
 
-/** Blue round sign: only the directions of the arrow are allowed. */
-export function OnlySign({ x, y, way }: { x: number; y: number; way: "right" | "upRight" }) {
+const ONLY_ARROWS = {
+  right: "M-9 15V-4H11M4 -11L12 -4L4 3",
+  upRight: "M-6 17V-14M-13 -7L-6 -15L1 -7M-6 4H13M7 -3L14 4L7 11",
+  up: "M0 17V-14M-8 -6L0 -15L8 -6",
+  left: "M9 15V-4H-11M-4 -11L-12 -4L-4 3",
+  leftRight: "M0 17V-3M-15 -3H15M-9 -10L-16 -3L-9 4M9 -10L16 -3L9 4",
+};
+
+/** Blue round sign: only the directions of the arrow are allowed. `stand`: a temporary one, on a stand on the road. */
+export function OnlySign({ x, y, way, stand }: { x: number; y: number; way: keyof typeof ONLY_ARROWS; stand?: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`} fill="none" stroke={ART.white} strokeWidth={5}>
+      {stand && <path d="M0 25V42M-22 43H22" stroke={ART.kerb} strokeWidth={6} />}
       <circle r={25} fill="#1f5fc0" strokeWidth={2.5} />
-      {way === "right" ? (
-        <path d="M-9 15V-4H11M4 -11L12 -4L4 3" />
-      ) : (
-        <path d="M-6 17V-14M-13 -7L-6 -15L1 -7M-6 4H13M7 -3L14 4L7 11" />
-      )}
+      <path d={ONLY_ARROWS[way]} />
     </g>
   );
 }

@@ -24,8 +24,8 @@ type ArmConfig = {
   in?: number;
   out?: number;
   centre?: "solid" | "dashed" | "double";
-  /** Lines between lanes of the same direction; dashed by default. */
-  dividers?: "solid" | "none";
+  /** Lines between lanes of the same direction; dashed by default. `solidIn`: solid only between the lanes driving in. */
+  dividers?: "solid" | "solidIn" | "none";
   crosswalk?: boolean;
   /** Line where this arm stops: solid, or give-way triangles. */
   stop?: "line" | "teeth";
@@ -135,6 +135,8 @@ type CrossroadConfig = {
   trees?: readonly (readonly [x: number, y: number, r?: number])[];
   /** Drawn on the asphalt, under the markings. */
   surface?: ReactNode;
+  /** Drawn over the markings, under the vehicles. */
+  objects?: ReactNode;
   standing?: readonly Standing[];
   /** In the order of the correct answer. */
   vehicles: readonly (Vehicle | Pedestrian)[];
@@ -213,7 +215,7 @@ function ArmMarkings({ arm, config, at }: { arm: Arm; config: ArmConfig; at: Lay
         )
       )}
       {config.dividers !== "none" && dividers.map((y) => (
-        <path key={y} d={`M${lineStart} ${y}H520`} strokeDasharray={config.dividers ? undefined : "30 22"} />
+        <path key={y} d={`M${lineStart} ${y}H520`} strokeDasharray={config.dividers === "solid" || (config.dividers && y > 0) ? undefined : "30 22"} />
       ))}
       {config.stop === "line" && <path d={`M${edge + STOP_LINE} 0V${lanesIn * lane - 4}`} strokeWidth={7} />}
       <g fill={ART.marking} stroke="none">
@@ -392,6 +394,7 @@ function World({ config, at, step }: { config: CrossroadConfig; at: Layout; step
           />
         </g>
       )}
+      {config.objects}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { ART } from "./art";
-import { HEIGHT } from "./motion";
+import { distanceAt, HEIGHT, poseAt } from "./motion";
+import type { LiveScene } from "./types";
 
 /** What crosses a straight road: railway, crosswalk, side roads, and the signs of a level crossing. */
 type At = { x: number; y: number };
@@ -160,4 +161,100 @@ export function SideRoad({
       {line && <path d="M0 30V560" stroke={ART.marking} strokeWidth={5} strokeDasharray="30 22" />}
     </g>
   );
+}
+
+/**
+ * Lamps above the crosses of a level crossing (`tracks` > 1: one and a half). Red ones flash in turn, `red` is the one lit in
+ * the photo; the left one flashes yellow alone. `yellowFrom`: second the red ones change to yellow.
+ */
+export function RailSignal({
+  x,
+  y,
+  tracks = 1,
+  red,
+  yellow = false,
+  yellowFrom,
+}: At & { tracks?: number; red?: "left" | "right"; yellow?: boolean; yellowFrom?: number }) {
+  const crosses = `M-30 -20L30 6M30 -20L-30 6${tracks > 1 ? "M-30 24L0 11L30 24" : ""}`;
+  const dark = [-18, 18].map((cx) => <circle key={cx} cx={cx} cy={-38} r={11} fill={ART.ink} />);
+  const lit = (cx: number, color: string) => (
+    <>
+      <circle cx={cx} cy={-38} r={18} fill={color} opacity={0.4} stroke="none" />
+      <circle cx={cx} cy={-38} r={10} fill={color} stroke="none" />
+    </>
+  );
+  const [first, second] = red === "left" ? [-18, 18] : [18, -18];
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.4)`} fill="none" stroke={ART.kerb} strokeWidth={2}>
+      <path d="M0 -38V34M-18 -38H18" strokeWidth={5} />
+      {dark}
+      {red && lit(second, ART.brake)}
+      {red && (
+        <g data-flash>
+          <circle cx={second} cy={-38} r={19} fill={ART.grass} stroke="none" />
+          <path d={`M0 -38H${second}`} strokeWidth={5} />
+          {dark}
+          {lit(first, ART.brake)}
+        </g>
+      )}
+      {yellow && <g data-flash>{lit(-18, ART.blinker)}</g>}
+      {yellowFrom !== undefined && (
+        <g data-from={yellowFrom} opacity={0}>
+          <rect x={-40} y={-58} width={80} height={40} fill={ART.grass} stroke="none" />
+          <path d="M0 -38V-18M-18 -38H18" strokeWidth={5} />
+          {dark}
+          <g data-flash>{lit(-18, ART.blinker)}</g>
+        </g>
+      )}
+      <path d={crosses} stroke={ART.signRed} strokeWidth={14} />
+      <path d={crosses} stroke={ART.white} strokeWidth={7} />
+    </g>
+  );
+}
+
+/** Sign 2.4 "no entry without stopping". */
+export function StopSign({ x, y }: At) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M0 0V62" stroke={ART.kerb} strokeWidth={6} />
+      <path
+        d="M-16 -38H16L38 -16V16L16 38H-16L-38 16V-16Z"
+        fill={ART.signRed}
+        stroke={ART.white}
+        strokeWidth={4}
+        strokeLinejoin="round"
+      />
+      <text y={8} textAnchor="middle" fontSize={23} fontWeight={700} fill={ART.white}>
+        STOP
+      </text>
+    </g>
+  );
+}
+
+/** Stop line across one half of the road, with the piece of the centre line that leads to it (`back` px, to the left of it). */
+export function StopLine({ x, centre, edge, back = 60 }: { x: number; centre: number; edge: number; back?: number }) {
+  return <path d={`M${x - back} ${centre}H${x}V${edge}`} fill="none" stroke={ART.marking} strokeWidth={8} />;
+}
+
+/** Shows the place to stop at, a yellow band across our half; `dashed`: nothing is painted there, it is only level with a sign or a light. */
+export function StopHere({ x, top, bottom, dashed = false }: { x: number; top: number; bottom: number; dashed?: boolean }) {
+  return (
+    <>
+      <path d={`M${x} ${top}V${bottom}`} stroke={ART.route} strokeWidth={26} opacity={0.4} />
+      {dashed && <path d={`M${x} ${top + 4}V${bottom}`} stroke={ART.route} strokeWidth={6} strokeDasharray="13 9" />}
+    </>
+  );
+}
+
+/** A vehicle that drives up and stops (`haltsAt`) stands there in the last picture too; from there on its way is red, as far as `to`. */
+export function stopped(scene: LiveScene, id: string, to: number): LiveScene {
+  return {
+    ...scene,
+    actors: scene.actors.map((actor) => {
+      if (actor.id !== id) return actor;
+      const waitsAt = distanceAt(actor.keys, scene.duration);
+      const { x, y } = poseAt(actor.path, waitsAt);
+      return { ...actor, waitsAt, forbidden: [{ type: "line", from: [x, y], to: [to, y] }] };
+    }),
+  };
 }
