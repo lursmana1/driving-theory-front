@@ -61,7 +61,8 @@ export function Car({ body, roof }: { body: string; roof: string }) {
   );
 }
 
-export function Ambulance() {
+/** `beacon={false}`: the blue lamps are off (no flashing). */
+export function Ambulance({ beacon = true }: { beacon?: boolean } = {}) {
   return (
     <>
       <rect x={-76} y={-25} width={156} height={62} rx={14} fill={ART.shadow} />
@@ -70,8 +71,8 @@ export function Ambulance() {
       <path d="M-70 -24H34M-70 24H34" stroke={ART.signRed} strokeWidth={7} />
       <path d="M-28 -15V15M-43 0H-13" stroke={ART.signRed} strokeWidth={11} />
       <rect x={18} y={-27} width={16} height={54} rx={5} fill={ART.ink} />
-      <rect data-beacon="0" x={19} y={-26} width={14} height={25} rx={4} fill={ART.beacon} />
-      <rect data-beacon="1" x={19} y={1} width={14} height={25} rx={4} fill={ART.beacon} />
+      <rect data-beacon={beacon ? 0 : undefined} x={19} y={-26} width={14} height={25} rx={4} fill={beacon ? ART.beacon : "#4f6587"} />
+      <rect data-beacon={beacon ? 1 : undefined} x={19} y={1} width={14} height={25} rx={4} fill={beacon ? ART.beacon : "#4f6587"} />
       <Lights back={-78} front={78} half={27} />
     </>
   );
