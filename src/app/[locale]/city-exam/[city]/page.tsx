@@ -30,6 +30,7 @@ import CityRoutesInfo from "@/components/CityRoutes/CityRoutesInfo";
 import ExamCityLinks from "@/components/CityRoutes/ExamCityLinks";
 import type { ViewerLabels, ViewerRoute } from "@/components/CityRoutes/types";
 import type { OfficialRoute } from "@/data/cityRoutes/official";
+import { cityNote } from "@/data/cityRoutes/cityNotes";
 
 type Props = { params: Promise<{ locale: string; city: string }> };
 
@@ -49,7 +50,7 @@ function cityNames(city: string, locale: string) {
     : null;
 }
 
-/** Facts for the title, description and intro: count, newest map year/date, categories. */
+/** Facts for the title, description and intro: count, newest map year/date, categories, route numbers per category. */
 function cityFacts(routes: OfficialRoute[]) {
   const newest = newestRouteDate(routes);
   return {
@@ -57,6 +58,9 @@ function cityFacts(routes: OfficialRoute[]) {
     year: newest.slice(0, 4),
     date: formatRouteDate(newest),
     categories: cityCategories(routes),
+    groups: routesByCategory(routes)
+      .map((row) => `${row.label}: ${row.numbers}`)
+      .join("; "),
   };
 }
 
@@ -107,6 +111,7 @@ export default async function CityRoutesPage({ params }: Props) {
   const path = cityRouteHref(city);
   const { oldest, newest, updated } = routeUpdates(routes);
   const facts = cityFacts(routes);
+  const note = cityNote(city, locale);
   const description = t("metaDescription", { ...names, ...facts, categories: facts.categories.join(", ") });
   // B-only cities point to the cities that do have truck / bus routes.
   const heavyCities = hasHeavyRoutes(routes)
@@ -172,6 +177,7 @@ export default async function CityRoutesPage({ params }: Props) {
           <p className="max-w-3xl text-body leading-7 text-fg-muted">
             {t("intro", { ...names, ...facts, categories: joinWithAnd(facts.categories, t("and")) })}
           </p>
+          {note ? <p className="max-w-3xl text-body leading-7 text-fg-muted">{note}</p> : null}
         </div>
 
         {updated.length > 0 ? (

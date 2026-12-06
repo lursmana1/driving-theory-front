@@ -739,7 +739,7 @@
   },
   "CityRoutes": {
     "metaTitle": "{city} driving test routes {year}: {count, plural, one {# official map} other {# official maps}}",
-    "metaDescription": "All {count} official city exam routes in {city} on the Public Service Agency's maps, {date}. Categories: {categories}.",
+    "metaDescription": "{city} city exam routes {year}: {groups}. Official Public Service Agency maps, updated {date}.",
     "breadcrumb": "City exam",
     "title": "{city} city exam routes",
     "tbilisiTitle": "From Tbilisi?",
