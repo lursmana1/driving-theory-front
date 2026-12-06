@@ -93,3 +93,17 @@ describe("city facts for titles and intros", () => {
     expect(joinWithAnd(["B"], "и")).toBe("B");
   });
 });
+
+describe("city notes", async () => {
+  const { CITY_NOTES } = await import("@/data/cityRoutes/cityNotes");
+  const official = (await import("@/data/cityRoutes/official.json")).default as Record<string, { no: number }[]>;
+
+  it("every exam city has a note in ka, en and ru that names its last route", () => {
+    for (const [city, routes] of Object.entries(official)) {
+      const last = `№${Math.max(...routes.map((r) => r.no))}`;
+      for (const locale of ["ka", "en", "ru"] as const) {
+        expect(CITY_NOTES[city]?.[locale], `${city}/${locale}`).toContain(last);
+      }
+    }
+  });
+});

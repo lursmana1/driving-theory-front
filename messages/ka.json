@@ -739,7 +739,7 @@
   },
   "CityRoutes": {
     "metaTitle": "{cityGen} საგამოცდო მარშრუტი {year} — {count} ოფიციალური რუკა",
-    "metaDescription": "{cityGen} ქალაქის გამოცდის ყველა საგამოცდო მარშრუტი ({count}) მომსახურების სააგენტოს ოფიციალურ რუკებზე, {date}. კატეგორიები: {categories}.",
+    "metaDescription": "{cityGen} საგამოცდო მარშრუტები {year} — {groups}. მომსახურების სააგენტოს ოფიციალური რუკები, განახლება: {date}.",
     "breadcrumb": "ქალაქის გამოცდა",
     "title": "{cityGen} საგამოცდო მარშრუტები",
     "tbilisiTitle": "თბილისიდან ხარ?",
