@@ -8,8 +8,8 @@
  *   node scripts/indexnow.mjs --all                                     # every URL in the live sitemap
  *   node scripts/indexnow.mjs --all --dry                               # print, send nothing
  *
- * Send only pages that are new or changed (a new blog post, a page whose text changed).
- * `--all` is for after a deploy that changed many pages, not for every deploy.
+ * Every prod deploy already sends the whole sitemap by itself (src/instrumentation.ts →
+ * src/lib/indexNowOnStart.ts). Use this script for a page that changed without a deploy.
  * The key is public by design: it is served at https://prava.ge/<key>.txt (public/<key>.txt).
  */
 
