@@ -8,6 +8,7 @@ import { TICKETS_PAGE_SIZE } from "@/CONSTS/pagination";
 import Pagination from "@/components/Pagination/Pagination";
 import CategoryCardsGrid from "@/components/categoryComponents/CategoryCardsGrid/CategoryCardsGrid";
 import TicketsQuizList from "@/components/TicketsQuiz/TicketsQuizList";
+import { SlowTapReport } from "@/components/TicketsQuiz/SlowTapReport";
 import { pageHref } from "@/utills/helpers/pagination";
 import QuestionIdSearch from "@/components/QuestionIdSearch/QuestionIdSearch";
 import type { ExamQuestion } from "@/lib/types/exam";
@@ -213,6 +214,7 @@ export default async function TicketsCategoryPage({
               showScore={!questionId}
               nextPageHref={nextPageHref}
             />
+            <SlowTapReport />
           </div>
 
           <div className="flex flex-wrap justify-end gap-4">

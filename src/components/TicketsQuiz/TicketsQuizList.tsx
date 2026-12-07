@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  memo,
   useCallback,
   useMemo,
   useState,
@@ -28,6 +29,43 @@ type TicketsQuizListProps = {
 };
 
 const ticketAnchor = (id: string) => `ticket-${id}`;
+
+type TicketsQuizRowProps = {
+  question: ExamQuestion;
+  index: number;
+  selectedAnswer: string | null;
+  onSelectAnswer: (questionId: string, key: string) => void;
+  categoryId?: number;
+};
+
+/**
+ * One ticket of the list. Memoised: an answer re-renders only its own ticket, not the whole page
+ * (every tap re-rendered all tickets, a slow tap on cheap phones; `plans/tickets-inp-plan.md`).
+ */
+const TicketsQuizRow = memo(function TicketsQuizRow({
+  question,
+  index,
+  selectedAnswer,
+  onSelectAnswer,
+  categoryId,
+}: TicketsQuizRowProps) {
+  const id = String(question.id);
+  return (
+    <div
+      id={ticketAnchor(id)}
+      className="scroll-mt-14 sm:scroll-mt-16 lg:scroll-mt-20"
+    >
+      <TicketQuiz
+        question={question}
+        questionIndex={index + 1}
+        selectedAnswer={selectedAnswer}
+        onSelect={(key) => onSelectAnswer(id, key)}
+        priority={index === 0}
+        shareCategoryId={categoryId}
+      />
+    </div>
+  );
+});
 
 export default function TicketsQuizList({
   questions,
@@ -86,19 +124,13 @@ export default function TicketsQuizList({
         const id = String(q.id);
         return (
           <Fragment key={id}>
-            <div
-              id={ticketAnchor(id)}
-              className="scroll-mt-14 sm:scroll-mt-16 lg:scroll-mt-20"
-            >
-              <TicketQuiz
-                question={q}
-                questionIndex={index + 1}
-                selectedAnswer={answersById[id] ?? null}
-                onSelect={(key) => handleSelect(id, key)}
-                priority={index === 0}
-                shareCategoryId={categoryId}
-              />
-            </div>
+            <TicketsQuizRow
+              question={q}
+              index={index}
+              selectedAnswer={answersById[id] ?? null}
+              onSelectAnswer={handleSelect}
+              categoryId={categoryId}
+            />
             {/* Keyed wrapper: `insert` is a server-rendered element, and React 19
                 warns about a missing key when it lands in this list. */}
             {insert && index + 1 === Math.min(insertAfter, questions.length) ? (
