@@ -116,12 +116,13 @@ export default async function TicketsCategoryPage({
     if (!(questionId && apiErrorStatus(err) === 404)) throw err;
   }
 
+  const year = new Date().getFullYear();
   const listingHeading = listing.subjectName
     ? tMeta("ticketsTitleCategorySubject", {
         category: categoryLabel,
         subject: listing.subjectName,
       })
-    : tMeta("ticketsTitleCategory", { category: categoryLabel });
+    : tMeta("ticketsTitleCategory", { category: categoryLabel, year });
   const listingTitle =
     listing.page > 1
       ? tMeta("ticketsTitlePage", {
@@ -143,7 +144,7 @@ export default async function TicketsCategoryPage({
         category: categoryLabel,
         subject: listing.subjectName,
       })
-    : tMeta("ticketsDescriptionCategory", { category: categoryLabel });
+    : tMeta("ticketsDescriptionCategory", { category: categoryLabel, year });
 
   return (
     <div className="section space-y-6 py-8">
