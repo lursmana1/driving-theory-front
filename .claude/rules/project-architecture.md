@@ -57,7 +57,7 @@ SEO: `src/app/sitemap.ts` + `src/app/robots.ts` (public: home, tickets, subjectp
 | Area | Path |
 |---|---|
 | Exam UI | `src/components/ExamQuiz/` (`Quiz.tsx` + `useExamQuiz`) |
-| Tickets UI | `src/components/TicketsQuiz/` |
+| Tickets UI | `src/components/TicketsQuiz/`: `TicketsQuizList` holds the answers, each ticket is a memoised `TicketsQuizRow` (an answer re-renders only its ticket; keep handlers stable). `SlowTapReport` = Umami `slow_tap` once per page view when INP > 200 ms (`slowTapReport.ts`, web-vitals loaded after hydration) |
 | Study plan day | `PlanDayClient` (page: wiring only) → `usePlanDaySession` (fetch + lookups), `usePlanDayNav` (`?step=`, focus), `PlanStepList` (path, order lock via `isStepOpen`), `PlanStepRunner` (lesson / quiz / day exam, then `PlanStepNext` flow screen via `flowNextStep`), `PlanMistakesRound`, `PlanDayDone`, layout in `PlanDayLayout` |
 | Live tickets | `src/components/LiveTicket/`: `LiveTicketPhoto` (button under the photo, wraps it in `TicketQuiz`) → lazy `LiveTicketPlayer` + one scene per ticket (`scenes/ticket<ID>.tsx`, ids in `CONSTS/liveTickets.ts`). Scenes are data for a template: `crossroad.tsx`, `roadway.tsx` (straight road) and others. Only for "who goes first / who gives way" tickets. Copy the photo's road; order = correct answer; reasons = the official explanation. `scenes.test.ts` checks that nothing touches and routes are smooth. Movement is precomputed CSS transforms (no per-frame code). Umami `live_offer` / `live_open` / `live_finish` (`liveTicketAnalytics.ts`). Hidden before the answer when `revealExplanation` (study plan) |
 | Profile | `ProfileClient` (auth gate), `ProfileHeader`, `ProfileAttemptStats`, `ProfileExamHistory`, `ProfileOverviewSection` (+ `ProfileTrainerCard`) |
