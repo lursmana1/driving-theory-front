@@ -72,6 +72,8 @@ export async function pageMeta(
 
   const category = options.category?.trim();
   const subject = options.subject?.trim();
+  // In the ticket titles: people search „პრავის ბილეთები 2026“ (Search Console 2026-12).
+  const year = new Date().getFullYear();
   const listingPage =
     options.page != null && Number.isFinite(options.page) && options.page > 1
       ? Math.floor(options.page)
@@ -80,7 +82,7 @@ export async function pageMeta(
     page === "tickets" && category && subject
       ? t("ticketsTitleCategorySubject", { category, subject })
       : page === "tickets" && category
-        ? t("ticketsTitleCategory", { category })
+        ? t("ticketsTitleCategory", { category, year })
         : t(`${page}Title`);
   const title =
     listingPage > 1
@@ -90,7 +92,7 @@ export async function pageMeta(
     page === "tickets" && category && subject
       ? t("ticketsDescriptionCategorySubject", { category, subject })
       : page === "tickets" && category
-        ? t("ticketsDescriptionCategory", { category })
+        ? t("ticketsDescriptionCategory", { category, year })
         : t(`${page}Description`);
   // Pages 2+ get their own description (ticket range first), or search engines flag them as duplicates.
   const description =
