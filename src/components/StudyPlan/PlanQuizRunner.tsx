@@ -22,8 +22,6 @@ type PlanQuizRunnerProps = {
   onFinish: () => void;
   /** Every pick, with whether it was right (day mistakes list). */
   onAnswered?: (questionId: number, correct: boolean) => void;
-  /** Finish button label; defaults to "finish step". */
-  finishLabel?: string;
   /** Keeps the place in this browser (`stepResumeKey`); omit to not resume. */
   resumeKey?: string;
   /** Day / step for the `plan_step_left` event. */
@@ -40,7 +38,6 @@ export function PlanQuizRunner({
   intro,
   onFinish,
   onAnswered,
-  finishLabel,
   resumeKey,
   tracking,
 }: PlanQuizRunnerProps) {
@@ -153,9 +150,7 @@ export function PlanQuizRunner({
             }
             className={`inline-flex h-12 items-center gap-2 px-7 text-base shadow-raised ${examCtaPillBase}`}
           >
-            {isLast && allAnswered
-              ? (finishLabel ?? t("finishStep"))
-              : t("nextQuestion")}
+            {isLast && allAnswered ? t("finishStep") : t("nextQuestion")}
             <LineIcon name="arrowRight" className="h-5 w-5" />
           </button>
         </div>

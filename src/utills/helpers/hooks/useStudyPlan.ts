@@ -178,8 +178,9 @@ export function useStudyPlan() {
     trackPlanEvent("plan_reset", { mode });
   }, [replace, mode]);
 
+  /** `via`: opened from the day list, or by the day flow's "next" button. */
   const markStepDone = useCallback(
-    (dayIndex: number, stepIndex: number) => {
+    (dayIndex: number, stepIndex: number, via: "flow" | "list" = "list") => {
       const changed = act({
         op: "step",
         day: dayIndex,
@@ -190,6 +191,7 @@ export function useStudyPlan() {
         trackPlanEvent("plan_step_done", {
           day: dayIndex + 1,
           step: stepIndex + 1,
+          via,
           mode,
         });
       }
@@ -218,6 +220,7 @@ export function useStudyPlan() {
       });
       trackPlanEvent("plan_day_test", {
         day: dayIndex + 1,
+        days: plan?.dayCount ?? 0,
         passed: result.passed,
         score:
           result.total > 0
@@ -226,7 +229,7 @@ export function useStudyPlan() {
         mode,
       });
     },
-    [act, mode],
+    [act, mode, plan?.dayCount],
   );
 
   /** Adds question ids to the day's mistakes (no duplicates). */
