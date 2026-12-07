@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
 import {
   dayStatus,
+  flowNextStep,
+  isStepOpen,
   opensByCatchUp,
   daysBehind,
   plannedDay,
@@ -165,5 +167,76 @@ describe("shownDay", () => {
     const plan = planWith(["2026-11-25"], { shift: 5 });
     expect(shownDay(plan, days[0])).toBe("2026-11-25");
     expect(shownDay(plan, days[1])).toBe("2026-11-25");
+  });
+});
+
+describe("day flow", () => {
+  /** A learn day: 2 lessons, the day's mistakes, the day exam, a mock, extras. */
+  const steps = [
+    { kind: "learn" },
+    { kind: "learn" },
+    { kind: "review" },
+    { kind: "test" },
+    { kind: "exam" },
+    { kind: "extra" },
+  ] as const;
+  const on = "2026-11-19";
+  const withDone = (done: number[], tests: SavedStudyPlan["tests"] = {}) =>
+    testPlan({
+      done: { "0": Object.fromEntries(done.map((i) => [String(i), on])) },
+      tests,
+    });
+  const passed = { "0": { correct: 15, total: 15, passed: true } };
+  const failed = { "0": { correct: 9, total: 15, passed: false } };
+
+  it("opens steps in order", () => {
+    const plan = withDone([]);
+    expect(steps.map((_, i) => isStepOpen(plan, 0, steps, i))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("optional steps never block the next required one", () => {
+    const plan = withDone([0, 1]);
+    // review (optional) and the test both open after the lessons
+    expect(isStepOpen(plan, 0, steps, 2)).toBe(true);
+    expect(isStepOpen(plan, 0, steps, 3)).toBe(true);
+    // the mock and extras wait for a passed test
+    expect(isStepOpen(plan, 0, steps, 4)).toBe(false);
+    expect(isStepOpen(withDone([0, 1, 3], failed), 0, steps, 4)).toBe(false);
+    expect(isStepOpen(withDone([0, 1, 3], passed), 0, steps, 5)).toBe(true);
+  });
+
+  it("done steps stay open, even when done out of order", () => {
+    const plan = withDone([1]);
+    expect(isStepOpen(plan, 0, steps, 1)).toBe(true);
+    expect(isStepOpen(plan, 0, steps, 2)).toBe(false);
+    expect(isStepOpen(plan, 0, steps, 9)).toBe(false);
+  });
+
+  it("goes lesson → lesson → mistakes → test, then stops", () => {
+    expect(flowNextStep(withDone([]), 0, steps, -1, false)).toBe(0);
+    expect(flowNextStep(withDone([0]), 0, steps, 0, false)).toBe(1);
+    expect(flowNextStep(withDone([0, 1]), 0, steps, 1, true)).toBe(2);
+    expect(flowNextStep(withDone([0, 1]), 0, steps, 1, false)).toBe(3);
+    expect(flowNextStep(withDone([0, 1, 2]), 0, steps, 2, true)).toBe(3);
+    expect(flowNextStep(withDone([0, 1, 3], passed), 0, steps, 3, false)).toBe(
+      null,
+    );
+  });
+
+  it("a failed test is still the next step", () => {
+    expect(flowNextStep(withDone([0, 1, 3], failed), 0, steps, 2, false)).toBe(
+      3,
+    );
+  });
+
+  it("a redone lesson leads to the first unfinished step after it", () => {
+    expect(flowNextStep(withDone([0, 1]), 0, steps, 0, false)).toBe(3);
   });
 });

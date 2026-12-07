@@ -110,6 +110,52 @@ export function planCoverage(
   );
 }
 
+type StepKinds = ReadonlyArray<{ kind: PlanStepKind }>;
+
+/**
+ * Steps open in order: a step opens once it is done (to redo it) or every
+ * required step before it is complete. Optional steps never block.
+ */
+export function isStepOpen(
+  saved: SavedStudyPlan,
+  dayIndex: number,
+  steps: StepKinds,
+  stepIndex: number,
+): boolean {
+  const step = steps[stepIndex];
+  if (!step) return false;
+  if (isStepDone(saved, dayIndex, stepIndex)) return true;
+  return steps
+    .slice(0, stepIndex)
+    .every(
+      (s, i) =>
+        !isStepRequired(s.kind) || isStepComplete(saved, dayIndex, i, s.kind),
+    );
+}
+
+/**
+ * The day flow's next step after `from` (−1: from the start): the first
+ * unfinished step in order. The day's mistakes round (`review`) only when
+ * there are mistakes; the full mock and the extra round come after the day
+ * exam and stay on the list, outside the flow. Null when nothing is left.
+ */
+export function flowNextStep(
+  saved: SavedStudyPlan,
+  dayIndex: number,
+  steps: StepKinds,
+  from: number,
+  hasMistakes: boolean,
+): number | null {
+  for (let i = from + 1; i < steps.length; i++) {
+    const { kind } = steps[i];
+    if (kind === "exam" || kind === "extra") continue;
+    if (kind === "review" && !hasMistakes) continue;
+    if (isStepComplete(saved, dayIndex, i, kind)) continue;
+    return i;
+  }
+  return null;
+}
+
 /** Index of the day's extra round while it is not done yet; null otherwise. */
 export function openExtraStep(
   saved: SavedStudyPlan,
