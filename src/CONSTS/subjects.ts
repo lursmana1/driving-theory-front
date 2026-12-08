@@ -28,10 +28,6 @@ export function getSubjectName(id: number, locale: string): string {
   return subject?.[lang] ?? `#${id}`;
 }
 
-export function getSubjectIds(): number[] {
-  return subjectsData.map((subject) => subject.id);
-}
-
 export function isKnownSubjectId(id: number): boolean {
   return subjectsData.some((subject) => subject.id === id);
 }
