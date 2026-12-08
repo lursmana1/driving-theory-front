@@ -46,6 +46,7 @@ Georgian driving-license **theory** exam prep. This repo is the **Next.js fronte
 /signs/category/[group] one page per sign group (own title/h1/ItemList JSON-LD); warning → redirects to /signs
                        Road markings: one column, picture + explanation always shown. No page per sign: a sign is `<group page>#<slug>`
 /auth, /auth/logout    login/register; /auth/forgot-password, /auth/reset-password (noindex). Forgot-password link + page hidden while `PASSWORD_RESET_ENABLED` (`src/CONSTS/features.ts`) is `false`; the page then redirects to /auth
+/driving-licence       how to get a licence (steps, min. age, documents, cost, FAQ) + /driving-licence/registration (booking on sa.gov.ge, cancel / no-show rules). Server only, ka/en/ru, FAQ + breadcrumb JSON-LD. Every number lives in `CONSTS/drivingLicence.ts` (sources + `LICENCE_FACTS_CHECKED`; re-check sa.gov.ge every 1–2 months), texts in `DrivingLicence` (server-only namespace)
 /privacy               short privacy policy (server only; texts `Privacy` in messages, date + phone in `CONSTS/contact.ts`, bump `PRIVACY_UPDATED` on every text change); footer link
 /createblog            admin only
 ```

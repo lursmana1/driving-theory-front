@@ -191,7 +191,7 @@ export default async function CityRoutesHubPage({ params }: Props) {
 
         <p className="text-xs leading-5 text-fg-subtle">
           {tCity("source")}{" "}
-          <a href={CITY_ROUTES_SOURCE_URL} target="_blank" rel="noopener" className="hit-area underline hover:text-fg">
+          <a href={CITY_ROUTES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="hit-area underline hover:text-fg">
             sa.gov.ge
           </a>
         </p>

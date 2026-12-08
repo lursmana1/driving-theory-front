@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { LANDING } from "@/CONSTS/landing";
 import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
+import { DRIVING_LICENCE_HREF } from "@/CONSTS/drivingLicence";
 
 const footerLink =
   "inline-flex min-h-10 items-center py-1.5 leading-snug text-fg-subtle transition-colors hover:text-accent sm:min-h-0 sm:py-0";
@@ -52,6 +53,11 @@ export default async function LandingFooter() {
             <nav aria-label={t("footerResources")}>
               <h3 className={LANDING.headingFooter}>{t("footerResources")}</h3>
               <ul className="mt-3 text-sm sm:mt-4 sm:space-y-2.5">
+                <li>
+                  <Link href={DRIVING_LICENCE_HREF} className={footerLink}>
+                    {t("footerDrivingLicence")}
+                  </Link>
+                </li>
                 <li>
                   <Link href="/signs" className={footerLink}>
                     {t("footerSigns")}
