@@ -925,7 +925,7 @@
     "theoryStep2": "Enter your personal number (or your document number if you have no Georgian ID) and your mobile number.",
     "theoryStep3": "Pick a city, then a free date and time.",
     "theoryStep4": "If you are entitled to a fee discount, say so.",
-    "theoryStep5": "Pay {fee} GEL online within the time the system gives you, and keep the receipt.",
+    "theoryStep5": "Pay the fee online ({first} GEL the first time, {retake} GEL after that) within the time the system gives you, and keep the receipt.",
     "theoryAfter": "You get a confirmation by SMS. Arrive at least {minutes} minutes early, with your ID.",
     "theoryButton": "Book the theory exam",
     "yardTitle": "Yard",

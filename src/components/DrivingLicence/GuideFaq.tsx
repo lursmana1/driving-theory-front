@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/JsonLd";
 import { faqJsonLd } from "@/lib/seo";
-import { guideCardClass, guideHeadingClass } from "./classes";
+import GuideSection from "./GuideSection";
 
 type FaqItem = { question: string; answer: string };
 
@@ -9,11 +9,8 @@ type Props = { locale: string; title: string; items: FaqItem[] };
 /** The guide's FAQ block; the same questions go into FAQPage JSON-LD so the page text and the markup agree. */
 export default function GuideFaq({ locale, title, items }: Props) {
   return (
-    <section aria-labelledby="guide-faq" className={guideCardClass}>
+    <GuideSection id="guide-faq" title={title}>
       <JsonLd data={faqJsonLd(locale, items)} />
-      <h2 id="guide-faq" className={guideHeadingClass}>
-        {title}
-      </h2>
       <dl className="mt-4 flex flex-col gap-4">
         {items.map((item) => (
           <div key={item.question}>
@@ -24,6 +21,6 @@ export default function GuideFaq({ locale, title, items }: Props) {
           </div>
         ))}
       </dl>
-    </section>
+    </GuideSection>
   );
 }

@@ -19,12 +19,10 @@ import {
 } from "@/utills/helpers/drivingLicence";
 import GuideShell from "@/components/DrivingLicence/GuideShell";
 import GuideFaq from "@/components/DrivingLicence/GuideFaq";
+import GuideSection from "@/components/DrivingLicence/GuideSection";
 import LicenceAgeTable from "@/components/DrivingLicence/LicenceAgeTable";
 import {
   guideButtonClass,
-  guideCardClass,
-  guideHighlightCardClass,
-  guideHeadingClass,
   guideLinkChipClass,
   guideListClass,
   guideTextClass,
@@ -128,10 +126,7 @@ export default async function DrivingLicencePage({ params }: Props) {
       title={t("hubTitle")}
       intro={t("hubIntro")}
     >
-      <section aria-labelledby="guide-steps" className={guideCardClass}>
-        <h2 id="guide-steps" className={guideHeadingClass}>
-          {t("stepsTitle")}
-        </h2>
+      <GuideSection id="guide-steps" title={t("stepsTitle")}>
         <ol className="mt-4 flex flex-col gap-5">
           {steps.map((step, i) => (
             <li key={step.key} className="flex flex-col gap-2">
@@ -149,15 +144,13 @@ export default async function DrivingLicencePage({ params }: Props) {
           ))}
         </ol>
         <p className={`mt-5 ${guideTextClass}`}>{t("stepsNote")}</p>
-      </section>
+      </GuideSection>
 
-      <section
-        aria-labelledby="guide-registration"
-        className={guideHighlightCardClass}
+      <GuideSection
+        id="guide-registration"
+        title={t("registrationCardTitle")}
+        isHighlighted
       >
-        <h2 id="guide-registration" className={guideHeadingClass}>
-          {t("registrationCardTitle")}
-        </h2>
         <p className={`mt-2 ${guideTextClass}`}>{t("registrationCardText")}</p>
         <Link
           href={LICENCE_REGISTRATION_HREF}
@@ -165,26 +158,20 @@ export default async function DrivingLicencePage({ params }: Props) {
         >
           {t("registrationCardLink")}
         </Link>
-      </section>
+      </GuideSection>
 
       <LicenceAgeTable />
 
-      <section aria-labelledby="guide-documents" className={guideCardClass}>
-        <h2 id="guide-documents" className={guideHeadingClass}>
-          {t("documentsTitle")}
-        </h2>
+      <GuideSection id="guide-documents" title={t("documentsTitle")}>
         <ul className={guideListClass}>
           {DOCUMENT_KEYS.map((key) => (
             <li key={key}>{t(key)}</li>
           ))}
         </ul>
         <p className={`mt-3 ${guideTextClass}`}>{t("documentsNote")}</p>
-      </section>
+      </GuideSection>
 
-      <section aria-labelledby="guide-cost" className={guideCardClass}>
-        <h2 id="guide-cost" className={guideHeadingClass}>
-          {t("costTitle")}
-        </h2>
+      <GuideSection id="guide-cost" title={t("costTitle")}>
         <ul className={guideListClass}>
           {costs.map((line) => (
             <li key={line}>{line}</li>
@@ -201,7 +188,7 @@ export default async function DrivingLicencePage({ params }: Props) {
             two: fees.expressTwoDays,
           })}
         </p>
-      </section>
+      </GuideSection>
 
       <GuideFaq locale={locale} title={t("faqTitle")} items={faq} />
     </GuideShell>

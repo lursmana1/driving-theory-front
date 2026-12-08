@@ -18,11 +18,10 @@ import {
 import { examCityList, factsYear } from "@/utills/helpers/drivingLicence";
 import GuideShell from "@/components/DrivingLicence/GuideShell";
 import GuideFaq from "@/components/DrivingLicence/GuideFaq";
+import GuideSection from "@/components/DrivingLicence/GuideSection";
 import GuideSteps from "@/components/DrivingLicence/GuideSteps";
 import AgencyLink from "@/components/DrivingLicence/AgencyLink";
 import {
-  guideCardClass,
-  guideHeadingClass,
   guideLinkChipClass,
   guideListClass,
   guideTextClass,
@@ -58,7 +57,7 @@ export default async function LicenceRegistrationPage({ params }: Props) {
     t("theoryStep2"),
     t("theoryStep3"),
     t("theoryStep4"),
-    t("theoryStep5", { fee: fees.theoryFirst }),
+    t("theoryStep5", { first: fees.theoryFirst, retake: fees.theoryRetake }),
   ];
   const citySteps = [
     t("cityStep1"),
@@ -113,10 +112,7 @@ export default async function LicenceRegistrationPage({ params }: Props) {
       title={t("regTitle")}
       intro={t("regIntro")}
     >
-      <section aria-labelledby="reg-theory" className={guideCardClass}>
-        <h2 id="reg-theory" className={guideHeadingClass}>
-          {t("theoryTitle")}
-        </h2>
+      <GuideSection id="reg-theory" title={t("theoryTitle")}>
         <GuideSteps steps={theorySteps} />
         <p className={`mt-4 ${guideTextClass}`}>
           {t("theoryAfter", { minutes: d.theoryArriveMinutes })}
@@ -127,12 +123,9 @@ export default async function LicenceRegistrationPage({ params }: Props) {
             label={t("theoryButton")}
           />
         </div>
-      </section>
+      </GuideSection>
 
-      <section aria-labelledby="reg-yard" className={guideCardClass}>
-        <h2 id="reg-yard" className={guideHeadingClass}>
-          {t("yardTitle")}
-        </h2>
+      <GuideSection id="reg-yard" title={t("yardTitle")}>
         <p className={`mt-2 ${guideTextClass}`}>
           {t("yardText", {
             days: d.yardAfterTheoryDays,
@@ -140,12 +133,9 @@ export default async function LicenceRegistrationPage({ params }: Props) {
             hotline: AGENCY_HOTLINE,
           })}
         </p>
-      </section>
+      </GuideSection>
 
-      <section aria-labelledby="reg-city" className={guideCardClass}>
-        <h2 id="reg-city" className={guideHeadingClass}>
-          {t("cityTitle")}
-        </h2>
+      <GuideSection id="reg-city" title={t("cityTitle")}>
         <p className={`mt-2 ${guideTextClass}`}>
           {t("cityIntro", {
             days: d.cityAfterYardDays,
@@ -166,12 +156,9 @@ export default async function LicenceRegistrationPage({ params }: Props) {
             {t("stepCityLink")}
           </Link>
         </div>
-      </section>
+      </GuideSection>
 
-      <section aria-labelledby="reg-cancel" className={guideCardClass}>
-        <h2 id="reg-cancel" className={guideHeadingClass}>
-          {t("cancelTitle")}
-        </h2>
+      <GuideSection id="reg-cancel" title={t("cancelTitle")}>
         <ul className={guideListClass}>
           {cancelRules.map((rule) => (
             <li key={rule}>{rule}</li>
@@ -183,14 +170,11 @@ export default async function LicenceRegistrationPage({ params }: Props) {
             label={t("cancelButton")}
           />
         </div>
-      </section>
+      </GuideSection>
 
       <GuideFaq locale={locale} title={t("faqTitle")} items={faq} />
 
-      <section aria-labelledby="reg-prepare" className={guideCardClass}>
-        <h2 id="reg-prepare" className={guideHeadingClass}>
-          {t("prepareTitle")}
-        </h2>
+      <GuideSection id="reg-prepare" title={t("prepareTitle")}>
         <p className={`mt-2 ${guideTextClass}`}>{t("prepareText")}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/plan" className={guideLinkChipClass}>
@@ -206,7 +190,7 @@ export default async function LicenceRegistrationPage({ params }: Props) {
             {t("breadcrumb")}
           </Link>
         </div>
-      </section>
+      </GuideSection>
     </GuideShell>
   );
 }

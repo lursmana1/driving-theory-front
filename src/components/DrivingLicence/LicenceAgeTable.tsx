@@ -4,16 +4,14 @@ import {
   CATEGORY_A_WITH_A2_YEARS,
   LICENCE_MIN_AGES,
 } from "@/CONSTS/drivingLicence";
-import { guideCardClass, guideHeadingClass, guideTextClass } from "./classes";
+import { guideTextClass } from "./classes";
+import GuideSection from "./GuideSection";
 
 /** Minimum age per licence category, as the agency lists it. */
 export default async function LicenceAgeTable() {
   const t = await getTranslations("DrivingLicence");
   return (
-    <section aria-labelledby="guide-age" className={guideCardClass}>
-      <h2 id="guide-age" className={guideHeadingClass}>
-        {t("ageTitle")}
-      </h2>
+    <GuideSection id="guide-age" title={t("ageTitle")}>
       <p className={`mt-2 ${guideTextClass}`}>{t("ageIntro")}</p>
       <table className="mt-4 w-full text-left text-sm sm:text-body">
         <thead>
@@ -43,6 +41,6 @@ export default async function LicenceAgeTable() {
           years: CATEGORY_A_WITH_A2_YEARS,
         })}
       </p>
-    </section>
+    </GuideSection>
   );
 }
