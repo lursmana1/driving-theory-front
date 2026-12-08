@@ -15,6 +15,7 @@ import {
   examCityName,
 } from "@/CONSTS/cityRoutes";
 import { formatRouteDate, getAllOfficialRoutes, getOfficialRoutes } from "@/data/cityRoutes/official";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import {
   cityCategories,
   cityRouteGroups,
@@ -213,6 +214,8 @@ export default async function CityRoutesPage({ params }: Props) {
             ) : null
           }
         />
+
+        <AdSlot slot="practical" />
 
         <nav aria-labelledby="other-cities" className="flex flex-col gap-3">
           <h2 id="other-cities" className="text-lg font-bold text-fg">

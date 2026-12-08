@@ -4,3 +4,9 @@
  * RESEND_API_KEY / EMAIL_FROM. Flip to `true` to show it.
  */
 export const PASSWORD_RESET_ENABLED = true;
+
+/**
+ * Sponsor slots (`AdSlot`, `src/CONSTS/sponsors.ts`). On for the `dev` demo with sample advertisers only;
+ * must be `false` (or real deals in `SPONSORS`) before anything merges into main.
+ */
+export const ADS_ENABLED = true;

@@ -6,6 +6,7 @@ import type { DayTestResult, PlanDay } from "@/lib/types/studyPlan";
 import type { DayStatus } from "@/utills/helpers/studyPlanProgress";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { PlanNextDay } from "./PlanNextDay";
 
 type PlanDayDoneProps = {
@@ -113,6 +114,7 @@ export function PlanDayDone({
         <p className="text-sm text-fg-muted">{t("catchUpNextDay")}</p>
       )}
       {renderNextDay()}
+      <AdSlot slot="result" />
     </section>
   );
 }

@@ -16,6 +16,8 @@ export const LANDING = {
   section: "border-t border-line py-16 md:py-24",
   /** white card with a hairline border */
   card: "rounded-panel border border-line bg-surface",
+  /** whole-site partner banner, its own band below the first screen (never above the fold) */
+  adSlot: "section py-10 md:py-14",
 
   /* actions */
   /** filled brand button; callers add height / text size */

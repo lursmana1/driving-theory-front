@@ -855,6 +855,12 @@
     "contactTitle": "კონტაქტი",
     "contactText": "გაქვს კითხვა ან შენიშვნა, ან შეცდომა იპოვე? მოგვწერე: <mail>{email}</mail>."
   },
+  "Ads": {
+    "ad": "რეკლამა",
+    "partner": "პარტნიორი",
+    "supporter": "მხარდამჭერი",
+    "sample": "სანიმუშო"
+  },
   "A11y": {
     "prevCategories": "წინა კატეგორიები",
     "nextCategories": "შემდეგი კატეგორიები",

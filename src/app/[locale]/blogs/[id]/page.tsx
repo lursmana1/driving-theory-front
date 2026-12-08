@@ -15,6 +15,7 @@ import { Icon } from "@/components/Icon/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import BlogViewTracker from "@/components/Blogs/BlogViewTracker";
 import BlogContent from "@/components/Blogs/BlogContent";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
@@ -153,6 +154,8 @@ export default async function BlogPage({ params }: Props) {
               <BlogContent html={blog.content ?? ""} />
             </div>
           </div>
+          {/* After the article, never inside it: the text stays the main thing. */}
+          <AdSlot slot="blog" className="mt-6" />
         </div>
       </article>
     </div>

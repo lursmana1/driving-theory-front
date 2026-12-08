@@ -13,6 +13,7 @@ import YardExamVideo from "@/components/YardExam/YardExamVideo";
 import { JsonLd } from "@/components/JsonLd";
 import { YARD_EXAM_VIDEO } from "@/CONSTS/yardExamVideo";
 import { buildMetadata, videoObjectJsonLd } from "@/lib/seo";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type YardExamPageProps = {
   params: Promise<{ locale: string }>;
@@ -95,6 +96,7 @@ export default async function YardExamPage({ params }: YardExamPageProps) {
               note={data.note}
               noteLabel={t("noteLabel")}
             />
+            <AdSlot slot="practical" />
           </div>
         </div>
       </section>

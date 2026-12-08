@@ -5,6 +5,7 @@ import Modal from "antd/es/modal/Modal";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import GuestSaveProgressCta from "../GuestSaveProgressCta";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type ExamResultModalProps = {
   handleRestart: () => void;
@@ -95,6 +96,8 @@ export default function ExamResultModal({
         </div>
 
         {isGuest ? <GuestSaveProgressCta /> : null}
+        {/* Under the actions: the exam is over, so a partner fits here (never during the exam). */}
+        <AdSlot slot="result" className="border-t border-line bg-surface-muted px-6 pb-6" />
       </div>
     </Modal>
   );

@@ -7,6 +7,7 @@ import { getSignGroups, getSigns } from "@/lib/signs";
 import type { Sign } from "@/lib/types/signs";
 import { JsonLd } from "@/components/JsonLd";
 import SignsExplorer from "./SignsExplorer";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 /** The sign "wall" in the `/signs` hero (category pages show six of their own signs) */
 const HERO_SLUGS = ["2-4", "3-24", "1-23", "2-1", "4-1-1", "3-27"];
@@ -151,6 +152,8 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
         activeGroup={groupId}
         items={groupSigns}
       />
+
+      <AdSlot slot="signs" className="section pb-6" />
 
       <section className="section pb-12">
         <div className="rounded-panel border border-accent-muted bg-accent-soft p-5 sm:p-6">

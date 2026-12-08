@@ -855,6 +855,12 @@
     "contactTitle": "Contact",
     "contactText": "A question, a suggestion or a mistake you spotted? Email us at <mail>{email}</mail>."
   },
+  "Ads": {
+    "ad": "Ad",
+    "partner": "Partner",
+    "supporter": "Supported by",
+    "sample": "sample"
+  },
   "A11y": {
     "prevCategories": "Previous categories",
     "nextCategories": "Next categories",

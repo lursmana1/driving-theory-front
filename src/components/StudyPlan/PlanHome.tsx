@@ -27,6 +27,7 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
 import { useStudyDay } from "@/utills/helpers/hooks/useStudyDay";
 import { usePlanSync } from "@/utills/helpers/hooks/usePlanSync";
@@ -340,6 +341,8 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           </section>
         </aside>
       </div>
+
+      <AdSlot slot="plan" />
 
       {currentDay && currentOpen && (
         <PlanStickyBar>

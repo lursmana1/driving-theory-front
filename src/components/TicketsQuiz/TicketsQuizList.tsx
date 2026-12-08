@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import type { ExamQuestion } from "@/lib/types/exam";
+import { TICKETS_AD_EVERY, TICKETS_AD_MAX } from "@/CONSTS/sponsors";
+import { adPositions } from "@/utills/helpers/adSlots";
 import TicketQuiz from "./TicketsQuiz";
 import { TicketsPageSummary, TicketsScoreBar } from "./TicketsPageScore";
 
@@ -17,6 +19,8 @@ type TicketsQuizListProps = {
   /** Rendered after the first `insertAfter` tickets (below the fold, so a late client-only block can't shift the page). */
   insert?: ReactNode;
   insertAfter?: number;
+  /** Sponsor card shown between tickets (`adPositions`); renders nothing when the slot is empty. */
+  ad?: ReactNode;
   /** Tickets page: each ticket gets a share button for this category. */
   categoryId?: number;
   /**
@@ -71,6 +75,7 @@ export default function TicketsQuizList({
   questions,
   insert,
   insertAfter = 3,
+  ad,
   categoryId,
   showScore = false,
   nextPageHref = null,
@@ -94,6 +99,9 @@ export default function TicketsQuizList({
         }),
     [questions, answersById],
   );
+  const adAfter = ad
+    ? adPositions(questions.length, TICKETS_AD_EVERY, TICKETS_AD_MAX)
+    : [];
   const answered = questions.filter((q) => answersById[String(q.id)]).length;
   const score = {
     total: questions.length,
@@ -136,6 +144,7 @@ export default function TicketsQuizList({
             {insert && index + 1 === Math.min(insertAfter, questions.length) ? (
               <Fragment key="insert">{insert}</Fragment>
             ) : null}
+            {adAfter.includes(index) && <Fragment key="ad">{ad}</Fragment>}
           </Fragment>
         );
       })}
