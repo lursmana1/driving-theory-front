@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { licenseCategories } from "@/CONSTS/categories";
-import { getSubjectIds } from "@/CONSTS/subjects";
 import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 import { ssrApiKeyHeader } from "@/lib/ssrApiKey";
 import { BLOGS_PAGE_SIZE } from "@/CONSTS/pagination";
@@ -102,9 +101,10 @@ async function fetchCategoryIds(): Promise<number[]> {
 }
 
 /**
- * One entry per category. Pages 2+ (`?page=N`) are left out on purpose: they repeat page 1's
- * template, so search engines treated them as near-duplicates and skipped most of the site.
- * Crawlers still reach them through the pagination links.
+ * One entry per category. Pages 2+ (`?page=N`) and subject filters (`?subjects=N`) are left out on
+ * purpose: they repeat page 1's template, search engines treated them as near-duplicates, and the
+ * 320 subject filters brought 31 clicks in 90 days (`plans/seo-audit-deep-2026-12-08.md` §2).
+ * They stay live and indexable; Google already knows them.
  */
 function ticketCategoryPaths(categoryIds: number[]): SitemapPath[] {
   return categoryIds.map((id) => ({
@@ -176,15 +176,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     fetchBlogSitemap(),
   ]);
 
-  const subjectIds = getSubjectIds();
   const ticketPaths = ticketCategoryPaths(categoryIds);
-  const subjectPaths: SitemapPath[] = categoryIds.flatMap((categoryId) =>
-    subjectIds.map((subjectId) => ({
-      href: `/tickets/${categoryId}?subjects=${subjectId}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.75,
-    })),
-  );
   const blogListPaths: SitemapPath[] = [];
   for (let page = 2; page <= blogSitemap.listPages && page <= 20; page += 1) {
     blogListPaths.push({
@@ -206,7 +198,6 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     ...cityRouteSitemap(),
     ...signGroupPaths.map((item) => sitemapEntry(item.href, item)),
     ...ticketPaths.map((item) => sitemapEntry(item.href, item)),
-    ...subjectPaths.map((item) => sitemapEntry(item.href, item)),
     ...blogListPaths.map((item) => sitemapEntry(item.href, item, false)),
     ...blogSitemap.posts.map((item) => ({
       ...sitemapEntry(
