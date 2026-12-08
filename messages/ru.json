@@ -859,7 +859,13 @@
     "ad": "Реклама",
     "partner": "Партнёр",
     "supporter": "При поддержке",
-    "sample": "пример"
+    "sample": "пример",
+    "promo": "Код",
+    "promoShort": "{discount} по коду {code}.",
+    "promoTitle": "Скидка для пользователей prava.ge",
+    "copyCode": "Скопировать код {code}",
+    "copied": "Код скопирован",
+    "rating": "Рейтинг {value}, отзывов: {count}"
   },
   "A11y": {
     "prevCategories": "Предыдущие категории",

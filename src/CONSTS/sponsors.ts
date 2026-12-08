@@ -24,15 +24,28 @@ export type AdVariant = "card" | "strip" | "banner";
 /** The label over each slot: a sponsored message is always marked. */
 export type AdLabel = "ad" | "partner" | "supporter";
 
+/** Logo icon until the advertiser sends a logo file (`LineIcon` names). */
+export type AdLogo = "car" | "heartPulse";
+
 export type Localized = Record<AppLocale, string>;
 
 export type Sponsor = {
   /** Brand name as the advertiser writes it. */
   brand: string;
-  /** One or two letters for the logo tile until a real logo file exists. */
-  mark: string;
+  logo: AdLogo;
+  /** Where the advertiser works (cities), shown under the brand. */
+  place: Localized;
+  /** Public rating (e.g. Google Maps); sample values in the demo. */
+  rating?: { value: number; reviews: number };
   title: Localized;
   text: Localized;
+  /** Short selling points; only the banner shows them. */
+  perks?: Localized[];
+  /**
+   * prava.ge promo code: the student gets the discount, the advertiser counts the students it brought
+   * (the per-student deal in `plans/money-plan.md`).
+   */
+  promo?: { code: string; discount: string };
   cta: Localized;
   href: string;
   /** Inclusive ISO dates (YYYY-MM-DD); outside them the slot renders nothing. */
@@ -68,20 +81,38 @@ export const AD_SLOT_LABEL = {
 export const TICKETS_AD_EVERY = 4;
 export const TICKETS_AD_MAX = 2;
 
+const BOOK: Localized = {
+  ka: "ჩაეწერე",
+  en: "Book a lesson",
+  ru: "Записаться",
+};
+
 /** Demo advertisers: invented names, so no real school or clinic is shown as a partner. */
 const SAMPLE_SCHOOL = {
   brand: "ავტოსკოლა „მაგალითი“",
-  mark: "მ",
+  logo: "car",
+  place: {
+    ka: "თბილისი · რუსთავი",
+    en: "Tbilisi · Rustavi",
+    ru: "Тбилиси · Рустави",
+  },
+  rating: { value: 4.9, reviews: 128 },
+  promo: { code: "PRAVA10", discount: "−10 %" },
+  cta: BOOK,
   href: "#",
   sample: true,
-} as const;
+} as const satisfies Partial<Sponsor>;
 
 const SAMPLE_CLINIC = {
   brand: "კლინიკა „მაგალითი“",
-  mark: "კ",
+  logo: "heartPulse",
+  place: { ka: "თბილისი", en: "Tbilisi", ru: "Тбилиси" },
+  rating: { value: 4.8, reviews: 64 },
+  promo: { code: "PRAVA10", discount: "−10 %" },
+  cta: { ka: "ჩაეწერე", en: "Book a visit", ru: "Записаться" },
   href: "#",
   sample: true,
-} as const;
+} as const satisfies Partial<Sponsor>;
 
 export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
   tickets: {
@@ -92,11 +123,10 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       ru: "Учишь теорию? Потом садись за руль с нами",
     },
     text: {
-      ka: "პრაქტიკული გაკვეთილები მოედნისა და ქალაქის გამოცდისთვის. prava.ge-ს კოდით 10 % ფასდაკლება.",
-      en: "Practical lessons for the yard and city exams. 10 % off with the prava.ge code.",
-      ru: "Практические уроки к площадке и городу. Скидка 10 % по коду prava.ge.",
+      ka: "პრაქტიკული გაკვეთილები მოედნისა და ქალაქის გამოცდისთვის, ავტომატიკაზე და მექანიკაზე.",
+      en: "Practical lessons for the yard and city exams, automatic or manual.",
+      ru: "Практические уроки к площадке и городу, на автомате или механике.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a lesson", ru: "Записаться" },
   },
   result: {
     ...SAMPLE_SCHOOL,
@@ -110,7 +140,6 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       en: "Get ready for the yard and city exams with an instructor.",
       ru: "Подготовься к площадке и городу с инструктором.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a lesson", ru: "Записаться" },
   },
   practical: {
     ...SAMPLE_SCHOOL,
@@ -124,7 +153,6 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       en: "Practise the exam elements and routes before your exam day.",
       ru: "Отработай элементы и маршруты экзамена заранее.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a lesson", ru: "Записаться" },
   },
   plan: {
     ...SAMPLE_CLINIC,
@@ -134,25 +162,40 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       ru: "Перед экзаменом нужна медицинская справка",
     },
     text: {
-      ka: "მძღოლის სამედიცინო ცნობა ერთ ვიზიტში.",
-      en: "The driver's medical certificate in one visit.",
-      ru: "Медсправка для водителя за один визит.",
+      ka: "მძღოლის ცნობა ერთ ვიზიტში.",
+      en: "The driver's certificate in one visit.",
+      ru: "Справка для водителя за один визит.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a visit", ru: "Записаться" },
   },
   landing: {
     ...SAMPLE_SCHOOL,
     title: {
-      ka: "prava.ge-ს მთავარი პარტნიორი",
-      en: "prava.ge main partner",
-      ru: "Главный партнёр prava.ge",
+      ka: "თეორია აქ ისწავლე, საჭესთან ჩვენთან დაჯექი",
+      en: "Learn the theory here, get behind the wheel with us",
+      ru: "Теорию учи здесь, за руль садись с нами",
     },
     text: {
-      ka: "პრაქტიკული გაკვეთილები თეორიის შემდეგ.",
-      en: "Practical lessons after the theory.",
-      ru: "Практические уроки после теории.",
+      ka: "prava.ge-ს მთავარი პარტნიორი პრაქტიკულ სწავლებაში.",
+      en: "prava.ge's main partner for practical lessons.",
+      ru: "Главный партнёр prava.ge по практическому вождению.",
     },
-    cta: { ka: "გაიგე მეტი", en: "Learn more", ru: "Подробнее" },
+    perks: [
+      {
+        ka: "საკუთარი მოედანი, როგორც გამოცდაზე",
+        en: "Our own yard, laid out like the exam",
+        ru: "Своя площадка, как на экзамене",
+      },
+      {
+        ka: "ვარჯიში საგამოცდო მარშრუტებზე",
+        en: "Practice on the exam routes",
+        ru: "Практика на экзаменационных маршрутах",
+      },
+      {
+        ka: "ავტომატიკა და მექანიკა, მოქნილი გრაფიკი",
+        en: "Automatic and manual, flexible hours",
+        ru: "Автомат и механика, гибкий график",
+      },
+    ],
   },
   signs: {
     ...SAMPLE_SCHOOL,
@@ -166,7 +209,6 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       en: "Practical lessons in the city.",
       ru: "Практические уроки в городе.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a lesson", ru: "Записаться" },
   },
   picker: {
     ...SAMPLE_CLINIC,
@@ -176,11 +218,10 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       ru: "На экзамен идут с медсправкой",
     },
     text: {
-      ka: "მძღოლის ცნობა ერთ ვიზიტში, რიგის გარეშე. prava.ge-ს კოდით 10 % ფასდაკლება.",
-      en: "The driver's certificate in one visit, no queue. 10 % off with the prava.ge code.",
-      ru: "Справка для водителя за один визит, без очереди. Скидка 10 % по коду prava.ge.",
+      ka: "მძღოლის ცნობა ერთ ვიზიტში, რიგის გარეშე.",
+      en: "The driver's certificate in one visit, no queue.",
+      ru: "Справка для водителя за один визит, без очереди.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a visit", ru: "Записаться" },
   },
   blog: {
     ...SAMPLE_SCHOOL,
@@ -194,6 +235,5 @@ export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
       en: "An instructor shows you how this rule works on the road.",
       ru: "Инструктор покажет, как это правило работает на дороге.",
     },
-    cta: { ka: "ჩაეწერე", en: "Book a lesson", ru: "Записаться" },
   },
 };

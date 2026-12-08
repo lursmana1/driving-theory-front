@@ -5,7 +5,8 @@ import { adPositions, localizedText, runningSponsor } from "./adSlots";
 const text = { ka: "კა", en: "en", ru: "ру" };
 const sponsor: Sponsor = {
   brand: "X",
-  mark: "X",
+  logo: "car",
+  place: text,
   title: text,
   text,
   cta: text,

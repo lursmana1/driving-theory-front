@@ -859,7 +859,13 @@
     "ad": "რეკლამა",
     "partner": "პარტნიორი",
     "supporter": "მხარდამჭერი",
-    "sample": "სანიმუშო"
+    "sample": "სანიმუშო",
+    "promo": "კოდი",
+    "promoShort": "{discount} კოდით {code}.",
+    "promoTitle": "ფასდაკლება prava.ge-ს მომხმარებლებს",
+    "copyCode": "დააკოპირე კოდი {code}",
+    "copied": "კოდი დაკოპირდა",
+    "rating": "რეიტინგი {value}, {count} შეფასება"
   },
   "A11y": {
     "prevCategories": "წინა კატეგორიები",

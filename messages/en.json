@@ -859,7 +859,13 @@
     "ad": "Ad",
     "partner": "Partner",
     "supporter": "Supported by",
-    "sample": "sample"
+    "sample": "sample",
+    "promo": "Code",
+    "promoShort": "{discount} with code {code}.",
+    "promoTitle": "A discount for prava.ge users",
+    "copyCode": "Copy code {code}",
+    "copied": "Code copied",
+    "rating": "Rated {value}, {count} reviews"
   },
   "A11y": {
     "prevCategories": "Previous categories",
