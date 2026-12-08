@@ -55,6 +55,20 @@ export const LICENCE_DEADLINES = {
   licenceReadyWorkdays: 5,
 } as const;
 
+/**
+ * How the yard exam works in practice (checked 2026-12-08; not written on the agency's pages): no booking, you queue at
+ * an exam centre after passing theory. One try a week is free, extra tries are paid, and the free day allows one more
+ * try than other days.
+ */
+export const YARD_EXAM_PRACTICE = {
+  extraTryGel: 40,
+  maxTriesOnFreeDay: 2,
+  maxTriesOtherDays: 1,
+} as const;
+
+/** The unscheduled city exam, held on Saturdays (checked 2026-12-08; not written on the agency's pages). */
+export const CITY_EXAM_UNSCHEDULED_GEL = 250;
+
 /** Minimum age per category (sa.gov.ge/p/driver-license/age), in the agency's order. */
 export const LICENCE_MIN_AGES = [
   { category: "AM", age: 16 },

@@ -5,6 +5,7 @@ import { routing } from "@/i18n/routing";
 import { pickClientMessages } from "@/i18n/clientMessages";
 import { UserProvider } from "@/contexts/UserContext";
 import { AppShell } from "@/components/layout/AppShell";
+import SiteFooter from "@/layoutComponents/Footer/SiteFooter";
 
 export const dynamicParams = true;
 
@@ -36,7 +37,9 @@ export default async function LocaleLayout({
         locale={locale}
         messages={pickClientMessages(messages)}
       >
-        <AppShell locale={locale}>{children}</AppShell>
+        <AppShell locale={locale} footer={<SiteFooter />}>
+          {children}
+        </AppShell>
       </NextIntlClientProvider>
     </UserProvider>
   );

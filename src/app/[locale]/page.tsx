@@ -5,7 +5,6 @@ import LandingExamRulesSection from "@/components/landingSections/LandingExamRul
 import LandingRoute from "@/components/landingSections/LandingRoute";
 import LandingFaqSection from "@/components/landingSections/LandingFaqSection";
 import LandingCta from "@/components/landingSections/LandingCta";
-import LandingFooter from "@/components/landingSections/LandingFooter";
 import { JsonLd } from "@/components/JsonLd";
 import { LANDING } from "@/CONSTS/landing";
 import { pageMeta } from "@/lib/pageMeta";
@@ -35,7 +34,6 @@ export default async function HomePage({ params }: PageProps) {
       <LandingRoute />
       <LandingFaqSection />
       <LandingCta />
-      <LandingFooter />
     </main>
   );
 }

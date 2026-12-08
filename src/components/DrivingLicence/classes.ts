@@ -25,3 +25,7 @@ export const guideButtonClass =
 /** Secondary link under a step: outlined chip, ≥ 44 px tall. */
 export const guideLinkChipClass =
   "inline-flex min-h-11 items-center rounded-control border border-line bg-surface-muted px-3 py-2 text-sm font-semibold text-fg hover:border-accent";
+
+/** A one-line link from another page (yard exam, city exam) into the guide; plain HTML, so search engines follow it. */
+export const guideInlineLinkClass =
+  "hit-area inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent hover:underline sm:text-body";

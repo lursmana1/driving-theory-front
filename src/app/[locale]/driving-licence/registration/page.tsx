@@ -8,12 +8,14 @@ import { CITY_ROUTES_HUB_HREF } from "@/CONSTS/cityRoutes";
 import {
   AGENCY_HOTLINE,
   AGENCY_PHONE_ABROAD,
+  CITY_EXAM_UNSCHEDULED_GEL,
   DRIVING_LICENCE_HREF,
   EXAM_BOOKING_URLS,
   LICENCE_DEADLINES,
   LICENCE_FACTS_CHECKED,
   LICENCE_FEES_GEL,
   LICENCE_REGISTRATION_HREF,
+  YARD_EXAM_PRACTICE,
 } from "@/CONSTS/drivingLicence";
 import { examCityList, factsYear } from "@/utills/helpers/drivingLicence";
 import GuideShell from "@/components/DrivingLicence/GuideShell";
@@ -28,6 +30,13 @@ import {
 } from "@/components/DrivingLicence/classes";
 
 type Props = { params: Promise<{ locale: string }> };
+
+/** What to have ready before booking, and on the exam day. */
+const NEED_KEYS = ["needId", "needPhone", "needPay", "needExamDay"] as const;
+
+/** The page's sections, in render order; each id is the section's anchor (`…/registration#cancel`). */
+type RegistrationSection =
+  "need" | "theory" | "yard" | "city" | "cancel" | "faq" | "prepare";
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -78,6 +87,38 @@ export default async function LicenceRegistrationPage({ params }: Props) {
       ban: d.cityNoShowBanDays,
     }),
   ];
+  const gel = (amount: number) => t("amountGel", { amount });
+  const facts = [
+    {
+      key: "booking",
+      value: t("regFactBookingValue"),
+      label: t("regFactBookingLabel"),
+    },
+    {
+      key: "theory",
+      value: gel(fees.theoryFirst),
+      label: t("regFactTheoryLabel", { retake: fees.theoryRetake }),
+    },
+    { key: "city", value: gel(fees.cityExit), label: t("regFactCityLabel") },
+    {
+      key: "cancel",
+      value: t("regFactCancelValue", { hours: d.freeCancelHours }),
+      label: t("regFactCancelLabel"),
+    },
+  ];
+  const sectionTitles = {
+    need: t("needTitle"),
+    theory: t("theoryTitle"),
+    yard: t("yardTitle"),
+    city: t("cityTitle"),
+    cancel: t("cancelTitle"),
+    faq: t("faqTitle"),
+    prepare: t("prepareTitle"),
+  } satisfies Record<RegistrationSection, string>;
+  const toc = Object.entries(sectionTitles).map(([id, title]) => ({
+    id,
+    title,
+  }));
   const faq = [
     {
       question: t("regQ1"),
@@ -99,6 +140,17 @@ export default async function LicenceRegistrationPage({ params }: Props) {
         abroad: AGENCY_PHONE_ABROAD,
       }),
     },
+    {
+      question: t("hubQ6", { days: d.yardAfterTheoryDays }),
+      answer: t("hubA6", { days: d.yardAfterTheoryDays }),
+    },
+    {
+      question: t("regQ5"),
+      answer: t("regA5", {
+        interval: d.yardFreeRetakeEveryDays,
+        extra: YARD_EXAM_PRACTICE.extraTryGel,
+      }),
+    },
   ];
 
   return (
@@ -111,8 +163,18 @@ export default async function LicenceRegistrationPage({ params }: Props) {
       ]}
       title={t("regTitle")}
       intro={t("regIntro")}
+      facts={facts}
+      toc={toc}
     >
-      <GuideSection id="reg-theory" title={t("theoryTitle")}>
+      <GuideSection id="need" title={sectionTitles.need}>
+        <ul className={guideListClass}>
+          {NEED_KEYS.map((key) => (
+            <li key={key}>{t(key)}</li>
+          ))}
+        </ul>
+      </GuideSection>
+
+      <GuideSection id="theory" title={sectionTitles.theory}>
         <GuideSteps steps={theorySteps} />
         <p className={`mt-4 ${guideTextClass}`}>
           {t("theoryAfter", { minutes: d.theoryArriveMinutes })}
@@ -125,17 +187,21 @@ export default async function LicenceRegistrationPage({ params }: Props) {
         </div>
       </GuideSection>
 
-      <GuideSection id="reg-yard" title={t("yardTitle")}>
+      <GuideSection id="yard" title={sectionTitles.yard}>
         <p className={`mt-2 ${guideTextClass}`}>
-          {t("yardText", {
-            days: d.yardAfterTheoryDays,
+          {t("yardText", { days: d.yardAfterTheoryDays })}
+        </p>
+        <p className={`mt-2 ${guideTextClass}`}>
+          {t("yardTries", {
             interval: d.yardFreeRetakeEveryDays,
-            hotline: AGENCY_HOTLINE,
+            extra: YARD_EXAM_PRACTICE.extraTryGel,
+            freeDay: YARD_EXAM_PRACTICE.maxTriesOnFreeDay,
+            otherDay: YARD_EXAM_PRACTICE.maxTriesOtherDays,
           })}
         </p>
       </GuideSection>
 
-      <GuideSection id="reg-city" title={t("cityTitle")}>
+      <GuideSection id="city" title={sectionTitles.city}>
         <p className={`mt-2 ${guideTextClass}`}>
           {t("cityIntro", {
             days: d.cityAfterYardDays,
@@ -146,6 +212,9 @@ export default async function LicenceRegistrationPage({ params }: Props) {
         <GuideSteps steps={citySteps} />
         <p className={`mt-4 ${guideTextClass}`}>
           {t("cityAfter", { minutes: d.cityArriveMinutes })}
+        </p>
+        <p className={`mt-2 ${guideTextClass}`}>
+          {t("cityUnscheduled", { fee: CITY_EXAM_UNSCHEDULED_GEL })}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <AgencyLink href={EXAM_BOOKING_URLS.city} label={t("cityButton")} />
@@ -158,7 +227,7 @@ export default async function LicenceRegistrationPage({ params }: Props) {
         </div>
       </GuideSection>
 
-      <GuideSection id="reg-cancel" title={t("cancelTitle")}>
+      <GuideSection id="cancel" title={sectionTitles.cancel}>
         <ul className={guideListClass}>
           {cancelRules.map((rule) => (
             <li key={rule}>{rule}</li>
@@ -172,9 +241,14 @@ export default async function LicenceRegistrationPage({ params }: Props) {
         </div>
       </GuideSection>
 
-      <GuideFaq locale={locale} title={t("faqTitle")} items={faq} />
+      <GuideFaq
+        locale={locale}
+        id="faq"
+        title={sectionTitles.faq}
+        items={faq}
+      />
 
-      <GuideSection id="reg-prepare" title={t("prepareTitle")}>
+      <GuideSection id="prepare" title={sectionTitles.prepare}>
         <p className={`mt-2 ${guideTextClass}`}>{t("prepareText")}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/plan" className={guideLinkChipClass}>

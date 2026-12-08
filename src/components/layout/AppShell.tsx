@@ -6,6 +6,7 @@ import Header from "@/layoutComponents/Header/Header";
 import { ServiceWorkerRegister } from "@/components/Pwa/ServiceWorkerRegister";
 import { usePathname } from "@/i18n/navigation";
 import { ensureTheme } from "@/utills/helpers/theme";
+import { showsSiteFooter } from "@/utills/helpers/footerPlacement";
 
 /** antd theme provider in its own chunk: pages without antd never download antd's runtime. */
 const AntdTheme = dynamic(() => import("./AntdTheme"));
@@ -24,9 +25,12 @@ function usesAntd(pathname: string): boolean {
 export function AppShell({
   children,
   locale,
+  footer,
 }: {
   children: React.ReactNode;
   locale: string;
+  /** The server-rendered site footer, passed in from the layout. */
+  footer: React.ReactNode;
 }) {
   const pathname = usePathname();
   const isMinimalChrome =
@@ -45,6 +49,7 @@ export function AppShell({
     <>
       {!isMinimalChrome && <Header />}
       {usesAntd(pathname) ? <AntdTheme>{children}</AntdTheme> : children}
+      {showsSiteFooter(pathname) && footer}
       <ServiceWorkerRegister />
     </>
   );

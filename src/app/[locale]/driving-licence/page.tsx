@@ -4,13 +4,16 @@ import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { getExamRules, DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
-import { CITY_ROUTES_HUB_HREF } from "@/CONSTS/cityRoutes";
+import { CITY_ROUTES_HUB_HREF, EXAM_CITIES } from "@/CONSTS/cityRoutes";
 import {
   DRIVING_LICENCE_HREF,
+  CITY_EXAM_UNSCHEDULED_GEL,
   LICENCE_DEADLINES,
   LICENCE_FACTS_CHECKED,
   LICENCE_FEES_GEL,
+  LICENCE_MIN_AGES,
   LICENCE_REGISTRATION_HREF,
+  YARD_EXAM_PRACTICE,
 } from "@/CONSTS/drivingLicence";
 import {
   examCityList,
@@ -18,12 +21,13 @@ import {
   firstTryCostGel,
 } from "@/utills/helpers/drivingLicence";
 import GuideShell from "@/components/DrivingLicence/GuideShell";
-import GuideFaq from "@/components/DrivingLicence/GuideFaq";
 import GuideSection from "@/components/DrivingLicence/GuideSection";
-import LicenceAgeTable from "@/components/DrivingLicence/LicenceAgeTable";
+import GuideTimeline from "@/components/DrivingLicence/GuideTimeline";
+import GuideCostList from "@/components/DrivingLicence/GuideCostList";
+import GuideFaq from "@/components/DrivingLicence/GuideFaq";
+import LicenceAgeGrid from "@/components/DrivingLicence/LicenceAgeGrid";
 import {
   guideButtonClass,
-  guideLinkChipClass,
   guideListClass,
   guideTextClass,
 } from "@/components/DrivingLicence/classes";
@@ -31,6 +35,10 @@ import {
 type Props = { params: Promise<{ locale: string }> };
 
 const DOCUMENT_KEYS = ["docId", "docHealth", "docSchool", "docMinor"] as const;
+
+/** The page's sections, in render order; each id is the section's anchor (`/driving-licence#cost`). */
+type HubSection =
+  "steps" | "registration" | "age" | "documents" | "cost" | "faq";
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -44,7 +52,7 @@ export async function generateMetadata({ params }: Props) {
   });
 }
 
-/** "How to get a driving licence": the three exams, minimum ages, documents, costs and FAQ. Server only. */
+/** "How to get a driving licence": key facts, the three exams, minimum ages, documents, costs and FAQ. Server only. */
 export default async function DrivingLicencePage({ params }: Props) {
   const { locale } = await params;
   if (hasLocale(routing.locales, locale)) setRequestLocale(locale);
@@ -55,7 +63,46 @@ export default async function DrivingLicencePage({ params }: Props) {
 
   const rules = getExamRules(DEFAULT_CATEGORY_ID);
   const fees = LICENCE_FEES_GEL;
+  const d = LICENCE_DEADLINES;
   const total = firstTryCostGel(fees);
+  const gel = (amount: number) => t("amountGel", { amount });
+  const ageB = LICENCE_MIN_AGES.find((row) => row.category === "B")?.age;
+
+  const sectionTitles = {
+    steps: t("stepsTitle"),
+    registration: t("registrationCardTitle"),
+    age: t("ageTitle"),
+    documents: t("documentsTitle"),
+    cost: t("costTitle"),
+    faq: t("faqTitle"),
+  } satisfies Record<HubSection, string>;
+  const toc = Object.entries(sectionTitles).map(([id, title]) => ({
+    id,
+    title,
+  }));
+
+  const facts = [
+    {
+      key: "cost",
+      value: t("factCostValue", { total }),
+      label: t("factCostLabel"),
+    },
+    {
+      key: "age",
+      value: t("ageYears", { age: ageB ?? "" }),
+      label: t("factAgeLabel"),
+    },
+    {
+      key: "exams",
+      value: t("factExamsValue"),
+      label: t("factExamsLabel"),
+    },
+    {
+      key: "cities",
+      value: t("factCitiesValue", { count: EXAM_CITIES.length }),
+      label: t("factCitiesLabel"),
+    },
+  ];
   const steps = [
     {
       key: "theory",
@@ -64,6 +111,8 @@ export default async function DrivingLicencePage({ params }: Props) {
         total: rules.totalQuestions,
         pass: rules.passScore,
       }),
+      when: t("stepTheoryWhen"),
+      cost: gel(fees.theoryFirst),
       link: {
         href: `/tickets/${DEFAULT_CATEGORY_ID}`,
         label: t("stepTheoryLink"),
@@ -72,25 +121,64 @@ export default async function DrivingLicencePage({ params }: Props) {
     {
       key: "yard",
       title: t("stepYardTitle"),
-      text: t("stepYardText", { days: LICENCE_DEADLINES.yardAfterTheoryDays }),
+      text: t("stepYardText"),
+      when: t("stepYardWhen", { days: d.yardAfterTheoryDays }),
+      cost: t("stepYardCost"),
       link: { href: "/yard-exam", label: t("stepYardLink") },
     },
     {
       key: "city",
       title: t("stepCityTitle"),
-      text: t("stepCityText", { days: LICENCE_DEADLINES.cityAfterYardDays }),
+      text: t("stepCityText"),
+      when: t("stepCityWhen", { days: d.cityAfterYardDays }),
+      cost: gel(fees.cityExit),
       link: { href: CITY_ROUTES_HUB_HREF, label: t("stepCityLink") },
     },
   ];
-  const costs = [
-    t("costTheory", {
-      first: fees.theoryFirst,
-      production: fees.licenceProduction,
-      exit: fees.theoryExit,
-      retake: fees.theoryRetake,
-    }),
-    t("costYard", { days: LICENCE_DEADLINES.yardFreeRetakeEveryDays }),
-    t("costCity", { fee: fees.cityExit }),
+  const costRows = [
+    {
+      key: "theoryFirst",
+      label: t("costRowTheoryFirst"),
+      note: t("costRowTheoryFirstNote", {
+        production: fees.licenceProduction,
+        exit: fees.theoryExit,
+      }),
+      amount: gel(fees.theoryFirst),
+    },
+    {
+      key: "theoryRetake",
+      label: t("costRowTheoryRetake"),
+      amount: gel(fees.theoryRetake),
+    },
+    {
+      key: "yard",
+      label: t("costRowYard"),
+      note: t("costRowYardNote", { days: d.yardFreeRetakeEveryDays }),
+      amount: t("amountFree"),
+    },
+    {
+      key: "yardExtra",
+      label: t("costRowYardExtra"),
+      amount: gel(YARD_EXAM_PRACTICE.extraTryGel),
+    },
+    { key: "city", label: t("costRowCity"), amount: gel(fees.cityExit) },
+    {
+      key: "cityUnscheduled",
+      label: t("costRowCityUnscheduled"),
+      amount: gel(CITY_EXAM_UNSCHEDULED_GEL),
+    },
+  ];
+  const expressRows = [
+    {
+      key: "one",
+      label: t("costRowExpressOne"),
+      amount: gel(fees.expressOneDay),
+    },
+    {
+      key: "two",
+      label: t("costRowExpressTwo"),
+      amount: gel(fees.expressTwoDays),
+    },
   ];
   const faq = [
     {
@@ -101,8 +189,8 @@ export default async function DrivingLicencePage({ params }: Props) {
     {
       question: t("hubQ3"),
       answer: t("hubA3", {
-        yard: LICENCE_DEADLINES.yardAfterTheoryDays,
-        city: LICENCE_DEADLINES.cityAfterYardDays,
+        yard: d.yardAfterTheoryDays,
+        city: d.cityAfterYardDays,
       }),
     },
     {
@@ -114,6 +202,10 @@ export default async function DrivingLicencePage({ params }: Props) {
       }),
     },
     { question: t("hubQ5"), answer: t("hubA5") },
+    {
+      question: t("hubQ6", { days: d.yardAfterTheoryDays }),
+      answer: t("hubA6", { days: d.yardAfterTheoryDays }),
+    },
   ];
 
   return (
@@ -125,30 +217,17 @@ export default async function DrivingLicencePage({ params }: Props) {
       ]}
       title={t("hubTitle")}
       intro={t("hubIntro")}
+      facts={facts}
+      toc={toc}
     >
-      <GuideSection id="guide-steps" title={t("stepsTitle")}>
-        <ol className="mt-4 flex flex-col gap-5">
-          {steps.map((step, i) => (
-            <li key={step.key} className="flex flex-col gap-2">
-              <h3 className="text-base font-bold text-fg">
-                {i + 1}. {step.title}
-              </h3>
-              <p className={guideTextClass}>{step.text}</p>
-              <Link
-                href={step.link.href}
-                className={`${guideLinkChipClass} self-start`}
-              >
-                {step.link.label}
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <p className={`mt-5 ${guideTextClass}`}>{t("stepsNote")}</p>
+      <GuideSection id="steps" title={sectionTitles.steps}>
+        <GuideTimeline steps={steps} />
+        <p className={guideTextClass}>{t("stepsNote")}</p>
       </GuideSection>
 
       <GuideSection
-        id="guide-registration"
-        title={t("registrationCardTitle")}
+        id="registration"
+        title={sectionTitles.registration}
         isHighlighted
       >
         <p className={`mt-2 ${guideTextClass}`}>{t("registrationCardText")}</p>
@@ -160,9 +239,9 @@ export default async function DrivingLicencePage({ params }: Props) {
         </Link>
       </GuideSection>
 
-      <LicenceAgeTable />
+      <LicenceAgeGrid id="age" title={sectionTitles.age} />
 
-      <GuideSection id="guide-documents" title={t("documentsTitle")}>
+      <GuideSection id="documents" title={sectionTitles.documents}>
         <ul className={guideListClass}>
           {DOCUMENT_KEYS.map((key) => (
             <li key={key}>{t(key)}</li>
@@ -171,26 +250,24 @@ export default async function DrivingLicencePage({ params }: Props) {
         <p className={`mt-3 ${guideTextClass}`}>{t("documentsNote")}</p>
       </GuideSection>
 
-      <GuideSection id="guide-cost" title={t("costTitle")}>
-        <ul className={guideListClass}>
-          {costs.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm font-semibold leading-7 text-fg sm:text-body">
-          {t("costTotal", { total })}
-        </p>
+      <GuideSection id="cost" title={sectionTitles.cost}>
+        <GuideCostList
+          rows={costRows}
+          total={{ label: t("costRowTotal"), amount: gel(total) }}
+        />
         <p className={`mt-2 ${guideTextClass}`}>{t("costDiscount")}</p>
-        <p className={`mt-2 ${guideTextClass}`}>
-          {t("costReady", {
-            days: LICENCE_DEADLINES.licenceReadyWorkdays,
-            one: fees.expressOneDay,
-            two: fees.expressTwoDays,
-          })}
+        <p className="mt-4 text-sm font-semibold leading-7 text-fg sm:text-body">
+          {t("costExpressTitle", { days: d.licenceReadyWorkdays })}
         </p>
+        <GuideCostList rows={expressRows} />
       </GuideSection>
 
-      <GuideFaq locale={locale} title={t("faqTitle")} items={faq} />
+      <GuideFaq
+        locale={locale}
+        id="faq"
+        title={sectionTitles.faq}
+        items={faq}
+      />
     </GuideShell>
   );
 }

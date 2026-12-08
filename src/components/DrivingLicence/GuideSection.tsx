@@ -6,7 +6,7 @@ import {
 } from "./classes";
 
 type Props = {
-  /** Links the section to its h2 for screen readers; unique on the page. */
+  /** Anchor of the section (contents links, shareable `#id` URLs); its h2 gets `<id>-title`. Unique on the page. */
   id: string;
   title: string;
   /** The block that leads on to the next page gets an accent border. */
@@ -23,8 +23,12 @@ export default function GuideSection({
 }: Props) {
   const cardClass = isHighlighted ? guideHighlightCardClass : guideCardClass;
   return (
-    <section aria-labelledby={id} className={cardClass}>
-      <h2 id={id} className={guideHeadingClass}>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`${cardClass} scroll-mt-20`}
+    >
+      <h2 id={`${id}-title`} className={guideHeadingClass}>
         {title}
       </h2>
       {children}

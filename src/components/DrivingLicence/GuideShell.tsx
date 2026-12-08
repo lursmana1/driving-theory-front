@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { LICENCE_FACTS_CHECKED } from "@/CONSTS/drivingLicence";
 import { formatDate } from "@/utills/helpers/formatDate";
+import GuideToc, { type GuideTocItem } from "./GuideToc";
+import GuideFacts, { type GuideFact } from "./GuideFacts";
 
 type Crumb = { name: string; href: string };
 
@@ -14,6 +16,10 @@ type Props = {
   crumbs: Crumb[];
   title: string;
   intro: string;
+  /** The most searched answers, shown as tiles under the intro. */
+  facts: GuideFact[];
+  /** The page's sections in render order, for the contents box. */
+  toc: GuideTocItem[];
   children: ReactNode;
 };
 
@@ -28,12 +34,14 @@ const agencyLink = (chunks: ReactNode) => (
   </a>
 );
 
-/** Frame of a driving-licence guide page: breadcrumb (+ JSON-LD), h1, intro, the blocks, and the source line. */
+/** Frame of a driving-licence guide page: breadcrumb (+ JSON-LD), h1, intro, key facts, contents, the blocks and the source line. */
 export default async function GuideShell({
   locale,
   crumbs,
   title,
   intro,
+  facts,
+  toc,
   children,
 }: Props) {
   const t = await getTranslations("DrivingLicence");
@@ -44,8 +52,8 @@ export default async function GuideShell({
   return (
     <div className="bg-surface-muted">
       <JsonLd data={breadcrumbJsonLd(locale, crumbs)} />
-      <main className="section flex max-w-3xl flex-col gap-5 py-6 sm:gap-6 sm:py-10">
-        <header className="flex flex-col gap-2">
+      <main className="section flex max-w-5xl flex-col gap-5 py-6 sm:gap-6 sm:py-10">
+        <header className="flex max-w-3xl flex-col gap-2">
           <nav className="text-sm text-fg-muted">
             {parents.map((crumb) => (
               <span key={crumb.href}>
@@ -62,10 +70,19 @@ export default async function GuideShell({
           </h1>
           <p className="text-body leading-7 text-fg-muted">{intro}</p>
         </header>
-        {children}
-        <p className="text-xs leading-5 text-fg-subtle">
-          {t.rich("source", { date: checkedOn, link: agencyLink })}
-        </p>
+        <GuideFacts facts={facts} />
+        {/* Desktop: contents pinned in a side column; phones: a box above the sections. */}
+        <div className="flex flex-col gap-5 sm:gap-6 lg:grid lg:grid-cols-4 lg:items-start lg:gap-8">
+          <aside className="lg:sticky lg:top-20">
+            <GuideToc label={t("tocTitle")} items={toc} />
+          </aside>
+          <div className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:col-span-3">
+            {children}
+            <p className="text-xs leading-5 text-fg-subtle">
+              {t.rich("source", { date: checkedOn, link: agencyLink })}
+            </p>
+          </div>
+        </div>
       </main>
     </div>
   );

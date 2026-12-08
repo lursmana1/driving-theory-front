@@ -1,11 +1,14 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
+import { LICENCE_REGISTRATION_HREF } from "@/CONSTS/drivingLicence";
+import { guideInlineLinkClass } from "@/components/DrivingLicence/classes";
 import { getYardExamData } from "@/data/yardExam";
 import YardExamElementCard, {
   YardExamDisqualificationSection,
   YardExamGeneralSection,
 } from "@/components/YardExam/YardExamContent";
 import { routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import YardExamVideo from "@/components/YardExam/YardExamVideo";
 import { JsonLd } from "@/components/JsonLd";
 import { YARD_EXAM_VIDEO } from "@/CONSTS/yardExamVideo";
@@ -36,7 +39,10 @@ export default async function YardExamPage({ params }: YardExamPageProps) {
   }
 
   const data = getYardExamData(locale);
-  const t = await getTranslations("YardExamPage");
+  const [t, tGuide] = await Promise.all([
+    getTranslations("YardExamPage"),
+    getTranslations("DrivingLicence"),
+  ]);
 
   return (
     <div className="bg-surface-muted">
@@ -63,6 +69,12 @@ export default async function YardExamPage({ params }: YardExamPageProps) {
             <p className="max-w-2xl text-body leading-7 text-fg-muted">
               {t("subtitle")}
             </p>
+            <Link
+              href={`${LICENCE_REGISTRATION_HREF}#yard`}
+              className={guideInlineLinkClass}
+            >
+              {tGuide("linkFromYard")}
+            </Link>
           </header>
           <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <YardExamVideo
