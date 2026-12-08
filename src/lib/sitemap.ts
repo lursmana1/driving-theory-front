@@ -28,6 +28,8 @@ export const STATIC_SITEMAP_PATHS: SitemapPath[] = [
   { href: "/city-exam?cat=cd", changeFrequency: "monthly", priority: 0.7 },
   { href: "/city-exam?cat=cede", changeFrequency: "monthly", priority: 0.7 },
   { href: "/yard-exam", changeFrequency: "monthly", priority: 0.75 },
+  { href: "/driving-licence", changeFrequency: "monthly", priority: 0.8 },
+  { href: "/driving-licence/registration", changeFrequency: "monthly", priority: 0.8 },
   { href: "/signs", changeFrequency: "monthly", priority: 0.8 },
   { href: "/blogs", changeFrequency: "weekly", priority: 0.7 },
   { href: "/about", changeFrequency: "yearly", priority: 0.4 },

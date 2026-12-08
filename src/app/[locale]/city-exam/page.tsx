@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
+import { LICENCE_REGISTRATION_HREF } from "@/CONSTS/drivingLicence";
+import { guideInlineLinkClass } from "@/components/DrivingLicence/classes";
 import { CITY_EXAM_CATEGORIES, resolveCityExamCategory } from "@/CONSTS/cityExam";
 import CityExamCategorySwitcher from "@/components/CityExam/CityExamCategorySwitcher";
 import CityExamQuestionList from "@/components/CityExam/CityExamQuestionList";
@@ -63,7 +65,10 @@ export default async function CityExamPage({
   const query = searchParamsToRecord(sp);
   const activeKey = resolveCityExamCategory(query.cat);
   const data = getCityExamData(locale);
-  const t = await getTranslations("CityExamPage");
+  const [t, tGuide] = await Promise.all([
+    getTranslations("CityExamPage"),
+    getTranslations("DrivingLicence"),
+  ]);
 
   const activeCategory =
     CITY_EXAM_CATEGORIES.find((c) => c.key === activeKey) ??
@@ -87,6 +92,12 @@ export default async function CityExamPage({
           <p className="max-w-2xl text-body leading-7 text-fg-muted">
             {t("subtitle")}
           </p>
+          <Link
+            href={`${LICENCE_REGISTRATION_HREF}#city`}
+            className={guideInlineLinkClass}
+          >
+            {tGuide("linkFromCity")}
+          </Link>
         </header>
 
         <div id="routes" className="scroll-mt-20 rounded-card border border-line bg-surface px-4 py-5 sm:px-6 sm:py-6">

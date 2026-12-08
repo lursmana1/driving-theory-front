@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LANDING } from "@/CONSTS/landing";
 import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
+import { DRIVING_LICENCE_HREF } from "@/CONSTS/drivingLicence";
 import { LandingIcon } from "./LandingIcons";
 import { LandingSectionHeader } from "./LandingSectionHeader";
 
@@ -97,6 +98,18 @@ export default async function LandingRoute() {
             </li>
           ))}
         </ol>
+
+        {/* The whole process (booking, fees, deadlines) lives in the guide. */}
+        <div className="mt-8 flex justify-center">
+          {/* Phones: a narrow, centred two-line block so the arrow stays next to the text. */}
+          <Link
+            href={DRIVING_LICENCE_HREF}
+            className={`${LANDING.textLink} max-w-72 text-center sm:max-w-none`}
+          >
+            {t("routeGuideLink")}
+            <LandingIcon name="arrow" className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );

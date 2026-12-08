@@ -4,6 +4,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { navLinks } from "@/CONSTS/navLinks";
 import { moreInfoLinks } from "@/CONSTS/moreInfoLinks";
+
 import { useUser } from "@/contexts/UserContext";
 import { InstallAppItem } from "@/components/Pwa/InstallAppItem";
 import Image from "next/image";
@@ -20,6 +21,9 @@ import {
   burgerOverlay,
   burgerSubItem,
 } from "./headerStyles";
+
+/** The phone menu leaves out links marked `showInBurger: false` (it would start scrolling on small phones). */
+const burgerMoreLinks = moreInfoLinks.filter((link) => link.showInBurger);
 
 function isActivePath(pathname: string, href: string) {
   const base = href.replace(/\/\d+$/, "");
@@ -121,7 +125,7 @@ export default function BurgerMenu() {
                       {tHeader("navMoreInfo")}
                     </p>
                     <ul className="flex flex-col">
-                      {moreInfoLinks.map((link) => {
+                      {burgerMoreLinks.map((link) => {
                         const active = isActivePath(pathname, link.href);
                         return (
                           <li key={link.href}>

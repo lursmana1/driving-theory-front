@@ -46,6 +46,7 @@ Georgian driving-license **theory** exam prep. This repo is the **Next.js fronte
 /signs/category/[group] one page per sign group (own title/h1/ItemList JSON-LD); warning → redirects to /signs
                        Road markings: one column, picture + explanation always shown. No page per sign: a sign is `<group page>#<slug>`
 /auth, /auth/logout    login/register; /auth/forgot-password, /auth/reset-password (noindex). Forgot-password link + page hidden while `PASSWORD_RESET_ENABLED` (`src/CONSTS/features.ts`) is `false`; the page then redirects to /auth
+/driving-licence       how to get a licence (steps, min. age, documents, cost, FAQ) + /driving-licence/registration (booking on sa.gov.ge, cancel / no-show rules). Server only, ka/en/ru, FAQ + breadcrumb JSON-LD. Every number lives in `CONSTS/drivingLicence.ts` (sources + `LICENCE_FACTS_CHECKED`; re-check sa.gov.ge every 1–2 months), texts in `DrivingLicence` (server-only namespace)
 /privacy               short privacy policy (server only; texts `Privacy` in messages, date + phone in `CONSTS/contact.ts`, bump `PRIVACY_UPDATED` on every text change); footer link
 /createblog            admin only
 ```
@@ -66,6 +67,7 @@ SEO: `src/app/sitemap.ts` + `src/app/robots.ts` (public: home, tickets, subjectp
 | Header | `src/layoutComponents/Header/` (`HeaderNotifications` = bell panel; items come from `GET /auth/me` → `trainer: { categoryId, dueNow }[]`, one row per studied category. New sources such as the study plan add an item kind there, not a new badge) |
 | Signs | `src/components/Signs/` (`SignsIndexView`, `SignsExplorer`, `SignGrid`, `SignMarkingsList`, `SignTile`, `SignLinkedText`), data `src/data/signs/` + `public/images/signs/`, helpers `src/lib/signs.ts` (server only) + `src/utills/helpers/signLinks.ts` |
 | City routes | `src/components/CityRoutes/` (client: `CityRoutesViewer` → `RouteSidePanel`, `RoutePanel`, `MapFrame`, lazy `RouteZoomDialog`; server: `CityRoutesInfo`, `ExamCityLinks` (city chips on `/city-exam`); recipes `classes.ts`), hook `useCityRouteSelection`, server logic `src/lib/cityRoutes.ts` (groups, route numbers, updates; tested), data `src/data/cityRoutes/official.{json,ts}` |
+| Footer | `src/layoutComponents/Footer/SiteFooter.tsx` (server), rendered on every page by `AppShell` (`footer` prop from the locale layout). Shown only on content pages (`showsSiteFooter`, `utills/helpers/footerPlacement.ts`, tested: home, /driving-licence, /signs, /blogs, /yard-exam, /city-exam, /about, /privacy); app screens (plan, exam, tickets, trainer, profile, auth) have none. Header "More" links: `CONSTS/moreInfoLinks.ts`, `showInBurger: false` keeps a link out of the phone menu (it fills a 360×640 screen). Menu links are not in the HTML until opened, so they give no SEO value; footer and in-page links do |
 | i18n / proxy | `src/i18n/`, `src/proxy.ts` |
 | Types | `src/lib/types/` (`exam.ts` has `getAiTutorText`, `getQuestionAudioUrl`) |
 
