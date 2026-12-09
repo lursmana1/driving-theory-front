@@ -10,6 +10,8 @@ import { CITY_ROUTES_HUB_HREF, cityRouteHref } from "@/CONSTS/cityRoutes";
 import { getAllOfficialRoutes, type OfficialRoute } from "@/data/cityRoutes/official";
 import { newestRouteDate } from "@/lib/cityRoutes";
 import { DEFAULT_SIGN_GROUP_ID, SIGN_GROUP_SLUGS, signGroupHref } from "@/CONSTS/signGroups";
+import { EXAM_YARDS } from "@/data/yardExam/yards";
+import { examYardHref } from "@/utills/helpers/examYards";
 
 type SitemapPath = {
   href: string;
@@ -191,12 +193,19 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     .filter((id) => id !== DEFAULT_SIGN_GROUP_ID)
     .map((id) => ({ href: signGroupHref(id), changeFrequency: "monthly", priority: 0.7 }));
 
+  const yardPaths: SitemapPath[] = EXAM_YARDS.map((yard) => ({
+    href: examYardHref(yard.slug),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   return [
     ...STATIC_SITEMAP_PATHS.map((item) =>
       sitemapEntry(item.href, item, !isGeorgianOnly(item.href)),
     ),
     ...cityRouteSitemap(),
     ...signGroupPaths.map((item) => sitemapEntry(item.href, item)),
+    ...yardPaths.map((item) => sitemapEntry(item.href, item)),
     ...ticketPaths.map((item) => sitemapEntry(item.href, item)),
     ...blogListPaths.map((item) => sitemapEntry(item.href, item, false)),
     ...blogSitemap.posts.map((item) => ({
