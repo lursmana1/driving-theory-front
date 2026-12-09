@@ -32,7 +32,10 @@ export default function YardExamElementCard({ element }: YardExamElementCardProp
   const imageSrc = isYardExamImageSrc(element.image) ? element.image : null;
 
   return (
-    <article className="rounded-card border border-line bg-surface px-4 py-5 sm:px-6 sm:py-6">
+    <article
+      id={element.id}
+      className="scroll-mt-24 rounded-card border border-line bg-surface px-4 py-5 sm:px-6 sm:py-6"
+    >
       <h2 className="font-georgian text-lg font-bold text-fg sm:text-xl">
         {element.title}
       </h2>

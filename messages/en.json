@@ -459,6 +459,37 @@
     "routesText": "The city exam is held in 10 cities, not in Tbilisi. Pick a city to see its official routes on a map.",
     "routesAllLink": "All cities and categories on one page"
   },
+  "YardCity": {
+    "metaTitle": "{city} driving test yard: order of the elements",
+    "metaDescription": "Order of the elements at the {city} test yard: {order}. Penalty points, what fails you on the spot and when you can retake.",
+    "breadcrumb": "Yard exam",
+    "title": "{city} test yard",
+    "intro": "At the {city} yard you usually drive the six elements in this order. You start with {start} points and pass if you collect no more than {maxPenalty} penalty points.",
+    "orderTitle": "Order of the elements",
+    "orderNote": "In the exam the car's voice system or the examiner tells you which element comes next. This is the usual order, from driving schools' yard schemes (checked {date}). Breaking the order or skipping an element ends the exam at once.",
+    "elementRules": "Points and rules",
+    "mapTitle": "Plan of the {city} exam yard: where each element is and the order they are driven in",
+    "mapStart": "Start",
+    "rulesTitle": "Good to know",
+    "ruleScore": "You start with {start} points. More than {maxPenalty} penalty points is a fail.",
+    "ruleWindow": "You can take the yard exam within {days} days of passing theory; it is free once every {freeDays} days.",
+    "ruleInstant": "Some mistakes fail you at once, whatever your points.",
+    "ruleInstantLink": "See the list",
+    "routesTitle": "After the yard: the city exam",
+    "routesLink": "{city} city exam routes",
+    "otherTitle": "Yards in other cities",
+    "allRules": "All yard elements and penalty points",
+    "hubTitle": "Yards by city",
+    "hubText": "See the order of the elements at the yard in your city.",
+    "elements": {
+      "parallel": "Parallel parking",
+      "zigzag": "Zigzag",
+      "deadend": "Dead end (turnaround)",
+      "garage": "Garage (reverse parking)",
+      "figure8": "Figure 8",
+      "hill": "Hill start"
+    }
+  },
   "YardExamPage": {
     "title": "Practical exam — penalty points system",
     "subtitle": "Yard exam elements and penalty points — what costs you points and what fails you on the spot.",

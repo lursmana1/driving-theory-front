@@ -10,6 +10,7 @@ import YardExamElementCard, {
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import YardExamVideo from "@/components/YardExam/YardExamVideo";
+import YardCityLinks from "@/components/YardExam/YardCityLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { YARD_EXAM_VIDEO } from "@/CONSTS/yardExamVideo";
 import { buildMetadata, videoObjectJsonLd } from "@/lib/seo";
@@ -39,9 +40,10 @@ export default async function YardExamPage({ params }: YardExamPageProps) {
   }
 
   const data = getYardExamData(locale);
-  const [t, tGuide] = await Promise.all([
+  const [t, tGuide, tCity] = await Promise.all([
     getTranslations("YardExamPage"),
     getTranslations("DrivingLicence"),
+    getTranslations("YardCity"),
   ]);
 
   return (
@@ -95,6 +97,21 @@ export default async function YardExamPage({ params }: YardExamPageProps) {
               note={data.note}
               noteLabel={t("noteLabel")}
             />
+            <nav
+              aria-labelledby="yards-by-city"
+              className="flex flex-col gap-3"
+            >
+              <h2
+                id="yards-by-city"
+                className="font-georgian text-lg font-bold text-fg sm:text-xl"
+              >
+                {tCity("hubTitle")}
+              </h2>
+              <p className="text-body leading-7 text-fg-muted">
+                {tCity("hubText")}
+              </p>
+              <YardCityLinks locale={locale} />
+            </nav>
           </div>
         </div>
       </section>
