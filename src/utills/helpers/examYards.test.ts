@@ -112,4 +112,15 @@ describe("isYardMapInside", () => {
       }),
     ).toBe(false);
   });
+
+  it("rejects a second area of an element that sticks out of the plan", () => {
+    const rustavi = getYardMap("rustavi");
+    expect(rustavi).not.toBeNull();
+    if (!rustavi) return;
+    expect(isYardMapInside(rustavi)).toBe(true);
+    const outside = { x: rustavi.width - 10, y: 900, w: 90, h: 100 };
+    expect(
+      isYardMapInside({ ...rustavi, moreAreas: { garage: [outside] } }),
+    ).toBe(false);
+  });
 });
