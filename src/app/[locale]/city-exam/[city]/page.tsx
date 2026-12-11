@@ -31,6 +31,7 @@ import ExamCityLinks from "@/components/CityRoutes/ExamCityLinks";
 import type { ViewerLabels, ViewerRoute } from "@/components/CityRoutes/types";
 import type { OfficialRoute } from "@/data/cityRoutes/official";
 import { cityNote } from "@/data/cityRoutes/cityNotes";
+import { routeStreetLine } from "@/data/cityRoutes/routeStreets";
 
 type Props = { params: Promise<{ locale: string; city: string }> };
 
@@ -122,6 +123,7 @@ export default async function CityRoutesPage({ params }: Props) {
 
   const viewerRoutes: ViewerRoute[] = routes.map((r) => {
     const categories = r.categories.join(", ");
+    const streets = routeStreetLine(city, r.no, locale);
     return {
       no: r.no,
       title: t("route", { no: r.no }),
@@ -133,6 +135,7 @@ export default async function CityRoutesPage({ params }: Props) {
       height: r.height,
       alt: t("mapAlt", { ...names, no: r.no, categories }),
       source: t("mapSource", { date: formatRouteDate(r.source.date) }),
+      streets: streets && t("routeStreets", { streets }),
       badge:
         updated.includes(r) && r.source.inForce
           ? t("updatedBadge", { date: formatRouteDate(r.source.inForce) })
@@ -161,7 +164,12 @@ export default async function CityRoutesPage({ params }: Props) {
           title: t("title", names),
           description,
           path,
-          items: viewerRoutes.map((r) => ({ name: r.alt, href: `${path}#route-${r.no}`, image: r.image })),
+          items: viewerRoutes.map((r) => ({
+            name: r.alt,
+            href: `${path}#route-${r.no}`,
+            image: r.image,
+            description: r.streets,
+          })),
         })}
       />
 

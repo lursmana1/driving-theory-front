@@ -790,6 +790,7 @@
     "routeHeading": "{city} exam route №{no}",
     "mapAlt": "{city}, exam route №{no} ({categories}): Public Service Agency map",
     "mapSource": "Map: Public Service Agency, {date}",
+    "routeStreets": "Streets in driving order: {streets}",
     "openFull": "Open file",
     "updatedBadge": "New, in force from {date}",
     "partlyUpdated": "On {date} the agency updated routes {numbers} in this city. The other maps are from the {oldDate} version, so check them with the agency before your exam.",

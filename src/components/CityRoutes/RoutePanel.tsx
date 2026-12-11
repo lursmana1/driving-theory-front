@@ -70,6 +70,10 @@ export default function RoutePanel({ route, shown, priority, position, labels, o
         </span>
       </button>
 
+      {route.streets && (
+        <p className="border-t border-line px-4 py-3 text-sm leading-6 text-fg-muted">{route.streets}</p>
+      )}
+
       {/* Phones: legend + source under the map (desktop has them in the side panel). */}
       <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-4 py-3 text-xs text-fg-muted lg:hidden">
         <RouteLegend labels={labels} layout="row" />
