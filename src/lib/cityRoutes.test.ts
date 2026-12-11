@@ -107,3 +107,32 @@ describe("city notes", async () => {
     }
   });
 });
+
+describe("route streets", async () => {
+  const { ROUTE_STREETS, routeStreetLine } = await import("@/data/cityRoutes/routeStreets");
+  const official = (await import("@/data/cityRoutes/official.json")).default as Record<
+    string,
+    { no: number; source: { date: string } }[]
+  >;
+
+  it("every street list belongs to a published route and was read from its current map", () => {
+    for (const [city, routes] of Object.entries(ROUTE_STREETS)) {
+      for (const [no, { mapDate }] of Object.entries(routes ?? {})) {
+        const map = official[city]?.find((r) => r.no === Number(no));
+        expect(map?.source.date, `${city} №${no}: re-read the streets from the new map`).toBe(mapDate);
+      }
+    }
+  });
+
+  it("joins the streets in driving order in the page's language", () => {
+    expect(routeStreetLine("gori", 2, "ka")).toMatch(/^სუხიშვილის ქუჩა → თბილისის ქუჩა → .* → სუხიშვილის ქუჩა$/);
+    expect(routeStreetLine("gori", 2, "en")).toMatch(/^Sukhishvili Street → Tbilisi Street → /);
+    expect(routeStreetLine("gori", 2, "ru")).toMatch(/^улица Сухишвили → Тбилисская улица → /);
+  });
+
+  it("falls back to Georgian for an unknown locale and gives nothing for a route not read yet", () => {
+    expect(routeStreetLine("gori", 1, "de")).toBe(routeStreetLine("gori", 1, "ka"));
+    expect(routeStreetLine("gori", 99, "ka")).toBeUndefined();
+    expect(routeStreetLine("batumi", 1, "ka")).toBeUndefined();
+  });
+});

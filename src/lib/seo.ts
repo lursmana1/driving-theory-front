@@ -305,7 +305,7 @@ export function collectionPageJsonLd(input: {
   title: string;
   description: string;
   path: string;
-  items: { name: string; href: string; image?: string }[];
+  items: { name: string; href: string; image?: string; description?: string }[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -324,6 +324,7 @@ export function collectionPageJsonLd(input: {
         name: item.name,
         url: absoluteUrl(item.href, input.locale),
         ...(item.image ? { image: `${siteMetadata.url.replace(/\/$/, "")}${item.image}` } : {}),
+        ...(item.description ? { description: item.description } : {}),
       })),
     },
   };
