@@ -41,7 +41,8 @@ Georgian driving-license **theory** exam prep. This repo is the **Next.js fronte
 /city-exam             practical technical Q&A (category switcher)
 /city-exam/routes      routes hub (SEO landing for „საგამოცდო მარშრუტები“): 10 city cards with route-1 thumbnails, routes by category (which cities have C / D / E routes), FAQ + FAQPage/CollectionPage/Breadcrumb JSON-LD. All numbers come from `official.json`; title year = newest map date. `CITY_ROUTES_HUB_HREF`; static segment, wins over `[city]`
 /city-exam/[city]      official exam route maps for the 10 exam cities (`EXAM_CITIES` in `CONSTS/cityRoutes.ts`, data `src/data/cityRoutes/official.json` from sa.gov.ge order №598, built by `scripts/city-routes/publish-official.mjs`); antd Select for city/category (not sticky on phones), routes by category, breadcrumb + CollectionPage JSON-LD, map images in the sitemap. Re-check sa.gov.ge every 1–2 months. Title = singular „<city>ის საგამოცდო მარშრუტი <year> — N ოფიციალური რუკა“, data-built intro (categories, map date), B-only cities point to the C/D cities, other-city links + hub link at the bottom.
-/yard-exam             yard elements + penalty points (GIFs) + narrated walkthrough video (`YardExamVideo`, 9:16, S3, no preload, VideoObject JSON-LD; pinned right column on desktop)
+/yard-exam             yard elements + penalty points (GIFs) + narrated walkthrough video (`YardExamVideo`, 9:16, S3, no preload, VideoObject JSON-LD; pinned right column on desktop); "yards by city" block (`YardCityLinks`)
+/yard-exam/[city]      one page per exam yard × 11 (`EXAM_YARDS` in `data/yardExam/yards.ts`): usual element order (`YardOrderSteps`), our own SVG plan of the yard (`YardMap`, data `yardMaps.ts`, traced from emsi.ge schemes, no third-party images; an element in two places gets extra frames via `moreAreas`; how-to `plans/yard-maps.md`), rules in short, links to city routes + other yards, breadcrumb JSON-LD, in the sitemap. Settled (owner 12-09): no per-yard text, only plan-position fixes / new order dates
 /signs                 road-sign atlas, opens on warning signs (grid 2/3/4 per row, click → explanation panel under the row; name search across groups)
 /signs/category/[group] one page per sign group (own title/h1/ItemList JSON-LD); warning → redirects to /signs
                        Road markings: one column, picture + explanation always shown. No page per sign: a sign is `<group page>#<slug>`
@@ -51,7 +52,7 @@ Georgian driving-license **theory** exam prep. This repo is the **Next.js fronte
 /createblog            admin only
 ```
 
-SEO: `src/app/sitemap.ts` + `src/app/robots.ts` (public: home, tickets, subjectpicker, plan (picker; `PlanAbout` = server-rendered "how it works"; day pages stay noindex), city-exam + the 10 city route pages, yard-exam, signs + sign group pages, blogs, privacy). Categories 0–9 (AM, B, A, C, D, …).
+SEO: `src/app/sitemap.ts` + `src/app/robots.ts` (public: home, tickets, subjectpicker, plan (picker; `PlanAbout` = server-rendered "how it works"; day pages stay noindex), city-exam + the 10 city route pages, yard-exam + the 11 yard pages, signs + sign group pages, blogs, privacy). Categories 0–9 (AM, B, A, C, D, …).
 
 ## Where code lives
 
@@ -67,6 +68,7 @@ SEO: `src/app/sitemap.ts` + `src/app/robots.ts` (public: home, tickets, subjectp
 | Header | `src/layoutComponents/Header/` (`HeaderNotifications` = bell panel; items come from `GET /auth/me` → `trainer: { categoryId, dueNow }[]`, one row per studied category. New sources such as the study plan add an item kind there, not a new badge) |
 | Signs | `src/components/Signs/` (`SignsIndexView`, `SignsExplorer`, `SignGrid`, `SignMarkingsList`, `SignTile`, `SignLinkedText`), data `src/data/signs/` + `public/images/signs/`, helpers `src/lib/signs.ts` (server only) + `src/utills/helpers/signLinks.ts` |
 | City routes | `src/components/CityRoutes/` (client: `CityRoutesViewer` → `RouteSidePanel`, `RoutePanel`, `MapFrame`, lazy `RouteZoomDialog`; server: `CityRoutesInfo`, `ExamCityLinks` (city chips on `/city-exam`); recipes `classes.ts`), hook `useCityRouteSelection`, server logic `src/lib/cityRoutes.ts` (groups, route numbers, updates; tested), data `src/data/cityRoutes/official.{json,ts}` |
+| Yard pages | `src/components/YardExam/` (`YardMap` server SVG, tokens only, both themes; `YardOrderSteps`, `YardCityLinks`), helpers `utills/helpers/examYards.ts` (lookup, names, plan bounds) + `yardMapShapes.ts` (figure 8, ring islands, tree rows), both tested |
 | Footer | `src/layoutComponents/Footer/SiteFooter.tsx` (server), rendered on every page by `AppShell` (`footer` prop from the locale layout). Shown only on content pages (`showsSiteFooter`, `utills/helpers/footerPlacement.ts`, tested: home, /driving-licence, /signs, /blogs, /yard-exam, /city-exam, /about, /privacy); app screens (plan, exam, tickets, trainer, profile, auth) have none. Header "More" links: `CONSTS/moreInfoLinks.ts`, `showInBurger: false` keeps a link out of the phone menu (it fills a 360×640 screen). Menu links are not in the HTML until opened, so they give no SEO value; footer and in-page links do |
 | i18n / proxy | `src/i18n/`, `src/proxy.ts` |
 | Types | `src/lib/types/` (`exam.ts` has `getAiTutorText`, `getQuestionAudioUrl`) |

@@ -57,6 +57,8 @@ export type YardMap = {
   start?: { x: number; y: number; rx: number; ry: number };
   /** The area each element covers; its number badge sits at the box's top-left corner. */
   elements: Record<YardElementId, YardMapBox>;
+  /** More areas of an element that sits in two places (Rustavi's garage bays); framed the same, without a badge. */
+  moreAreas?: Partial<Record<YardElementId, YardMapBox[]>>;
 };
 
 /** Plans by yard slug. Yards without one show only the order. */
@@ -72,7 +74,7 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       "M452 370A143 143 0 1 1 608 370A143 143 0 0 1 606 611M454 611A143 143 0 0 1 452 370",
       "M458 250a72 72 0 1 0 144 0a72 72 0 1 0 -144 0",
       "M458 490a72 72 0 1 0 144 0a72 72 0 1 0 -144 0",
-      // dead end channel, open towards the yard
+      // hill: a ramp channel, open towards the yard
       "M692 569V335H780V569",
       "M797 450V891M797 782H880M688 800H762",
       // parallel parking bays
@@ -82,7 +84,7 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       "M291 825V1372Q291 1470 397 1515",
       "M362 834V1437",
       "M567 835V1437H468",
-      // hill
+      // dead end: a two-lane box with a dotted divider, open at its top right
       "M751 1207H651V1407H860V1192",
       // garage boxes
       "M368 1645V1750M431 1645V1750M618 1645V1750M681 1645V1750",
@@ -112,8 +114,9 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       garage: { x: 352, y: 1632, w: 345, h: 118 },
       zigzag: { x: 456, y: 820, w: 124, h: 630 },
       figure8: { x: 378, y: 98, w: 304, h: 540 },
-      deadend: { x: 682, y: 325, w: 108, h: 255 },
-      hill: { x: 640, y: 1182, w: 232, h: 238 },
+      // owner 2026-12-10: the channel by the figure 8 is the hill, the box at the bottom right the dead end
+      deadend: { x: 640, y: 1182, w: 232, h: 238 },
+      hill: { x: 682, y: 325, w: 108, h: 255 },
     },
   },
   kutaisi: {
@@ -244,13 +247,13 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
         kind: "grass",
         d: "M198 141H342Q366 150 364 182Q362 212 340 225H262V578L503 604Q526 612 524 640V665Q520 690 500 690L193 679Z",
       },
-      { kind: "grass", d: "M762 100H792V406H762Z" },
-      { kind: "grass", d: "M754 485Q768 465 792 462V877H727Z" },
-      { kind: "grass", d: "M727 909H792V1064H727Z" },
-      { kind: "grass", d: "M727 1105H792V1497H727Z" },
+      { kind: "grass", d: "M778 140H792V406H762V140Z" },
+      { kind: "grass", d: "M754 485Q768 465 792 462V872H727Z" },
+      { kind: "grass", d: "M727 912H792V1062H727Z" },
+      { kind: "grass", d: "M727 1102H792V1497H727Z" },
       {
         kind: "grass",
-        d: "M340 1738V1700Q340 1690 352 1690H412V1620H465V1690H594V1620H626V1690H743V1497H792V1738Z",
+        d: "M340 1738V1700Q340 1690 352 1690H418V1622H462V1690H590V1622H634V1690H743V1497H792V1738Z",
       },
       { kind: "grass", d: "M171 1738V1708Q171 1696 184 1696H305V1738Z" },
       // stadium block: grass around a pitch with a court and stands
@@ -263,13 +266,6 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       { kind: "pavement", d: "M237 1094H308V1342H237Z" },
       { kind: "pitch", d: "M308 1094H364V1342H308Z" },
       { kind: "court", d: "M364 1094H483V1342H364Z" },
-      // garage boxes and the dead-end bays
-      { kind: "hatch", d: "M418 1622H462V1690H418Z" },
-      { kind: "hatch", d: "M598 1622H624V1690H598Z" },
-      { kind: "hatch", d: "M730 1064H790V1102H730Z" },
-      { kind: "hatch", d: "M730 877H790V907H730Z" },
-      { kind: "hatch", d: "M655 0H672V86H655Z" },
-      { kind: "hatch", d: "M770 0H786V86H770Z" },
     ],
     trees: [],
     solid: [
@@ -296,10 +292,10 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       }),
       circlePath({ x: 428, y: 353 }, 41),
       circlePath({ x: 385, y: 479 }, 41),
-      // dead-end bays at the top
-      "M565 0L549 86",
-      "M606 91H655V0",
-      "M722 91H770V0",
+      // two dead ends side by side at the top (owner 2026-12-10, as in the TikTok video): three walls, and a line over
+      // the right half of the mouth (crossed going in); the car turns round inside the right one
+      "M548 126V8H645V126M597 126H645",
+      "M660 126V8H778V126M719 126H778",
       // stadium edge and pitch markings
       "M187 765L193 1517H625Q642 1517 642 1500V834Q630 790 583 772Z",
       "M289 968H556V1471H289Z",
@@ -314,9 +310,12 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       "M150 1337v-14M160 1337v-14M170 1337v-14",
       "M150 1513v-14M160 1513v-14M170 1513v-14",
       "M145 1690v-14M155 1690v-14M165 1690v-14",
-      // garage box edges
-      "M412 1620V1690M465 1620V1690M594 1620V1690M626 1620V1690",
-      "M727 877V1497",
+      // four garage bays (owner 2026-12-10): two at the bottom open at the top, two on the right open to the left
+      "M418 1622V1690H462V1622",
+      "M590 1622V1690H634V1622",
+      "M726 872H792V912H726",
+      "M726 1062H792V1102H726",
+      "M727 912V1062M727 1102V1497",
     ],
     dashed: [
       "M155 225V631",
@@ -342,11 +341,12 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
     elements: {
       garage: { x: 400, y: 1610, w: 240, h: 90 },
       zigzag: { x: 575, y: 200, w: 190, h: 470 },
-      deadend: { x: 545, y: 8, w: 240, h: 104 },
+      deadend: { x: 540, y: 0, w: 246, h: 142 },
       figure8: { x: 296, y: 262, w: 220, h: 310 },
       hill: { x: 188, y: 52, w: 150, h: 70 },
       parallel: { x: 96, y: 1150, w: 90, h: 550 },
     },
+    moreAreas: { garage: [{ x: 714, y: 860, w: 90, h: 254 }] },
   },
   batumi: {
     width: 1060,

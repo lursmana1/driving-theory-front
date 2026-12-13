@@ -62,22 +62,30 @@ function StartSpot({ x, y, rx, ry, label }: StartProps) {
   );
 }
 
-type AreaProps = { box: YardMapBox; position: number };
+type AreaProps = {
+  /** The element's areas; the first carries the number (most elements have one). */
+  boxes: YardMapBox[];
+  position: number;
+};
 
-/** One element's area, tinted, with its number in the driving order. */
-function ElementArea({ box, position }: AreaProps) {
+/** One element's areas, tinted, with its number in the driving order. */
+function ElementArea({ boxes, position }: AreaProps) {
+  const [box] = boxes;
   return (
     <g>
-      <rect
-        x={box.x}
-        y={box.y}
-        width={box.w}
-        height={box.h}
-        rx={18}
-        className="fill-accent stroke-accent"
-        fillOpacity={0.1}
-        strokeDasharray="18 12"
-      />
+      {boxes.map((area) => (
+        <rect
+          key={`${area.x} ${area.y}`}
+          x={area.x}
+          y={area.y}
+          width={area.w}
+          height={area.h}
+          rx={18}
+          className="fill-accent stroke-accent"
+          fillOpacity={0.1}
+          strokeDasharray="18 12"
+        />
+      ))}
       <circle
         cx={box.x}
         cy={box.y}
@@ -177,7 +185,10 @@ export default function YardMap({ map, steps, title, startLabel }: Props) {
           {steps.map((step, index) => (
             <ElementArea
               key={step.id}
-              box={map.elements[step.id]}
+              boxes={[
+                map.elements[step.id],
+                ...(map.moreAreas?.[step.id] ?? []),
+              ]}
               position={index + 1}
             />
           ))}

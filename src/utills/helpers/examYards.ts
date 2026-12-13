@@ -59,7 +59,8 @@ export function isYardMapInside(map: YardMap): boolean {
       ]
     : [];
   const top = map.top ?? 0;
-  return [...Object.values(map.elements), ...start].every(
+  const moreAreas = Object.values(map.moreAreas ?? {}).flat();
+  return [...Object.values(map.elements), ...moreAreas, ...start].every(
     (box) =>
       box.x >= 0 &&
       box.y >= top &&
