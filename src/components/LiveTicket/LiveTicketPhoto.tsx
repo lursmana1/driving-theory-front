@@ -42,11 +42,10 @@ export function LiveTicketPhoto({
   useEffect(() => {
     if (!answered || !load) return;
     const timer = setTimeout(() => {
-      trackLiveTicket("live_offer", questionId, true);
       void loadLive(load).catch(() => null); // the tap tries again
     }, 300);
     return () => clearTimeout(timer);
-  }, [answered, load, questionId]);
+  }, [answered, load]);
 
   if (!load) return children;
   const unlocked = answered || early;
