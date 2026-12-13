@@ -9,6 +9,9 @@ import { color, darkColor } from "@/styles/tokens";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
 
+/** Our own Umami on the prava.ge server: Umami Cloud's free plan stops counting at 100k events a month. */
+const UMAMI_ORIGIN = "https://stats.prava.ge";
+
 /*
  * Fonts live in the repo (src/fonts, OFL; built by subsetting google/fonts' variable fonts to Google's own
  * "latin" + "georgian" ranges plus № and arrows). next/font/google downloaded them from Google on every build,
@@ -76,9 +79,8 @@ export default async function RootLayout({
 }>) {
   const locale = (await getLocale().catch(() => routing.defaultLocale)) as string;
   if (process.env.NODE_ENV === "production") {
-    // analytics: open the connections early, the script itself loads when the page is idle
-    preconnect("https://cloud.umami.is");
-    preconnect("https://gateway.umami.is");
+    // analytics: open the connection early, the script itself loads when the page is idle
+    preconnect(UMAMI_ORIGIN);
   }
 
   return (
@@ -98,8 +100,8 @@ export default async function RootLayout({
         {children}
         {process.env.NODE_ENV === "production" ? (
           <Script
-            src="https://cloud.umami.is/script.js"
-            data-website-id="057369d0-1bed-428b-9e09-f25863e52de4"
+            src={`${UMAMI_ORIGIN}/script.js`}
+            data-website-id="4dd47a7a-3aaf-4d27-91c3-610af014ffc8"
             // count prava.ge only: a local production build (next start on localhost) must not add visits
             data-domains="prava.ge"
             // after the page is idle, so it does not compete with React on slow phones
