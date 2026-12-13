@@ -133,6 +133,7 @@ describe("route streets", async () => {
   it("falls back to Georgian for an unknown locale and gives nothing for a route not read yet", () => {
     expect(routeStreetLine("gori", 1, "de")).toBe(routeStreetLine("gori", 1, "ka"));
     expect(routeStreetLine("gori", 99, "ka")).toBeUndefined();
-    expect(routeStreetLine("batumi", 1, "ka")).toBeUndefined();
+    // Tbilisi has no city exam, so it never gets a list.
+    expect(routeStreetLine("tbilisi", 1, "ka")).toBeUndefined();
   });
 });
