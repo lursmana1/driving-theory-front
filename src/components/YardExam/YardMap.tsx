@@ -9,6 +9,8 @@ import type { YardOrderStepData } from "./YardOrderSteps";
 const LINE = 7;
 const BADGE_RADIUS = 34;
 const BADGE_FONT = 40;
+/** A badge keeps this distance from the plan's left and top edge, or the SVG would cut it. */
+const BADGE_INSET = BADGE_RADIUS + LINE / 2;
 /** One plan per page, so a fixed pattern id cannot clash. */
 const HATCH_ID = "yard-map-hatch";
 
@@ -66,11 +68,15 @@ type AreaProps = {
   /** The element's areas; the first carries the number (most elements have one). */
   boxes: YardMapBox[];
   position: number;
+  /** First y the plan shows. */
+  top: number;
 };
 
 /** One element's areas, tinted, with its number in the driving order. */
-function ElementArea({ boxes, position }: AreaProps) {
+function ElementArea({ boxes, position, top }: AreaProps) {
   const [box] = boxes;
+  const badgeX = Math.max(box.x, BADGE_INSET);
+  const badgeY = Math.max(box.y, top + BADGE_INSET);
   return (
     <g>
       {boxes.map((area) => (
@@ -87,14 +93,14 @@ function ElementArea({ boxes, position }: AreaProps) {
         />
       ))}
       <circle
-        cx={box.x}
-        cy={box.y}
+        cx={badgeX}
+        cy={badgeY}
         r={BADGE_RADIUS}
         className="fill-accent stroke-stage-fg"
       />
       <text
-        x={box.x}
-        y={box.y}
+        x={badgeX}
+        y={badgeY}
         dy="0.35em"
         textAnchor="middle"
         fontSize={BADGE_FONT}
@@ -190,6 +196,7 @@ export default function YardMap({ map, steps, title, startLabel }: Props) {
                 ...(map.moreAreas?.[step.id] ?? []),
               ]}
               position={index + 1}
+              top={top}
             />
           ))}
         </g>
