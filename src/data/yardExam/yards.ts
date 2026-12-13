@@ -1,8 +1,10 @@
 /*
  * The 11 exam yards and the order their six elements are driven in.
  * The agency publishes no per-yard data, so the order comes from driving schools' published yard schemes
- * (read 2026-12-09: emsi.ge for 10 yards, ritmi.ge for Rustavi). The exam rules say the in-car system or the examiner
- * calls each element, so the page presents this as the usual order, not a rule. Re-check with the schools every 1–2 months.
+ * (read 2026-12-09: emsi.ge for 10 yards, ritmi.ge for Rustavi), compared with yard simulators and footage on 2026-12-13.
+ * Kutaisi follows those instead of emsi.ge, whose scheme puts the zigzag second; it is driven last.
+ * The exam rules say the in-car system or the examiner calls each element, so the page presents this as the usual order,
+ * not a rule. One scheme is not enough: re-check every 1–2 months against a second source.
  * Our own pages never show their drawings.
  */
 
@@ -27,8 +29,8 @@ export type ExamYard = {
   order: readonly YardElementId[];
 };
 
-/** When the orders below were last compared with the schools' schemes (shown on the page). */
-export const YARD_ORDER_CHECKED = "2026-12-09";
+/** When the orders below were last compared with their sources (shown on the page). */
+export const YARD_ORDER_CHECKED = "2026-12-13";
 
 export const EXAM_YARDS = [
   {
@@ -43,7 +45,7 @@ export const EXAM_YARDS = [
     name: { ka: "ქუთაისი", en: "Kutaisi", ru: "Кутаиси" },
     kaGen: "ქუთაისის",
     kaLoc: "ქუთაისში",
-    order: ["parallel", "zigzag", "garage", "hill", "deadend", "figure8"],
+    order: ["parallel", "garage", "hill", "deadend", "figure8", "zigzag"],
   },
   {
     slug: "gori",
