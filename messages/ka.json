@@ -175,6 +175,8 @@
     "backToTopics": "უკან დაბრუნება",
     "questionsNotFound": "კითხვები ვერ მოიძებნა",
     "autoAdvance": "ავტომატურად შემდეგზე",
+    "autoAdvanceHint": "სწორი პასუხის შემდეგ. შეცდომის დროს კითხვა ეკრანზე რჩება.",
+    "questions": "კითხვები",
     "skippedQuestions": "გამოტოვებული: {count}",
     "restart": "თავიდან დაწყება",
     "goToHome": "მთავარი გვერდი",
@@ -901,6 +903,7 @@
     "rating": "რეიტინგი {value}, {count} შეფასება"
   },
   "A11y": {
+    "close": "დახურვა",
     "prevCategories": "წინა კატეგორიები",
     "nextCategories": "შემდეგი კატეგორიები",
     "licenseCategory": "მართვის მოწმობის კატეგორია",

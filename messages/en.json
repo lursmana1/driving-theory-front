@@ -175,6 +175,8 @@
     "backToTopics": "Go back",
     "questionsNotFound": "Questions could not be found",
     "autoAdvance": "Auto advance to next",
+    "autoAdvanceHint": "After a right answer. After a mistake the question stays on screen.",
+    "questions": "Questions",
     "skippedQuestions": "Skipped: {count}",
     "restart": "Start Over",
     "goToHome": "Go to main page",
@@ -901,6 +903,7 @@
     "rating": "Rated {value}, {count} reviews"
   },
   "A11y": {
+    "close": "Close",
     "prevCategories": "Previous categories",
     "nextCategories": "Next categories",
     "licenseCategory": "License category",

@@ -1,4 +1,5 @@
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { answerState, type AnswerState } from "@/utills/helpers/answerState";
 
 type QuizButtonProps = {
   selectAnswer: (value: string) => void;
@@ -10,27 +11,6 @@ type QuizButtonProps = {
   /** Server verdict for the pick, used when `correctAnswer` is withheld. */
   selectedCorrect?: boolean | null;
 };
-
-type AnswerState = "idle" | "pending" | "correct" | "wrong" | "muted";
-
-function resolveAnswerState(
-  isThisSelected: boolean,
-  hasSelected: boolean,
-  answerKey: string,
-  correctAnswer: string | undefined,
-  selectedCorrect: boolean | null | undefined,
-): AnswerState {
-  if (!hasSelected) return "idle";
-
-  if (correctAnswer) {
-    if (answerKey === correctAnswer) return "correct";
-    return isThisSelected ? "wrong" : "muted";
-  }
-
-  if (!isThisSelected) return "muted";
-  if (selectedCorrect == null) return "pending";
-  return selectedCorrect ? "correct" : "wrong";
-}
 
 function answerStateClass(state: AnswerState) {
   switch (state) {
@@ -71,15 +51,13 @@ const QuizButton = ({
   selectedCorrect,
 }: QuizButtonProps) => {
   const hasSelected = Boolean(selectedAnswer);
-  const isThisSelected = selectedAnswer === answerKey;
   const canClick = !hasSelected;
-  const state = resolveAnswerState(
-    isThisSelected,
-    hasSelected,
+  const state = answerState({
     answerKey,
+    picked: selectedAnswer,
     correctAnswer,
-    selectedCorrect,
-  );
+    pickedIsCorrect: selectedCorrect,
+  });
 
   return (
     <button

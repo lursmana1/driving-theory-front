@@ -175,6 +175,8 @@
     "backToTopics": "Назад",
     "questionsNotFound": "Вопросы не найдены",
     "autoAdvance": "Авто-переход к следующему",
+    "autoAdvanceHint": "После правильного ответа. При ошибке вопрос остаётся на экране.",
+    "questions": "Вопросы",
     "skippedQuestions": "Пропущено: {count}",
     "restart": "Начать заново",
     "goToHome": "На главную",
@@ -901,6 +903,7 @@
     "rating": "Рейтинг {value}, отзывов: {count}"
   },
   "A11y": {
+    "close": "Закрыть",
     "prevCategories": "Предыдущие категории",
     "nextCategories": "Следующие категории",
     "licenseCategory": "Категория прав",
