@@ -447,6 +447,17 @@
   background: var(--color-fg-faint);
 }
 
+/* Scrolling areas inside a page: the bar above is always drawn on Android and takes 8 px of a
+   phone's width. Fingers don't need it; a mouse keeps it. */
+@media (pointer: coarse) {
+  .scrollbar-mouse-only {
+    scrollbar-width: none;
+  }
+  .scrollbar-mouse-only::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* FAQ accordion animations */
 @keyframes faqContentIn {
   from {

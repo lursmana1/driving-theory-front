@@ -169,9 +169,10 @@ export default function ExamPageClient({
   }
 
   return (
-    <div className="bg-stage min-h-dvh flex flex-col relative">
+    // Exactly one screen tall: the header and the question numbers stay, the question scrolls.
+    <div className="bg-stage h-dvh flex flex-col relative">
       {state.restarting && <ExamRestartOverlay />}
-      <div className="section flex-1 min-h-0 flex flex-col">
+      <div className="mx-auto flex min-h-0 w-full max-w-page flex-1 flex-col sm:px-8 lg:px-10">
         <ExamQuiz
           key={state.examKey}
           questions={state.questions}

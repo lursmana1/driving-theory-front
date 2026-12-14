@@ -175,6 +175,7 @@
     "backToTopics": "უკან დაბრუნება",
     "questionsNotFound": "კითხვები ვერ მოიძებნა",
     "autoAdvance": "ავტომატურად შემდეგზე",
+    "skippedQuestions": "გამოტოვებული: {count}",
     "restart": "თავიდან დაწყება",
     "goToHome": "მთავარი გვერდი",
     "examDuration": "გამოცდის დრო: {time}",
@@ -895,7 +896,11 @@
     "nextPage": "შემდეგი გვერდი",
     "pagination": "გვერდები",
     "cityExamCategories": "ქალაქის გამოცდის კატეგორიები",
-    "loadingTopics": "თემები იტვირთება"
+    "loadingTopics": "თემები იტვირთება",
+    "prevQuestion": "წინა კითხვა",
+    "nextQuestion": "შემდეგი კითხვა",
+    "questionNumbers": "კითხვების ნომრები",
+    "questionState": "კითხვა {number}{state, select, correct {: სწორი} wrong {: შეცდომა} skipped {: გამოტოვებული} open {: უპასუხო} other {}}"
   },
   "DrivingLicence": {
     "breadcrumb": "მართვის მოწმობის აღება",

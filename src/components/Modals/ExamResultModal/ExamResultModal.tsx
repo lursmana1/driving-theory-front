@@ -8,6 +8,8 @@ import GuestSaveProgressCta from "../GuestSaveProgressCta";
 
 type ExamResultModalProps = {
   handleRestart: () => void;
+  /** ✕, Esc or a click outside: back to the finished exam, never a new one. */
+  onClose: () => void;
   onReview?: () => void;
   reviewCount?: number;
   reviewReady?: boolean;
@@ -17,6 +19,7 @@ type ExamResultModalProps = {
 
 export default function ExamResultModal({
   handleRestart,
+  onClose,
   onReview,
   reviewCount = 0,
   reviewReady = true,
@@ -48,7 +51,7 @@ export default function ExamResultModal({
       mask={{ closable: true }}
       footer={null}
       width={480}
-      onCancel={handleRestart}
+      onCancel={onClose}
       styles={{
         // Our card is the whole modal: antd's own panel (padding, background) showed as a second frame.
         container: { padding: 0, background: "transparent", boxShadow: "none" },

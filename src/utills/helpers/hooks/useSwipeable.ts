@@ -1,103 +1,105 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SWIPE_THRESHOLD } from "@/CONSTS/swipe";
+import { useRef, type PointerEvent } from "react";
+import { SWIPE_EDGE_RESISTANCE } from "@/CONSTS/swipe";
+import { dragAxis, swipeDirection } from "@/utills/helpers/swipe";
 
 type UseSwipeableOptions = {
+  /** Leave a side out when there is nothing to swipe to: the content then only gives a little. */
   onSwipeLeft?: () => void;
   onSwipeRight?: () => void;
-  disabled?: boolean;
 };
 
-function triggerSwipe(offset: number, onSwipeLeft?: () => void, onSwipeRight?: () => void) {
-  if (offset > SWIPE_THRESHOLD) onSwipeRight?.();
-  else if (offset < -SWIPE_THRESHOLD) onSwipeLeft?.();
-}
+type Drag = {
+  pointerId: number;
+  x: number;
+  y: number;
+  startedAt: number;
+  /** False until the finger has clearly gone sideways. */
+  horizontal: boolean;
+};
 
+const isZoomedIn = () => (window.visualViewport?.scale ?? 1) > 1.01;
+
+/**
+ * Left / right swipe on an area that scrolls up and down (fingers and pens, not the mouse).
+ *
+ * Put `handlers` on the scrolling element together with `touch-action: pan-y pinch-zoom`: the
+ * browser then keeps every vertical drag for scrolling and ends ours with `pointercancel`, so
+ * a scroll can never turn into a swipe. `layerRef` goes on the content that follows the finger;
+ * it is moved directly, without rendering React on every touch move.
+ */
 export function useSwipeable({
   onSwipeLeft,
   onSwipeRight,
-  disabled = false,
 }: UseSwipeableOptions) {
-  const startX = useRef(0);
-  const currentOffset = useRef(0);
-  const isMouseDown = useRef(false);
-  const [dragOffset, setDragOffset] = useState(0);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag | null>(null);
 
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (disabled) return;
-      startX.current = e.touches[0].clientX;
-      currentOffset.current = 0;
-      setDragOffset(0);
-    },
-    [disabled],
-  );
+  const moveLayer = (offset: number) => {
+    const layer = layerRef.current;
+    if (!layer) return;
+    // At rest the layer's own CSS transition brings it back.
+    layer.style.transition = offset === 0 ? "" : "none";
+    layer.style.transform = offset === 0 ? "" : `translateX(${offset}px)`;
+  };
 
-  const handleTouchMove = useCallback(
-    (e: React.TouchEvent) => {
-      if (disabled) return;
-      const diff = e.touches[0].clientX - startX.current;
-      currentOffset.current = diff;
-      setDragOffset(diff);
-    },
-    [disabled],
-  );
+  const cancel = () => {
+    drag.current = null;
+    moveLayer(0);
+  };
 
-  const handleTouchEnd = useCallback(() => {
-    if (disabled) return;
-    triggerSwipe(currentOffset.current, onSwipeLeft, onSwipeRight);
-    setDragOffset(0);
-  }, [disabled, onSwipeLeft, onSwipeRight]);
-
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (disabled) return;
-      isMouseDown.current = true;
-      startX.current = e.clientX;
-      currentOffset.current = 0;
-      setDragOffset(0);
-    },
-    [disabled],
-  );
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (disabled || !isMouseDown.current) return;
-      const diff = e.clientX - startX.current;
-      currentOffset.current = diff;
-      setDragOffset(diff);
-    },
-    [disabled],
-  );
-
-  const handleMouseUp = useCallback(() => {
-    if (disabled) return;
-    isMouseDown.current = false;
-    triggerSwipe(currentOffset.current, onSwipeLeft, onSwipeRight);
-    setDragOffset(0);
-  }, [disabled, onSwipeLeft, onSwipeRight]);
-
-  useEffect(() => {
-    const onDocMouseUp = () => {
-      if (isMouseDown.current) {
-        isMouseDown.current = false;
-        triggerSwipe(currentOffset.current, onSwipeLeft, onSwipeRight);
-        setDragOffset(0);
-      }
+  const onPointerDown = (e: PointerEvent) => {
+    // A second finger means a pinch; on a zoomed page the finger looks around.
+    if (!e.isPrimary || isZoomedIn()) {
+      cancel();
+      return;
+    }
+    if (e.pointerType === "mouse") return;
+    drag.current = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startedAt: e.timeStamp,
+      horizontal: false,
     };
-    document.addEventListener("mouseup", onDocMouseUp);
-    return () => document.removeEventListener("mouseup", onDocMouseUp);
-  }, [onSwipeLeft, onSwipeRight]);
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    const current = drag.current;
+    if (!current || current.pointerId !== e.pointerId) return;
+    const dx = e.clientX - current.x;
+
+    if (!current.horizontal) {
+      const axis = dragAxis(dx, e.clientY - current.y);
+      if (axis === "vertical") drag.current = null;
+      if (axis !== "horizontal") return;
+      current.horizontal = true;
+    }
+
+    const canSwipe = dx < 0 ? onSwipeLeft : onSwipeRight;
+    moveLayer(canSwipe ? dx : dx * SWIPE_EDGE_RESISTANCE);
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    const current = drag.current;
+    if (!current || current.pointerId !== e.pointerId) return;
+    cancel();
+    if (!current.horizontal) return;
+    const direction = swipeDirection(
+      e.clientX - current.x,
+      e.timeStamp - current.startedAt,
+      e.currentTarget.clientWidth,
+    );
+    if (direction === "left") onSwipeLeft?.();
+    if (direction === "right") onSwipeRight?.();
+  };
 
   return {
+    layerRef,
     handlers: {
-      onTouchStart: handleTouchStart,
-      onTouchMove: handleTouchMove,
-      onTouchEnd: handleTouchEnd,
-      onMouseDown: handleMouseDown,
-      onMouseMove: handleMouseMove,
-      onMouseUp: handleMouseUp,
-      onMouseLeave: handleMouseUp,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: cancel,
     },
-    dragOffset,
   };
 }

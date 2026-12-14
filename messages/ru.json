@@ -175,6 +175,7 @@
     "backToTopics": "Назад",
     "questionsNotFound": "Вопросы не найдены",
     "autoAdvance": "Авто-переход к следующему",
+    "skippedQuestions": "Пропущено: {count}",
     "restart": "Начать заново",
     "goToHome": "На главную",
     "examDuration": "Время экзамена: {time}",
@@ -895,7 +896,11 @@
     "nextPage": "Следующая страница",
     "pagination": "Страницы",
     "cityExamCategories": "Категории городского экзамена",
-    "loadingTopics": "Темы загружаются"
+    "loadingTopics": "Темы загружаются",
+    "prevQuestion": "Предыдущий вопрос",
+    "nextQuestion": "Следующий вопрос",
+    "questionNumbers": "Номера вопросов",
+    "questionState": "Вопрос {number}{state, select, correct {: верно} wrong {: ошибка} skipped {: пропущен} open {: без ответа} other {}}"
   },
   "DrivingLicence": {
     "breadcrumb": "Как получить права",
