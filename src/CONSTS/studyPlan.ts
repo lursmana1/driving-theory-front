@@ -76,5 +76,5 @@ export const PLAN_READY_MOCKS_IN_A_ROW = 3;
 /** Topics shown as chips in the plan hero before "+N". */
 export const PLAN_HERO_TOPICS = 3;
 
-/** Day test picture slot: a fixed height, so questions don't shift the page. */
+/** Day test picture: a fixed height, so photos of any shape take the same space. */
 export const PLAN_TEST_IMAGE_SLOT = "h-40 sm:h-44";

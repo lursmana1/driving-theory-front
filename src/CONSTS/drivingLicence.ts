@@ -55,6 +55,9 @@ export const LICENCE_DEADLINES = {
   licenceReadyWorkdays: 5,
 } as const;
 
+/** Yard exam score (sa.gov.ge/p/b1,b): you start with these points and fail above `maxPenalty` penalty points. */
+export const YARD_EXAM_SCORE = { start: 100, maxPenalty: 39 } as const;
+
 /**
  * How the yard exam works in practice (checked 2026-12-08; not written on the agency's pages): no booking, you queue at
  * an exam centre after passing theory. One try a week is free, extra tries are paid, and the free day allows one more

@@ -13,6 +13,8 @@ export type ViewerRoute = {
   height: number;
   alt: string;
   source: string;
+  /** „Streets in driving order: A → B → …“, only for routes whose streets were read (`routeStreets.ts`) */
+  streets?: string;
   badge?: string;
 };
 

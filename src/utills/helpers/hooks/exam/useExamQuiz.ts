@@ -1,12 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import type { ExamQuestion } from "@/lib/types/exam";
 import type { CategoryExamRules } from "@/CONSTS/categories";
-import { MEDIA_BELOW_LG } from "@/CONSTS/breakpoints";
+import { AUTO_ADVANCE_STORAGE_KEY } from "@/CONSTS/QuizExamConstats";
+import {
+  markSkipped,
+  nextOpenIndex,
+} from "@/utills/helpers/examQuestionStates";
 import { getAnswers } from "@/utills/helpers/getAnswers";
 import useArrowNavigation from "@/utills/helpers/hooks/useArrowNavigation";
 import useAnswerKeyboard from "@/utills/helpers/hooks/useAnswerKeyboard";
-import { useMediaQuery } from "@/utills/helpers/hooks/useMediaQuery";
-import { useSwipeable } from "@/utills/helpers/hooks/useSwipeable";
 import { useExamProgress } from "@/utills/helpers/hooks/useExamProgress";
 import { useQuestionNavigation } from "@/utills/helpers/hooks/useQuizNavigation";
 import { useAutoAdvance } from "./useAutoAdvance";
@@ -28,8 +30,14 @@ export function useExamQuiz(
 
   const [answersById, setAnswersById] = useState<Record<string, string>>({});
   const [correctById, setCorrectById] = useState<Record<string, boolean>>({});
+  /** Answers sent to the server and not answered yet. */
+  const [sendingCount, setSendingCount] = useState(0);
+  /** The user closed the result window to look at the finished exam. */
+  const [resultClosed, setResultClosed] = useState(false);
 
-  const { autoAdvance, handleAutoAdvanceChange, timeoutRef } = useAutoAdvance();
+  const { autoAdvance, handleAutoAdvanceChange, timeoutRef } = useAutoAdvance(
+    AUTO_ADVANCE_STORAGE_KEY,
+  );
 
   const totalQuestions = examRules?.totalQuestions ?? questions.length;
   const passScore = examRules?.passScore ?? totalQuestions;
@@ -40,7 +48,7 @@ export function useExamQuiz(
     [safeQuestions, totalQuestions],
   );
 
-  const { score, mistake, totalAnswered } = useExamProgress(
+  const { states, score, mistake, totalAnswered } = useExamProgress(
     examQuestions,
     answersById,
     correctById,
@@ -57,9 +65,14 @@ export function useExamQuiz(
     totalQuestions,
     mistake,
     maxMistakes,
+    sendingCount,
   });
 
-  const nav = useQuestionNavigation(examQuestions.length, finish.examEnded);
+  // The questions stand still behind the result window.
+  const nav = useQuestionNavigation(
+    examQuestions.length,
+    finish.examEnded && !resultClosed,
+  );
   useArrowNavigation(nav.prev, nav.next);
 
   const q = examQuestions[nav.index];
@@ -74,13 +87,14 @@ export function useExamQuiz(
     examFinished: finish.examFinished,
     examFailed: finish.examFailed,
     navIndex: nav.index,
-    questionCount: examQuestions.length,
+    nextOpen: nextOpenIndex(examQuestions, answersById, nav.index),
     autoAdvance,
     timeoutRef,
     attemptId,
-    onAdvance: nav.next,
+    goTo: nav.goTo,
     setAnswersById,
     setCorrectById,
+    setSendingCount,
     setIsTimeUp: finish.setIsTimeUp,
   });
 
@@ -91,6 +105,7 @@ export function useExamQuiz(
     resetNav();
     setAnswersById({});
     setCorrectById({});
+    setResultClosed(false);
     resetFinish();
   }, [resetNav, resetFinish]);
 
@@ -98,13 +113,6 @@ export function useExamQuiz(
     onReset();
     onRestart?.();
   }, [onReset, onRestart]);
-
-  const isSwipeEnabled = useMediaQuery(MEDIA_BELOW_LG);
-  const swipe = useSwipeable({
-    onSwipeLeft: nav.next,
-    onSwipeRight: nav.prev,
-    disabled: finish.examEnded || !isSwipeEnabled,
-  });
 
   useAnswerKeyboard(finish.examEnded || !!selectedAnswer, answers, handleSelect);
 
@@ -116,6 +124,8 @@ export function useExamQuiz(
     /** null while the server verdict for the current pick is still in flight. */
     selectedCorrect: qId in correctById ? correctById[qId] : null,
     nav,
+    /** What every question's number shows, in exam order. */
+    numberStates: markSkipped(states, nav.leftIndexes),
     examFinished: finish.examFinished,
     examFailed: finish.examFailed,
     examEnded: finish.examEnded,
@@ -124,12 +134,13 @@ export function useExamQuiz(
     isTimeUp: finish.isTimeUp,
     timerRestartKey: finish.timerRestartKey,
     handleRestart,
+    resultClosed,
+    closeResult: () => setResultClosed(true),
+    openResult: () => setResultClosed(false),
     handleSelect,
     handleTimeUp: finish.handleTimeUp,
     autoAdvance,
     handleAutoAdvanceChange,
-    isSwipeEnabled,
-    swipe,
     safeQuestions: examQuestions,
     examRules: { totalQuestions, passScore, maxMistakes },
     finishResult: finish.finishResult,

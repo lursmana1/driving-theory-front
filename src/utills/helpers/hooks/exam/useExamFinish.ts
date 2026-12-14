@@ -20,6 +20,8 @@ type UseExamFinishArgs = {
   totalQuestions: number;
   mistake: number;
   maxMistakes: number;
+  /** Answers still on their way to the server. */
+  sendingCount: number;
 };
 
 export function useExamFinish({
@@ -33,6 +35,7 @@ export function useExamFinish({
   totalQuestions,
   mistake,
   maxMistakes,
+  sendingCount,
 }: UseExamFinishArgs) {
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [timerRestartKey, setTimerRestartKey] = useState(0);
@@ -71,6 +74,8 @@ export function useExamFinish({
     if (!(examFinished || examFailed) || !attemptId || finishCalledRef.current) {
       return;
     }
+    // A finished attempt rejects answers, so the last one has to be saved first.
+    if (sendingCount > 0) return;
     finishCalledRef.current = true;
     finishExam(attemptId)
       .then((result) => {
@@ -83,7 +88,7 @@ export function useExamFinish({
           durationSeconds: 0,
         });
       });
-  }, [examFinished, examFailed, attemptId]);
+  }, [examFinished, examFailed, attemptId, sendingCount]);
 
   useEffect(() => {
     if (!examEnded || !attemptId || !finishResult) return;

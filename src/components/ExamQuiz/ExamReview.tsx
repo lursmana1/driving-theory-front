@@ -53,9 +53,12 @@ export default function ExamReview({ items, onDone }: ExamReviewProps) {
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Keyed: every ticket opens at its top. */}
+      <div
+        key={String(item.question.id)}
+        className="scrollbar-mouse-only min-h-0 flex-1 overflow-y-auto"
+      >
         <TicketQuiz
-          key={String(item.question.id)}
           question={item.question}
           questionIndex={index + 1}
           selectedAnswer={item.picked}

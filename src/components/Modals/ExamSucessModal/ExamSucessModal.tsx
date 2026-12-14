@@ -9,6 +9,7 @@ import ExamResultModal from "../ExamResultModal/ExamResultModal";
 
 type ExamSuccessModalProps = {
   handleRestart: () => void;
+  onClose: () => void;
   passed: boolean;
   durationSeconds: number;
   correctCount: number;
@@ -22,6 +23,7 @@ type ExamSuccessModalProps = {
 
 const ExamSuccessModal = ({
   handleRestart,
+  onClose,
   passed,
   durationSeconds,
   correctCount,
@@ -41,6 +43,7 @@ const ExamSuccessModal = ({
   return (
     <ExamResultModal
       handleRestart={handleRestart}
+      onClose={onClose}
       onReview={onReview}
       reviewCount={reviewCount}
       reviewReady={reviewReady}

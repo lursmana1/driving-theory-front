@@ -49,7 +49,6 @@ export default function TrainerPageClient({
   const [confirmEnd, setConfirmEnd] = useState(false);
   const { autoAdvance, handleAutoAdvanceChange } = useAutoAdvance(
     TRAINER_AUTO_NEXT_STORAGE_KEY,
-    true,
   );
 
   const current = session.current;

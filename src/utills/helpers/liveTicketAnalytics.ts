@@ -1,10 +1,10 @@
 import "./planAnalytics"; // declares `window.umami`
 
 /**
- * Anonymous Umami events of live tickets (no user id): how many people who answer a ticket with an animation open it,
- * and how many watch it to the end. Never throws.
+ * Anonymous Umami events of live tickets (no user id): how many people open an animation and how many watch it to the
+ * end. Never throws.
  */
-export type LiveTicketEvent = "live_offer" | "live_open" | "live_finish";
+export type LiveTicketEvent = "live_open" | "live_finish";
 
 export function trackLiveTicket(event: LiveTicketEvent, ticket: string | number, answered: boolean) {
   try {

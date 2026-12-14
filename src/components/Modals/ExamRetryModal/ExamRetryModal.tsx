@@ -11,6 +11,7 @@ import ExamResultModal from "../ExamResultModal/ExamResultModal";
 
 type ExamRetryModalProps = {
   handleRestart: () => void;
+  onClose: () => void;
   mistake: number;
   finishResult?: FinishExamResponse | null;
   elapsedSeconds?: number;
@@ -22,6 +23,7 @@ type ExamRetryModalProps = {
 
 const ExamRetryModal = ({
   handleRestart,
+  onClose,
   mistake,
   finishResult,
   elapsedSeconds = 0,
@@ -40,6 +42,7 @@ const ExamRetryModal = ({
   return (
     <ExamResultModal
       handleRestart={handleRestart}
+      onClose={onClose}
       onReview={onReview}
       reviewCount={reviewCount}
       reviewReady={reviewReady}
