@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
+/** How long leaving waits for the browser to drop the guard entry. */
+const LEAVE_FALLBACK_MS = 500;
+
 /** Marks the extra history entry that catches Back while the guard is on. */
 const GUARD_KEY = "__planLeaveGuard";
 
@@ -65,10 +68,13 @@ export function usePlanLeaveGuard(enabled: boolean, onBlocked: () => void) {
         return;
       }
       const after = () => {
+        window.clearTimeout(fallback);
         window.removeEventListener("popstate", after);
         then();
       };
       window.addEventListener("popstate", after);
+      // Leaving must never hang on the browser reporting the step back.
+      const fallback = window.setTimeout(after, LEAVE_FALLBACK_MS);
       window.history.back();
     },
   };

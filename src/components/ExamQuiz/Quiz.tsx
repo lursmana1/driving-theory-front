@@ -12,15 +12,17 @@ import { useExamQuiz } from "@/utills/helpers/hooks/exam";
 import { usePlanLeaveGuard } from "@/utills/helpers/hooks/usePlanLeaveGuard";
 
 import ExamCountDown from "../ExamCountDown/ExamCountDown";
-import ExamFooter from "../ExamFooter/ExamFooter";
 import ExamHeader from "../ExamHeader/ExamHeader";
 import ExamRetryModal from "../Modals/ExamRetryModal/ExamRetryModal";
 import ExamSuccessModal from "../Modals/ExamSucessModal/ExamSucessModal";
 import ExamAnswerButtons from "./ExamAnswerButtons";
 import ExamAutoAdvanceCheckbox from "./ExamAutoAdvanceCheckbox";
 import ExamQuestionContent from "./ExamQuestionContent";
+import ExamQuestionNav from "./ExamQuestionNav";
+import ExamQuestionPane from "./ExamQuestionPane";
 import ExamImagePreloader from "./ExamImagePreloader";
 import ExamReview from "./ExamReview";
+import ExamSkippedButton from "./ExamSkippedButton";
 
 type ExamQuizProps = {
   questions: ExamQuestion[];
@@ -52,19 +54,16 @@ export default function ExamQuiz({
   const router = useRouter();
   // Leave guard: once an answer is given and until the exam ends, Back,
   // reload and the logo link ask first (the plan's day exam does the same).
-  // null = closed; "back" = Back was pressed; otherwise the link target.
-  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  // Leaving always goes to the main page: an exam opened straight from a link
+  // has no previous page to go back to.
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
   const running =
     !exam.examEnded && !reviewing && exam.score + exam.mistake > 0;
-  const guard = usePlanLeaveGuard(running, () => setLeaveTarget("back"));
-  const stay = useCallback(() => setLeaveTarget(null), []);
+  const guard = usePlanLeaveGuard(running, () => setConfirmingLeave(true));
+  const stay = useCallback(() => setConfirmingLeave(false), []);
   const leave = () => {
-    const target = leaveTarget;
-    setLeaveTarget(null);
-    guard.leave(() => {
-      if (target === "back") window.history.back();
-      else if (target) router.push(target);
-    });
+    setConfirmingLeave(false);
+    guard.leave(() => router.replace("/"));
   };
 
   if (!exam.safeQuestions.length || !exam.q) return null;
@@ -87,6 +86,8 @@ export default function ExamQuiz({
     examFailed,
     examEnded,
   } = exam;
+  const isFirst = nav.index === 0;
+  const isLast = nav.index === exam.safeQuestions.length - 1;
 
   return (
     <div className="relative flex flex-1 flex-col min-h-0 overflow-hidden bg-stage">
@@ -98,7 +99,7 @@ export default function ExamQuiz({
         questions={exam.safeQuestions}
         currentIndex={nav.index}
       />
-      <div className="shrink-0 p-3 sm:p-4">
+      <div className="shrink-0 px-3 py-2 sm:px-4 sm:py-4">
         <ExamHeader
           timeLabel={
             <ExamCountDown
@@ -118,29 +119,32 @@ export default function ExamQuiz({
           onLogoClick={(event) => {
             if (!running) return;
             event.preventDefault();
-            setLeaveTarget("/");
+            setConfirmingLeave(true);
           }}
         />
       </div>
 
-      <div
-        className={`flex flex-1 flex-col min-h-0 overflow-hidden ${exam.isSwipeEnabled ? "select-none" : ""}`}
-        style={exam.isSwipeEnabled ? { touchAction: "pan-y" } : undefined}
-        {...(exam.isSwipeEnabled ? exam.swipe.handlers : {})}
+      <ExamQuestionPane
+        questionId={q.id}
+        direction={nav.direction}
+        onPrev={isFirst ? undefined : nav.prev}
+        onNext={isLast ? undefined : nav.next}
+        footer={
+          <div className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-2 sm:px-4">
+            <ExamAutoAdvanceCheckbox
+              checked={exam.autoAdvance}
+              onChange={exam.handleAutoAdvanceChange}
+              className="w-fit"
+            />
+            <ExamSkippedButton
+              states={exam.numberStates}
+              current={nav.index}
+              onSelect={nav.goTo}
+            />
+          </div>
+        }
       >
-        <ExamQuestionContent
-          question={q}
-          direction={nav.direction}
-          dragOffset={exam.swipe.dragOffset}
-          isSwipeEnabled={false}
-          swipeHandlers={{}}
-        />
-
-        <ExamAutoAdvanceCheckbox
-          checked={exam.autoAdvance}
-          onChange={exam.handleAutoAdvanceChange}
-        />
-
+        <ExamQuestionContent question={q} />
         <ExamAnswerButtons
           answers={answers}
           selectedAnswer={selectedAnswer}
@@ -148,15 +152,32 @@ export default function ExamQuiz({
           selectedCorrect={exam.selectedCorrect}
           onSelect={exam.handleSelect}
         />
-      </div>
+      </ExamQuestionPane>
 
-      <div className="shrink-0">
-        <ExamFooter showPrevious={nav.prev} showNext={nav.next} />
-      </div>
+      {examEnded && exam.resultClosed && (
+        <div className="shrink-0 px-3 pb-2 sm:px-4">
+          <button
+            type="button"
+            onClick={exam.openResult}
+            className="h-12 w-full rounded-control bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong"
+          >
+            {t("reviewDone")}
+          </button>
+        </div>
+      )}
 
-      {examFailed && !reviewing && (
+      <ExamQuestionNav
+        states={exam.numberStates}
+        current={nav.index}
+        onPrev={nav.prev}
+        onNext={nav.next}
+        onSelect={nav.goTo}
+      />
+
+      {examFailed && !reviewing && !exam.resultClosed && (
         <ExamRetryModal
           handleRestart={exam.handleRestart}
+          onClose={exam.closeResult}
           mistake={exam.mistake}
           finishResult={exam.finishResult}
           elapsedSeconds={exam.elapsedSeconds}
@@ -170,9 +191,11 @@ export default function ExamQuiz({
       {examFinished &&
         !examFailed &&
         !reviewing &&
+        !exam.resultClosed &&
         (exam.finishResult || !attemptId) && (
           <ExamSuccessModal
             handleRestart={exam.handleRestart}
+            onClose={exam.closeResult}
             passed={
               exam.finishResult?.passed ?? exam.score >= examRules.passScore
             }
@@ -188,7 +211,7 @@ export default function ExamQuiz({
         )}
 
       <PlanConfirmSheet
-        open={leaveTarget != null}
+        open={confirmingLeave}
         title={t("leaveTitle")}
         body={t("leaveBody")}
         stayLabel={t("leaveStay")}

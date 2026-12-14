@@ -175,6 +175,7 @@
     "backToTopics": "Go back",
     "questionsNotFound": "Questions could not be found",
     "autoAdvance": "Auto advance to next",
+    "skippedQuestions": "Skipped: {count}",
     "restart": "Start Over",
     "goToHome": "Go to main page",
     "examDuration": "Exam time: {time}",
@@ -895,7 +896,11 @@
     "nextPage": "Next page",
     "pagination": "Pagination",
     "cityExamCategories": "City exam categories",
-    "loadingTopics": "Loading topics"
+    "loadingTopics": "Loading topics",
+    "prevQuestion": "Previous question",
+    "nextQuestion": "Next question",
+    "questionNumbers": "Question numbers",
+    "questionState": "Question {number}{state, select, correct {: correct} wrong {: wrong} skipped {: skipped} open {: not answered} other {}}"
   },
   "DrivingLicence": {
     "breadcrumb": "Getting a driving licence",

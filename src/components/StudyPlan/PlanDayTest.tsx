@@ -12,11 +12,13 @@ import {
   PLAN_TEST_SECONDS_PER_QUESTION,
 } from "@/CONSTS/studyPlan";
 import type { DayTestResult } from "@/lib/types/studyPlan";
+import { nextOpenIndex } from "@/utills/helpers/examQuestionStates";
 import { getAnswers } from "@/utills/helpers/getAnswers";
 import { formatExamDuration } from "@/utills/helpers/formatExamDuration";
 import { usePracticeAnswers } from "@/utills/helpers/hooks/usePracticeAnswers";
 import useAnswerKeyboard from "@/utills/helpers/hooks/useAnswerKeyboard";
 import useArrowNavigation from "@/utills/helpers/hooks/useArrowNavigation";
+import { useCenterCurrentItem } from "@/utills/helpers/hooks/useCenterCurrentItem";
 import { dayTestAllowedMistakes } from "@/utills/helpers/studyPlanProgress";
 import { getExamReviewItems } from "@/utills/helpers/examReview";
 import QuestionImage from "@/components/QuestionImage/QuestionImage";
@@ -87,11 +89,6 @@ export function PlanDayTest({
   );
 
   const total = questions.length;
-  /** One picture slot for the whole test, so its height never changes. */
-  const anyImage = useMemo(
-    () => questions.some((q) => !!q.hasImg && !!q.img),
-    [questions],
-  );
   const allowed = dayTestAllowedMistakes(total, getExamRules(categoryId));
   const question = questions[index];
   const answeredCount = Object.keys(answers).length;
@@ -196,13 +193,12 @@ export function PlanDayTest({
       // answer stays put.
       if (!first) return;
       clearTimeout(autoNextTimer.current);
-      const from = index;
-      autoNextTimer.current = setTimeout(() => {
-        const open = (q: ExamQuestion) => !nextAnswers[String(q.id)];
-        const after = questions.findIndex((q, i) => i > from && open(q));
-        const target = after !== -1 ? after : questions.findIndex(open);
-        if (target !== -1) setIndex(target);
-      }, PLAN_TEST_NEXT_DELAY_MS);
+      const nextOpen = nextOpenIndex(questions, nextAnswers, index);
+      if (nextOpen === null) return;
+      autoNextTimer.current = setTimeout(
+        () => setIndex(nextOpen),
+        PLAN_TEST_NEXT_DELAY_MS,
+      );
     },
     [question, answers, index, questions],
   );
@@ -214,16 +210,7 @@ export function PlanDayTest({
   useAnswerKeyboard(phase !== "running" || !question, answerOptions, pick);
 
   // Phones: the question dots are one scrollable row; keep the current one in view.
-  const navRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const nav = navRef.current;
-    const dot = nav?.querySelector<HTMLElement>('[aria-current="step"]');
-    if (!nav || !dot || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollTo({
-      left: dot.offsetLeft - nav.clientWidth / 2 + dot.offsetWidth / 2,
-      behavior: "smooth",
-    });
-  }, [index, phase]);
+  const navRef = useCenterCurrentItem(`${phase}:${index}`);
 
   if (phase === "intro") {
     return (
@@ -352,9 +339,8 @@ export function PlanDayTest({
   const navButton =
     "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-fg-muted hover:bg-surface-muted disabled:opacity-30";
 
-  // Every control sits above the question, and the picture slot has a fixed
-  // height, so nothing moves when the next question (with or without a
-  // picture, with a longer text) comes in.
+  // Every control sits above the question, so none of them moves when the next
+  // question (with or without a picture, with a longer text) comes in.
   return (
     <div className="relative space-y-3">
       <ExamImagePreloader questions={questions} currentIndex={index} />
@@ -441,19 +427,17 @@ export function PlanDayTest({
 
       <div className="overflow-hidden rounded-card bg-stage shadow-card">
         <div className="px-3 pt-3 sm:px-4">
-          {anyImage && (
+          {hasImage && question.img && (
             <div
               className={`mb-3 flex items-center justify-center ${PLAN_TEST_IMAGE_SLOT}`}
             >
-              {hasImage && question.img && (
-                <QuestionImage
-                  key={id}
-                  src={question.img}
-                  alt={question.question || ""}
-                  className="max-h-full"
-                  priority
-                />
-              )}
+              <QuestionImage
+                key={id}
+                src={question.img}
+                alt={question.question || ""}
+                className="max-h-full"
+                priority
+              />
             </div>
           )}
           <p className="mb-3 min-h-28 rounded-control border border-stage-line bg-stage-deep/60 p-3 font-medium text-stage-fg sm:p-4">

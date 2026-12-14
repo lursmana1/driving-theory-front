@@ -11,13 +11,15 @@ type UseExamAnswerArgs = {
   examFinished: boolean;
   examFailed: boolean;
   navIndex: number;
-  questionCount: number;
+  /** Where auto-advance goes next; null when nothing is left to answer. */
+  nextOpen: number | null;
   autoAdvance: boolean;
   timeoutRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
   attemptId?: number | null;
-  onAdvance: () => void;
+  goTo: (index: number) => void;
   setAnswersById: Dispatch<SetStateAction<Record<string, string>>>;
   setCorrectById: Dispatch<SetStateAction<Record<string, boolean>>>;
+  setSendingCount: Dispatch<SetStateAction<number>>;
   setIsTimeUp: Dispatch<SetStateAction<boolean>>;
 };
 
@@ -28,21 +30,22 @@ export function useExamAnswer({
   examFinished,
   examFailed,
   navIndex,
-  questionCount,
+  nextOpen,
   autoAdvance,
   timeoutRef,
   attemptId,
-  onAdvance,
+  goTo,
   setAnswersById,
   setCorrectById,
+  setSendingCount,
   setIsTimeUp,
 }: UseExamAnswerArgs) {
   const answeringRef = useRef(false);
-  const advanceRef = useRef(onAdvance);
+  const latest = useRef({ goTo, navIndex });
 
   useEffect(() => {
-    advanceRef.current = onAdvance;
-  }, [onAdvance]);
+    latest.current = { goTo, navIndex };
+  }, [goTo, navIndex]);
 
   useEffect(() => {
     answeringRef.current = false;
@@ -68,19 +71,21 @@ export function useExamAnswer({
         return { ...prev, [qId]: key };
       });
 
-      const answeredIndex = navIndex;
       // Hold the jump until the verdict lands, otherwise the colour never shows.
       const scheduleAdvance = () => {
-        if (!autoAdvance || answeredIndex >= questionCount - 1) return;
+        if (!autoAdvance || nextOpen === null) return;
+        // The verdict can land after the user has moved on: don't jump again.
+        if (latest.current.navIndex !== navIndex) return;
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(() => {
           answeringRef.current = false;
-          advanceRef.current();
+          latest.current.goTo(nextOpen);
           timeoutRef.current = null;
         }, AUTO_ADVANCE_DELAY_MS);
       };
 
       if (attemptId && q) {
+        setSendingCount((count) => count + 1);
         submitAnswer(attemptId, q.id, key)
           .then(({ correct }) => {
             setCorrectById((prev) => ({ ...prev, [qId]: correct }));
@@ -89,7 +94,10 @@ export function useExamAnswer({
             // Deadline passed — the server already closed the attempt.
             if (isAttemptExpiredError(err)) setIsTimeUp(true);
           })
-          .finally(scheduleAdvance);
+          .finally(() => {
+            setSendingCount((count) => count - 1);
+            scheduleAdvance();
+          });
       } else {
         scheduleAdvance();
       }
@@ -100,13 +108,14 @@ export function useExamAnswer({
       examFailed,
       selectedAnswer,
       navIndex,
-      questionCount,
+      nextOpen,
       autoAdvance,
       attemptId,
       q,
       timeoutRef,
       setAnswersById,
       setCorrectById,
+      setSendingCount,
       setIsTimeUp,
     ],
   );

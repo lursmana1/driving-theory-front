@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { AUTO_ADVANCE_STORAGE_KEY } from "@/CONSTS/QuizExamConstats";
 
 /** Fired in this tab after a write; `storage` only fires in other tabs. */
 const CHANGE_EVENT = "auto-advance-change";
@@ -21,17 +20,14 @@ function readStored(key: string) {
   }
 }
 
-/** Auto-next preference, kept in localStorage under `storageKey`. */
-export function useAutoAdvance(
-  storageKey = AUTO_ADVANCE_STORAGE_KEY,
-  defaultOn = false,
-) {
+/** Auto-next: on until the user turns it off. Their choice is kept in localStorage under `storageKey`. */
+export function useAutoAdvance(storageKey: string) {
   const stored = useSyncExternalStore(
     subscribe,
     () => readStored(storageKey),
     () => null, // server render: nothing stored yet, use the default
   );
-  const autoAdvance = stored === null ? defaultOn : stored === "true";
+  const autoAdvance = stored !== "false";
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
