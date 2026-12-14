@@ -5,14 +5,13 @@ import { useTranslations } from "next-intl";
 type ExamAutoAdvanceCheckboxProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** Wrapper classes; the exam's default sits in the answer column. */
-  className?: string;
+  className: string;
 };
 
 export default function ExamAutoAdvanceCheckbox({
   checked,
   onChange,
-  className = "w-fit shrink-0 self-start px-3 py-2 sm:px-4",
+  className,
 }: ExamAutoAdvanceCheckboxProps) {
   const t = useTranslations("Exam");
 

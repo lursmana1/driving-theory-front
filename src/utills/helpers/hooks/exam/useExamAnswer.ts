@@ -72,8 +72,9 @@ export function useExamAnswer({
       });
 
       // Hold the jump until the verdict lands, otherwise the colour never shows.
-      const scheduleAdvance = () => {
-        if (!autoAdvance || nextOpen === null) return;
+      // After a mistake there is no jump: the user looks at it and moves on.
+      const scheduleAdvance = (correct: boolean | null) => {
+        if (!autoAdvance || correct === false || nextOpen === null) return;
         // The verdict can land after the user has moved on: don't jump again.
         if (latest.current.navIndex !== navIndex) return;
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -86,8 +87,10 @@ export function useExamAnswer({
 
       if (attemptId && q) {
         setSendingCount((count) => count + 1);
+        let verdict: boolean | null = null;
         submitAnswer(attemptId, q.id, key)
           .then(({ correct }) => {
+            verdict = correct;
             setCorrectById((prev) => ({ ...prev, [qId]: correct }));
           })
           .catch((err: unknown) => {
@@ -96,10 +99,10 @@ export function useExamAnswer({
           })
           .finally(() => {
             setSendingCount((count) => count - 1);
-            scheduleAdvance();
+            scheduleAdvance(verdict);
           });
       } else {
-        scheduleAdvance();
+        scheduleAdvance(q ? key === q.correct_answer : null);
       }
     },
     [

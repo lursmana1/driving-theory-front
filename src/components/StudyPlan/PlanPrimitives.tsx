@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -8,6 +7,7 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 
 const backClass =
   "-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full pr-3 pl-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg";
@@ -63,59 +63,40 @@ export function PlanConfirmSheet({
   onStay,
   onLeave,
 }: PlanConfirmSheetProps) {
-  const stayRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    stayRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onStay();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      previous?.focus?.({ preventScroll: true });
-    };
-  }, [open, onStay]);
-
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-fg/40" aria-hidden onClick={onStay} />
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="plan-confirm-title"
-        aria-describedby="plan-confirm-body"
-        className="relative w-full max-w-md space-y-4 rounded-t-panel bg-surface p-5 pb-safe-sheet shadow-overlay sm:rounded-panel sm:p-6"
-      >
-        <div className="space-y-1.5">
-          <h2 id="plan-confirm-title" className="text-lg font-bold text-fg">
-            {title}
-          </h2>
-          <p id="plan-confirm-body" className="text-sm text-fg-muted">
-            {body}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row-reverse">
-          <button
-            ref={stayRef}
-            type="button"
-            onClick={onStay}
-            className={`h-12 px-6 text-base sm:h-11 sm:text-sm ${examCtaPillBase}`}
-          >
-            {stayLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onLeave}
-            className={`h-12 px-6 text-danger sm:h-11 ${outlinePillBase}`}
-          >
-            {leaveLabel}
-          </button>
-        </div>
+    <BottomSheet
+      role="alertdialog"
+      labelledBy="plan-confirm-title"
+      describedBy="plan-confirm-body"
+      onClose={onStay}
+    >
+      <div className="space-y-1.5">
+        <h2 id="plan-confirm-title" className="text-lg font-bold text-fg">
+          {title}
+        </h2>
+        <p id="plan-confirm-body" className="text-sm text-fg-muted">
+          {body}
+        </p>
       </div>
-    </div>
+      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+        <button
+          type="button"
+          data-autofocus
+          onClick={onStay}
+          className={`h-12 px-6 text-base sm:h-11 sm:text-sm ${examCtaPillBase}`}
+        >
+          {stayLabel}
+        </button>
+        <button
+          type="button"
+          onClick={onLeave}
+          className={`h-12 px-6 text-danger sm:h-11 ${outlinePillBase}`}
+        >
+          {leaveLabel}
+        </button>
+      </div>
+    </BottomSheet>
   );
 }
 

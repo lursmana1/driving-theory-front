@@ -34,20 +34,20 @@ export default function ExamReview({ items, onDone }: ExamReviewProps) {
   if (!item) return null;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-stage">
-      <div className="flex shrink-0 items-center justify-between gap-3 px-3 py-3 sm:px-4">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-surface text-fg">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2">
         <div>
-          <p className="font-georgian text-sm font-semibold text-stage-fg">
+          <p className="font-georgian text-sm font-semibold">
             {t("reviewTitle")}
           </p>
-          <p className="text-xs text-stage-fg/70">
+          <p className="text-xs text-fg-subtle tabular-nums">
             {t("reviewProgress", { current: index + 1, count: items.length })}
           </p>
         </div>
         <button
           type="button"
           onClick={onDone}
-          className="rounded-control border border-stage-fg/25 px-3 py-1.5 text-sm font-medium text-stage-fg hover:bg-stage-fg/10"
+          className="min-h-11 rounded-control border border-line px-3 text-sm font-medium transition-colors hover:bg-surface-muted"
         >
           {t("reviewDone")}
         </button>
@@ -56,29 +56,31 @@ export default function ExamReview({ items, onDone }: ExamReviewProps) {
       {/* Keyed: every ticket opens at its top. */}
       <div
         key={String(item.question.id)}
-        className="scrollbar-mouse-only min-h-0 flex-1 overflow-y-auto"
+        className="scrollbar-mouse-only min-h-0 flex-1 overflow-y-auto sm:p-6"
       >
-        <TicketQuiz
-          question={item.question}
-          questionIndex={index + 1}
-          selectedAnswer={item.picked}
-          priority
-        />
+        <div className="mx-auto max-w-4xl overflow-hidden bg-stage sm:rounded-card">
+          <TicketQuiz
+            question={item.question}
+            questionIndex={index + 1}
+            selectedAnswer={item.picked}
+            priority
+          />
+        </div>
       </div>
 
-      <div className="flex shrink-0 gap-2 border-t border-stage-fg/10 px-3 py-3 sm:px-4">
+      <div className="flex shrink-0 justify-center gap-2 border-t border-line px-3 pt-2 pb-safe-bar">
         <button
           type="button"
           onClick={goPrev}
           disabled={index === 0}
-          className="flex-1 rounded-control border border-stage-fg/25 py-3 text-sm font-semibold text-stage-fg disabled:opacity-40"
+          className="h-12 flex-1 rounded-control border border-line text-sm font-semibold transition-colors hover:bg-surface-muted disabled:opacity-40 sm:max-w-xs"
         >
           {t("reviewPrev")}
         </button>
         <button
           type="button"
           onClick={goNext}
-          className="flex-1 rounded-control bg-accent py-3 text-sm font-semibold text-on-accent hover:bg-accent-strong"
+          className="h-12 flex-1 rounded-control bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong sm:max-w-xs"
         >
           {isLast ? t("reviewDone") : t("reviewNext")}
         </button>

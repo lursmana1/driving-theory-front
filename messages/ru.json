@@ -175,6 +175,8 @@
     "backToTopics": "Назад",
     "questionsNotFound": "Вопросы не найдены",
     "autoAdvance": "Авто-переход к следующему",
+    "autoAdvanceHint": "После правильного ответа. При ошибке вопрос остаётся на экране.",
+    "questions": "Вопросы",
     "skippedQuestions": "Пропущено: {count}",
     "restart": "Начать заново",
     "goToHome": "На главную",
@@ -889,6 +891,7 @@
     "contactText": "Есть вопрос или предложение, или нашлась ошибка? Напиши нам на <mail>{email}</mail>."
   },
   "A11y": {
+    "close": "Закрыть",
     "prevCategories": "Предыдущие категории",
     "nextCategories": "Следующие категории",
     "licenseCategory": "Категория прав",

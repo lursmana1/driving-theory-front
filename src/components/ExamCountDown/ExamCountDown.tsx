@@ -69,5 +69,5 @@ export default function ExamCountDown({
     };
   }, [paused, createdAt, endDate, initialSeconds, guestStartMs, onTimeUp]);
 
-  return <span className="text-stage-highlight">{formatTime(remaining)}</span>;
+  return <>{formatTime(remaining)}</>;
 }

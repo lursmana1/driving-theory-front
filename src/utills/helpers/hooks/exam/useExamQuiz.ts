@@ -15,6 +15,9 @@ import { useAutoAdvance } from "./useAutoAdvance";
 import { useExamFinish } from "./useExamFinish";
 import { useExamAnswer } from "./useExamAnswer";
 
+/** A running exam: everything its screens need. */
+export type ExamSession = ReturnType<typeof useExamQuiz>;
+
 export function useExamQuiz(
   questions: ExamQuestion[],
   attemptId?: number | null,
@@ -80,6 +83,9 @@ export function useExamQuiz(
   const selectedAnswer = answersById[qId] ?? null;
   const answers = q ? getAnswers(q) : [];
 
+  const nextOpen = nextOpenIndex(examQuestions, answersById, nav.index);
+  const numberStates = markSkipped(states, nav.leftIndexes);
+
   const { handleSelect } = useExamAnswer({
     q,
     qId,
@@ -87,7 +93,7 @@ export function useExamQuiz(
     examFinished: finish.examFinished,
     examFailed: finish.examFailed,
     navIndex: nav.index,
-    nextOpen: nextOpenIndex(examQuestions, answersById, nav.index),
+    nextOpen,
     autoAdvance,
     timeoutRef,
     attemptId,
@@ -114,7 +120,11 @@ export function useExamQuiz(
     onRestart?.();
   }, [onReset, onRestart]);
 
-  useAnswerKeyboard(finish.examEnded || !!selectedAnswer, answers, handleSelect);
+  useAnswerKeyboard(
+    finish.examEnded || !!selectedAnswer,
+    answers,
+    handleSelect,
+  );
 
   return {
     q,
@@ -125,7 +135,7 @@ export function useExamQuiz(
     selectedCorrect: qId in correctById ? correctById[qId] : null,
     nav,
     /** What every question's number shows, in exam order. */
-    numberStates: markSkipped(states, nav.leftIndexes),
+    numberStates,
     examFinished: finish.examFinished,
     examFailed: finish.examFailed,
     examEnded: finish.examEnded,
@@ -141,6 +151,12 @@ export function useExamQuiz(
     handleTimeUp: finish.handleTimeUp,
     autoAdvance,
     handleAutoAdvanceChange,
+    /** Answered, and nothing moves on by itself. */
+    waitsForUser:
+      !!selectedAnswer && (!autoAdvance || numberStates[nav.index] === "wrong"),
+    /** From an answered question to the next unanswered one; in a finished exam, to the next one. */
+    goOn: () =>
+      finish.examEnded || nextOpen === null ? nav.next() : nav.goTo(nextOpen),
     safeQuestions: examQuestions,
     examRules: { totalQuestions, passScore, maxMistakes },
     finishResult: finish.finishResult,

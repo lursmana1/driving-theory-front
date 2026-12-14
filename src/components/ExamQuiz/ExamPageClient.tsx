@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -131,58 +137,50 @@ export default function ExamPageClient({
 
   if (loading && !state.restarting) {
     return (
-      <div className="bg-stage min-h-dvh flex items-center justify-center">
-        <div className="flex flex-col items-center text-stage-fg">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-stage-fg/30 border-t-stage-fg" />
-          <p className="mt-4 font-georgian text-sm text-stage-fg/90">{t("loading")}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (state.error === "insufficient_questions") {
-    return (
-      <div className="bg-stage min-h-dvh flex items-center justify-center">
-        <div className="text-stage-fg text-center max-w-md px-4">
-          <p className="text-lg mb-4 font-georgian">
-            {t("insufficientQuestions")}
-          </p>
-          <Link href="/subjectpicker" className="text-stage-highlight hover:underline">
-            {t("backToTopics")}
-          </Link>
-        </div>
-      </div>
+      <ExamMessage>
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-line border-t-accent" />
+        <p className="mt-4 text-sm text-fg-muted">{t("loading")}</p>
+      </ExamMessage>
     );
   }
 
   if (!state.questions.length || !state.examRules) {
     return (
-      <div className="bg-stage min-h-dvh flex items-center justify-center">
-        <div className="text-stage-fg text-center">
-          <p className="text-lg mb-4">{t("questionsNotFound")}</p>
-          <Link href="/subjectpicker" className="text-stage-highlight hover:underline">
-            {t("backToTopics")}
-          </Link>
-        </div>
-      </div>
+      <ExamMessage>
+        <p className="mb-4 max-w-md text-lg">
+          {state.error === "insufficient_questions"
+            ? t("insufficientQuestions")
+            : t("questionsNotFound")}
+        </p>
+        <Link href="/subjectpicker" className="text-accent hover:underline">
+          {t("backToTopics")}
+        </Link>
+      </ExamMessage>
     );
   }
 
   return (
-    // Exactly one screen tall: the header and the question numbers stay, the question scrolls.
-    <div className="bg-stage h-dvh flex flex-col relative">
+    // Exactly one screen tall: the bars stay, the question scrolls.
+    <div className="relative flex h-dvh flex-col bg-surface">
       {state.restarting && <ExamRestartOverlay />}
-      <div className="mx-auto flex min-h-0 w-full max-w-page flex-1 flex-col sm:px-8 lg:px-10">
-        <ExamQuiz
-          key={state.examKey}
-          questions={state.questions}
-          attemptId={state.attemptId}
-          endDate={state.endDate}
-          createdAt={state.createdAt}
-          examRules={state.examRules}
-          onRestart={onRestart}
-        />
-      </div>
+      <ExamQuiz
+        key={state.examKey}
+        questions={state.questions}
+        attemptId={state.attemptId}
+        endDate={state.endDate}
+        createdAt={state.createdAt}
+        examRules={state.examRules}
+        onRestart={onRestart}
+      />
+    </div>
+  );
+}
+
+/** A whole-page message: loading, or why there is no exam. */
+function ExamMessage({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-surface px-4 text-center font-georgian text-fg">
+      <div>{children}</div>
     </div>
   );
 }
