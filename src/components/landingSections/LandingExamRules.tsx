@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { LANDING } from "@/CONSTS/landing";
 import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
-import { LandingIcon } from "./LandingIcons";
 import { labelFormatter, type LandingLabels } from "./landingLabels";
 
 export type LandingRuleRow = {
@@ -33,13 +32,17 @@ export default function LandingExamRules({
   const stats = [
     { value: active.total, label: t("rulesQuestions"), tone: "text-fg" },
     { value: active.pass, label: t("rulesPass"), tone: "text-accent" },
-    { value: active.mistakes, label: t("rulesMistakes"), tone: "text-success-strong" },
+    {
+      value: active.mistakes,
+      label: t("rulesMistakes"),
+      tone: "text-success-strong",
+    },
   ];
 
   return (
     <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-12">
       {/* picked category */}
-      <div className="flex min-w-0 flex-col rounded-panel border border-line bg-surface-muted p-6 sm:p-8">
+      <div className="min-w-0">
         <div
           className="flex flex-wrap gap-2"
           role="group"
@@ -53,7 +56,7 @@ export default function LandingExamRules({
                 type="button"
                 aria-pressed={on}
                 onClick={() => setActiveId(row.id)}
-                className={`h-11 rounded-full border px-4 text-sm font-semibold transition sm:h-9 sm:px-3.5 ${
+                className={`h-11 rounded-control border px-4 text-sm font-semibold transition sm:h-9 sm:px-3.5 ${
                   on
                     ? "border-accent bg-accent text-on-accent"
                     : "border-line bg-surface text-fg-muted hover:border-accent hover:text-accent"
@@ -65,17 +68,17 @@ export default function LandingExamRules({
           })}
         </div>
 
-        <dl className="mt-8 grid gap-2 sm:grid-cols-3 sm:gap-4">
+        <dl className="mt-8 grid grid-cols-3 divide-x divide-line">
           {stats.map((s) => (
             <div
               key={s.label}
-              className="flex min-w-0 flex-row-reverse items-baseline justify-end gap-3 rounded-card border border-line-subtle bg-surface px-4 py-3 shadow-card sm:flex-col-reverse sm:items-start sm:gap-0 sm:p-5"
+              className="flex min-w-0 flex-col-reverse justify-end px-3 first:pl-0 sm:px-6"
             >
-              <dt className="text-sm font-medium leading-5 text-fg-subtle sm:mt-2 sm:leading-4">
+              <dt className="mt-1 text-sm leading-5 text-fg-subtle">
                 {s.label}
               </dt>
               <dd
-                className={`text-3xl font-extrabold tabular-nums tracking-display sm:text-5xl ${s.tone}`}
+                className={`text-4xl font-bold tabular-nums tracking-tight sm:text-5xl ${s.tone}`}
               >
                 {s.value}
               </dd>
@@ -88,7 +91,7 @@ export default function LandingExamRules({
           {Array.from({ length: active.total }).map((_, i) => (
             <span
               key={i}
-              className={`h-2 flex-1 rounded-full ${
+              className={`h-3 flex-1 ${
                 i >= active.pass ? "bg-success" : "bg-accent-muted"
               }`}
             />
@@ -96,22 +99,21 @@ export default function LandingExamRules({
         </div>
 
         {active.id === DEFAULT_CATEGORY_ID ? (
-          <p className="mt-5 rounded-control border border-warning-muted bg-warning-soft px-4 py-3 text-sm leading-6 text-warning-strong">
+          <p className="mt-5 text-sm leading-6 text-fg-muted">
             {t("rulesBNote")}
           </p>
         ) : null}
 
         <Link
-          href={`/subjectpicker?category=${active.id}`}
+          href={`/exam?category=${active.id}`}
           className={`mt-6 min-h-12 w-full py-3 text-center sm:w-fit ${LANDING.ctaPrimary}`}
         >
           {t("rulesCta", { name: active.name })}
-          <LandingIcon name="arrow" className="h-5 w-5" />
         </Link>
       </div>
 
       {/* full table */}
-      <div className={`self-start overflow-hidden ${LANDING.card}`}>
+      <div className="self-start overflow-hidden border-y border-line">
         <table className="w-full text-left text-xs sm:text-sm">
           <caption className="sr-only">{t("rulesTableCaption")}</caption>
           <thead className="bg-surface-muted text-xs font-semibold text-fg-subtle">
@@ -119,13 +121,22 @@ export default function LandingExamRules({
               <th scope="col" className="py-3 pl-3 pr-2 align-bottom sm:px-4">
                 {t("rulesCategory")}
               </th>
-              <th scope="col" className="px-2 py-3 text-right align-bottom sm:px-3">
+              <th
+                scope="col"
+                className="px-2 py-3 text-right align-bottom sm:px-3"
+              >
                 {t("rulesQuestions")}
               </th>
-              <th scope="col" className="hidden px-2 py-3 sm:table-cell text-right align-bottom sm:px-3">
+              <th
+                scope="col"
+                className="hidden px-2 py-3 sm:table-cell text-right align-bottom sm:px-3"
+              >
                 {t("rulesPass")}
               </th>
-              <th scope="col" className="py-3 pl-2 pr-3 text-right align-bottom sm:px-4">
+              <th
+                scope="col"
+                className="py-3 pl-2 pr-3 text-right align-bottom sm:px-4"
+              >
                 {t("rulesMistakes")}
               </th>
             </tr>
@@ -147,8 +158,12 @@ export default function LandingExamRules({
                   >
                     {row.name}
                   </th>
-                  <td className="px-2 py-2.5 text-right text-fg-muted sm:px-3">{row.total}</td>
-                  <td className="hidden px-2 py-2.5 text-right text-fg-muted sm:table-cell sm:px-3">{row.pass}</td>
+                  <td className="px-2 py-2.5 text-right text-fg-muted sm:px-3">
+                    {row.total}
+                  </td>
+                  <td className="hidden px-2 py-2.5 text-right text-fg-muted sm:table-cell sm:px-3">
+                    {row.pass}
+                  </td>
                   <td className="py-2.5 pl-2 pr-3 text-right font-semibold text-success-strong sm:px-4">
                     {row.mistakes}
                   </td>

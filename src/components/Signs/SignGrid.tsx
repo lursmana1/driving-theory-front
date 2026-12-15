@@ -144,7 +144,7 @@ function SignPanel({
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface transition hover:bg-surface-sunken"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-line bg-surface transition hover:bg-surface-sunken"
             >
               <Icon name="close" size={18} />
             </button>

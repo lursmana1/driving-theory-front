@@ -1,10 +1,20 @@
-import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { LANDING, LANDING_FEATURES } from "@/CONSTS/landing";
-import { LandingIcon } from "./LandingIcons";
+import {
+  LANDING,
+  LANDING_FEATURES,
+  LANDING_SIGNS,
+  type LandingFeature,
+} from "@/CONSTS/landing";
+import { getSigns } from "@/lib/signs";
 import { LandingSectionHeader } from "./LandingSectionHeader";
 
-/** Feature grid: every tile is a real link into the module (internal linking for SEO). */
+/**
+ * What is on the site: a wall of real road signs (→ /signs) and a plain list of everything else. On
+ * desktop they are two equal halves that start and end on the same lines.
+ * Every entry is a real link into the module (internal linking for SEO).
+ */
 export default async function LandingWhy() {
   const t = await getTranslations("Home");
 
@@ -17,46 +27,90 @@ export default async function LandingWhy() {
       <div className="section">
         <LandingSectionHeader
           id="why-title"
-          eyebrow={t("whySectionLabel")}
           title={t("whyTitle")}
           subtitle={t("whySubtitle")}
         />
-
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LANDING_FEATURES.map((f) => (
-            <li key={f.key}>
-              <Link
-                href={f.href}
-                className="group flex h-full flex-col rounded-panel border border-line bg-surface p-6 transition hover:-translate-y-0.5 hover:border-accent-muted hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-card bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-on-accent">
-                    <LandingIcon name={f.icon} className="h-6 w-6" />
-                  </span>
-                  {f.account ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2.5 py-1 text-xs font-medium text-fg-subtle">
-                      <LandingIcon name="lock" className="h-3.5 w-3.5" />
-                      {t("featAccount")}
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className={`mt-5 ${LANDING.headingCard}`}>
-                  {t(`${f.key}Title` as "featPlanTitle")}
-                </h3>
-                <p className={`mt-2 flex-1 ${LANDING.body}`}>
-                  {t(`${f.key}Text` as "featPlanText")}
-                </p>
-                <span
-                  className="mt-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-fg-subtle transition group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent"
-                  aria-hidden
-                >
-                  <LandingIcon name="arrow" className="h-4 w-4" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-16">
+          <SignWall title={t("featSignsTitle")} text={t("featSignsText")} />
+          <ul className="flex flex-col divide-y divide-line border-y border-line max-lg:order-first">
+            {LANDING_FEATURES.map((feature) => (
+              <li key={feature.key} className="flex flex-1 items-center">
+                <FeatureRow
+                  feature={feature}
+                  title={t(`${feature.key}Title` as "featPlanTitle")}
+                  text={t(`${feature.key}Text` as "featPlanText")}
+                  accountNote={t("featAccount")}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
+  );
+}
+
+type FeatureRowProps = {
+  feature: LandingFeature;
+  title: string;
+  text: string;
+  accountNote: string;
+};
+
+function FeatureRow({ feature, title, text, accountNote }: FeatureRowProps) {
+  return (
+    <Link
+      href={feature.href}
+      className="group grid w-full gap-x-6 gap-y-1 py-4 sm:max-lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-center"
+    >
+      <div>
+        <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
+          {title}
+        </h3>
+        {feature.account ? (
+          <p className="text-xs text-fg-subtle">{accountNote}</p>
+        ) : null}
+      </div>
+      <p className={LANDING.body}>{text}</p>
+    </Link>
+  );
+}
+
+async function SignWall({ title, text }: { title: string; text: string }) {
+  const signs = new Map(
+    getSigns(await getLocale()).map((sign) => [sign.slug, sign]),
+  );
+
+  return (
+    <Link
+      href="/signs"
+      className="group flex flex-col justify-between gap-6 lg:border-y lg:border-line lg:py-6"
+    >
+      <div
+        aria-hidden
+        className="grid flex-1 grid-cols-5 content-evenly gap-4 sm:gap-6"
+      >
+        {LANDING_SIGNS.map((slug) => {
+          const sign = signs.get(slug);
+          return sign ? (
+            <div key={slug} className="relative aspect-square">
+              <Image
+                src={sign.image}
+                alt=""
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+          ) : null;
+        })}
+      </div>
+      <div>
+        <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
+          {title}
+        </h3>
+        <p className={`mt-1 ${LANDING.body}`}>{text}</p>
+      </div>
+    </Link>
   );
 }

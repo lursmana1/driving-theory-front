@@ -70,7 +70,7 @@ export function ProfileReadinessCard({
                   {readiness.categoryName}
                 </h3>
                 {readiness.readyForExam && (
-                  <span className="rounded-full bg-success-muted px-3 py-0.5 text-xs font-semibold text-success-strong">
+                  <span className="rounded-xs bg-success-muted px-3 py-0.5 text-xs font-semibold text-success-strong">
                     {t("readyBadge")}
                   </span>
                 )}

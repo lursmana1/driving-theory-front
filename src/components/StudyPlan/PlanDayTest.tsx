@@ -337,7 +337,7 @@ export function PlanDayTest({
   const hasImage = !!question.hasImg && !!question.img;
   const lowTime = secondsLeft <= PLAN_TEST_LOW_TIME_SECONDS;
   const navButton =
-    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-fg-muted hover:bg-surface-muted disabled:opacity-30";
+    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line text-fg-muted hover:bg-surface-muted disabled:opacity-30";
 
   // Every control sits above the question, so none of them moves when the next
   // question (with or without a picture, with a longer text) comes in.
@@ -410,7 +410,7 @@ export function PlanDayTest({
                 onClick={() => goTo(i)}
                 aria-label={t("questionOf", { n: i + 1, total })}
                 aria-current={current ? "step" : undefined}
-                className={`h-9 min-w-9 shrink-0 rounded-full px-1 text-xs font-semibold tabular-nums transition-colors ${
+                className={`h-9 min-w-9 shrink-0 rounded-control px-1 text-xs font-semibold tabular-nums transition-colors ${
                   current
                     ? "bg-accent text-on-accent"
                     : done

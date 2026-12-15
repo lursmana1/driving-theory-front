@@ -107,7 +107,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
               ).map((label) => (
                 <li
                   key={label}
-                  className="rounded-full border border-stage-line bg-stage-raised px-3 py-1 text-sm font-medium"
+                  className="rounded-xs border border-stage-line bg-stage-raised px-3 py-1 text-sm font-medium"
                 >
                   {label}
                 </li>

@@ -25,53 +25,58 @@ export async function LandingHowSteps() {
   const tm: T = (key) => t(key);
 
   const steps = [
-    { n: 1, title: t("step1Title"), text: t("step1Text"), mock: <PickMock t={tm} /> },
-    { n: 2, title: t("step2Title"), text: t("step2Text"), mock: <DayMock t={tm} /> },
-    { n: 3, title: t("step3Title"), text: t("step3Text"), mock: <ReadyMock t={tm} /> },
+    {
+      n: 1,
+      title: t("step1Title"),
+      text: t("step1Text"),
+      mock: <PickMock t={tm} />,
+    },
+    {
+      n: 2,
+      title: t("step2Title"),
+      text: t("step2Text"),
+      mock: <DayMock t={tm} />,
+    },
+    {
+      n: 3,
+      title: t("step3Title"),
+      text: t("step3Text"),
+      mock: <ReadyMock t={tm} />,
+    },
   ];
 
   return (
     <section
       id="how"
-      className="border-t border-line bg-surface-muted py-16 md:py-24"
+      className={`bg-surface-muted ${LANDING.section}`}
       aria-labelledby="how-title"
     >
       <div className="section">
         <LandingSectionHeader
           id="how-title"
-          eyebrow={t("howSectionLabel")}
           title={t("howTitle")}
           subtitle={t("howSubtitle")}
+          wide
           action={
-            <Link
-              href="/plan"
-              className={`h-12 shrink-0 self-start md:self-auto ${LANDING.ctaPrimary}`}
-            >
+            <Link href="/plan" className={`h-12 ${LANDING.ctaPrimary}`}>
               {t("howCta")}
-              <LandingIcon name="arrow" className="h-5 w-5" />
             </Link>
           }
         />
 
-        <ol className="mt-12 grid gap-5 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
           {steps.map((step) => (
             <li
               key={step.n}
-              className="flex flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-card md:flex-row lg:flex-col"
+              className="md:px-6 md:first:pl-0 md:last:pr-0 lg:px-10"
             >
-              <div
-                className="flex h-44 shrink-0 items-center justify-center border-b border-line-subtle bg-canvas px-6 md:h-auto md:w-80 md:border-b-0 md:border-r lg:h-44 lg:w-auto lg:border-b lg:border-r-0"
-                aria-hidden
-              >
+              <div className="flex h-36 items-center" aria-hidden>
                 {step.mock}
               </div>
-              <div className="p-6 md:self-center lg:self-auto">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold tabular-nums text-on-accent">
-                  {step.n}
-                </span>
-                <h3 className={`mt-4 ${LANDING.headingCard}`}>{step.title}</h3>
-                <p className={`mt-2 ${LANDING.body}`}>{step.text}</p>
-              </div>
+              <h3 className={`mt-5 ${LANDING.headingCard}`}>
+                {step.n}. {step.title}
+              </h3>
+              <p className={`mt-1 ${LANDING.body}`}>{step.text}</p>
             </li>
           ))}
         </ol>
@@ -95,7 +100,7 @@ function PickMock({ t }: { t: T }) {
             }`}
           >
             {on ? (
-              <span className="absolute -top-2.5 rounded-full bg-accent px-2 text-3xs font-semibold leading-5 text-on-accent">
+              <span className="absolute -top-2.5 rounded-xs bg-accent px-1.5 text-3xs font-semibold leading-5 text-on-accent">
                 {t("mockRecommended")}
               </span>
             ) : null}
@@ -130,7 +135,11 @@ function DayMock({ t }: { t: T }) {
           >
             {r.done ? <LandingIcon name="check" className="h-3 w-3" /> : null}
           </span>
-          <span className={r.done ? "text-fg-subtle line-through" : "font-semibold text-fg"}>
+          <span
+            className={
+              r.done ? "text-fg-subtle line-through" : "font-semibold text-fg"
+            }
+          >
             {r.label}
           </span>
         </li>
@@ -150,14 +159,20 @@ function ReadyMock({ t }: { t: T }) {
       </div>
       <ul className="min-w-0 flex-1 space-y-1.5 text-xs text-fg-muted">
         <li className="flex items-center gap-1.5">
-          <LandingIcon name="check" className="h-3.5 w-3.5 shrink-0 text-success" />
+          <LandingIcon
+            name="check"
+            className="h-3.5 w-3.5 shrink-0 text-success"
+          />
           {t("mockCoverage")}
         </li>
         <li className="flex items-center gap-1.5">
-          <LandingIcon name="check" className="h-3.5 w-3.5 shrink-0 text-success" />
+          <LandingIcon
+            name="check"
+            className="h-3.5 w-3.5 shrink-0 text-success"
+          />
           {t("mockMocks")}
         </li>
-        <li className="mt-2 inline-flex rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success-strong">
+        <li className="mt-2 text-sm font-semibold text-success-strong">
           {t("mockReady")}
         </li>
       </ul>

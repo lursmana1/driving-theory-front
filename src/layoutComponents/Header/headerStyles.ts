@@ -8,18 +8,18 @@ export const headerAuthLink =
   "shrink-0 rounded-xs px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg sm:px-3 sm:py-2 sm:text-sm lg:px-2 xl:px-3";
 
 export const headerStreak =
-  "inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-fg transition-colors hover:bg-fg/5 sm:text-sm";
+  "inline-flex shrink-0 items-center gap-1 rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-fg transition-colors hover:bg-fg/5 sm:text-sm";
 
 export const headerAuthLogin =
-  "hidden h-10 shrink-0 items-center justify-center rounded-full bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:text-sm lg:inline-flex";
+  "hidden h-10 shrink-0 items-center justify-center rounded-control bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:text-sm lg:inline-flex";
 
-/** Shared accent pill (e.g. SubjectPicker start exam) */
+/** Shared accent button (e.g. SubjectPicker start exam) */
 export const examCtaPillBase =
-  "rounded-full bg-accent font-semibold text-on-accent transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-control bg-accent font-semibold text-on-accent transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Outlined secondary pill; add the size (h-*, px-*) at the call site. */
+/** Outlined secondary button; add the size (h-*, px-*) at the call site. */
 export const outlinePillBase =
-  "inline-flex items-center justify-center rounded-full border border-line text-sm font-semibold text-fg transition-colors hover:bg-fg/5";
+  "inline-flex items-center justify-center rounded-control border border-line text-sm font-semibold text-fg transition-colors hover:bg-fg/5";
 
 export const headerMenuPanel =
   "rounded-control border border-line bg-surface text-fg shadow-overlay";

@@ -7,10 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { faqJsonLd } from "@/lib/seo";
 
 export default async function LandingFaqSection() {
-  const [t, locale] = await Promise.all([
-    getTranslations("Home"),
-    getLocale(),
-  ]);
+  const [t, locale] = await Promise.all([getTranslations("Home"), getLocale()]);
 
   const rulesB = getExamRules(DEFAULT_CATEGORY_ID);
   const values = {
@@ -26,11 +23,7 @@ export default async function LandingFaqSection() {
   }));
 
   return (
-    <section
-      id="faq"
-      className={LANDING.section}
-      aria-labelledby="faq-title"
-    >
+    <section id="faq" className={LANDING.section} aria-labelledby="faq-title">
       <JsonLd
         data={faqJsonLd(
           locale,
@@ -40,15 +33,12 @@ export default async function LandingFaqSection() {
           })),
         )}
       />
-      <div className="section">
-        <LandingSectionHeader
-          id="faq-title"
-          eyebrow={t("faqEyebrow")}
-          title={t("faqSectionTitle")}
-        />
-        <div className="mt-12 max-w-3xl">
-          <LandingFaq items={items} />
+      <div className={`section ${LANDING.sideBySide}`}>
+        {/* Desktop: the same top line and spacing as the first question, so both columns start level; it stays in view while the list scrolls. */}
+        <div className="lg:sticky lg:top-28 lg:self-start lg:border-t lg:border-line lg:pt-4">
+          <LandingSectionHeader id="faq-title" title={t("faqSectionTitle")} />
         </div>
+        <LandingFaq items={items} />
       </div>
     </section>
   );

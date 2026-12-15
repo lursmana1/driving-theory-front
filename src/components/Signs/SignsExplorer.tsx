@@ -98,7 +98,7 @@ export default function SignsExplorer({ groups, activeGroup: group, items }: Sig
                 scroll={false}
                 onClick={() => setQuery("")}
                 aria-current={g.id === group ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                className={`flex items-center gap-2 rounded-control border px-4 py-2 text-sm font-medium transition ${
                   g.id === group
                     ? "border-inverse bg-inverse text-fg-inverse shadow-raised"
                     : "border-line bg-surface text-fg-muted shadow-card hover:border-line-strong hover:text-fg"

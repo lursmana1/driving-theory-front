@@ -10,7 +10,7 @@ import {
 import { LineIcon } from "@/components/Icon/LineIcon";
 
 const backClass =
-  "-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full pr-3 pl-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg";
+  "-ml-2 inline-flex h-11 items-center gap-1.5 rounded-control pr-3 pl-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg";
 
 /** The plan's back control: a 44 px target, a link or a button. */
 export function PlanBackButton({

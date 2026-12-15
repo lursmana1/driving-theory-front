@@ -192,7 +192,7 @@ function PlanStepRow({
             {status && <span className="sr-only">{` (${status})`}</span>}
             {badge && (
               <span
-                className={`ml-2 rounded-full px-2 py-0.5 text-2xs font-medium ${badge.className}`}
+                className={`ml-2 rounded-xs px-2 py-0.5 text-2xs font-medium ${badge.className}`}
               >
                 {badge.label}
               </span>
