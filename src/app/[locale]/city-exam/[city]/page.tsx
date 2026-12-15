@@ -110,7 +110,7 @@ export default async function CityRoutesPage({ params }: Props) {
     getTranslations("Header"),
   ]);
   const path = cityRouteHref(city);
-  const { oldest, newest, updated } = routeUpdates(routes);
+  const { updated } = routeUpdates(routes);
   const facts = cityFacts(routes);
   const note = cityNote(city, locale);
   const description = t("metaDescription", { ...names, ...facts, categories: facts.categories.join(", ") });
@@ -187,16 +187,6 @@ export default async function CityRoutesPage({ params }: Props) {
           </p>
           {note ? <p className="max-w-3xl text-body leading-7 text-fg-muted">{note}</p> : null}
         </div>
-
-        {updated.length > 0 ? (
-          <p className="rounded-card border border-line bg-warning-soft px-4 py-3 text-sm leading-6 text-fg">
-            {t("partlyUpdated", {
-              date: formatRouteDate(newest),
-              numbers: updated.map((r) => `№${r.no}`).join(", "),
-              oldDate: formatRouteDate(oldest),
-            })}
-          </p>
-        ) : null}
 
         <CityRoutesViewer
           city={city}

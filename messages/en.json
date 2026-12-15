@@ -23,6 +23,7 @@
   },
   "Home": {
     "heroTitleLine1": "Theory tickets",
+    "heroRulesNote": "2026 rules · Category B: {pass}/{total}",
     "heroLead": "Study with a daily plan and pass the theory test on your first try",
     "heroDescription": "Every ticket with its picture, an AI explanation and audio. Choose how many days you have, and the plan tells you what to study each day.",
     "heroCta1": "Start a study plan",
@@ -785,7 +786,6 @@
     "routeStreets": "Streets in driving order: {streets}",
     "openFull": "Open file",
     "updatedBadge": "New, in force from {date}",
-    "partlyUpdated": "On {date} the agency updated routes {numbers} in this city. The other maps are from the {oldDate} version, so check them with the agency before your exam.",
     "questionsLink": "Examiner's technical questions",
     "source": "Source: annex to the Public Service Agency's order №598, exam routes. Routes change from time to time, so check before your exam:",
     "pickCity": "Pick a city",

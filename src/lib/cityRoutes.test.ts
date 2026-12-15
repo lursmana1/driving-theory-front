@@ -61,8 +61,8 @@ describe("category groups", () => {
 describe("routeUpdates", () => {
   it("marks routes from the newest file only when the city mixes files", () => {
     const gori = [route(1, B, "2026-10-27"), route(2, B, "2026-10-27"), route(3, B), route(4, B)];
-    const { oldest, newest, updated } = routeUpdates(gori);
-    expect([oldest, newest]).toEqual(["2026-07-21", "2026-10-27"]);
+    const { newest, updated } = routeUpdates(gori);
+    expect(newest).toBe("2026-10-27");
     expect(updated.map((r) => r.no)).toEqual([1, 2]);
   });
 

@@ -58,7 +58,7 @@ export function routeUpdates(routes: OfficialRoute[]) {
   const dates = [...new Set(routes.map((r) => r.source.date))].sort();
   const newest = dates[dates.length - 1];
   const updated = dates.length > 1 ? routes.filter((r) => r.source.date === newest) : [];
-  return { oldest: dates[0], newest, updated };
+  return { newest, updated };
 }
 
 /** The city's categories in the agency's order, each once: ["B", "BE", "C", "C1", "D1"]. */
