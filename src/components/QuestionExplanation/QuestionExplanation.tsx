@@ -39,7 +39,7 @@ export default function QuestionExplanation({
               onClick={() => setShowExplanation((v) => !v)}
               aria-label={t("showExplanation")}
               aria-expanded={showExplanation}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-full transition after:absolute after:-inset-1 ${
+              className={`relative flex h-8 w-8 items-center justify-center rounded-control transition after:absolute after:-inset-1 ${
                 showExplanation
                   ? "bg-success/80 text-on-accent"
                   : "bg-stage-fg/25 text-stage-fg hover:bg-stage-fg/40"
@@ -66,7 +66,7 @@ export default function QuestionExplanation({
             <button
               type="button"
               onClick={() => setShowExplanation(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-fg-subtle transition hover:bg-surface-strong hover:text-fg-muted"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-fg-subtle transition hover:bg-surface-strong hover:text-fg-muted"
               aria-label={t("closeExplanation")}
             >
               ✕

@@ -95,10 +95,10 @@ export const darkColor = {
 } as const;
 
 export const radius = {
-  xs: 6,
-  control: 12,
-  card: 16,
-  panel: 24,
+  xs: 4,
+  control: 6,
+  card: 8,
+  panel: 12,
 } as const;
 
 export const fontFamily =

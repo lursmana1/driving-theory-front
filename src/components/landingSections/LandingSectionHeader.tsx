@@ -4,33 +4,36 @@ import { LANDING } from "@/CONSTS/landing";
 type Props = {
   /** id of the h2, referenced by the section's aria-labelledby */
   id: string;
-  eyebrow: string;
   title: string;
   subtitle?: string;
-  /** optional action shown to the right on desktop (e.g. a CTA) */
+  /** optional link or button: under the text, or at the right end of a full-width header */
   action?: ReactNode;
+  wide?: boolean;
 };
 
-/** Eyebrow + h2 + subtitle used at the top of every landing section. */
-export function LandingSectionHeader({ id, eyebrow, title, subtitle, action }: Props) {
-  const text = (
-    <div>
-      <p className={LANDING.eyebrow}>{eyebrow}</p>
-      <h2 id={id} className={`mt-4 max-w-2xl ${LANDING.headingSection}`}>
-        {title}
-      </h2>
-      {subtitle ? (
-        <p className={`mt-4 max-w-2xl ${LANDING.body}`}>{subtitle}</p>
-      ) : null}
-    </div>
-  );
-
-  if (!action) return text;
-
+/** h2 + subtitle used at the top (or on the left) of every landing section. */
+export function LandingSectionHeader({
+  id,
+  title,
+  subtitle,
+  action,
+  wide = false,
+}: Props) {
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      {text}
-      {action}
+    <div
+      className={
+        wide ? "md:flex md:items-end md:justify-between md:gap-10" : ""
+      }
+    >
+      <div className="max-w-2xl">
+        <h2 id={id} className={LANDING.headingSection}>
+          {title}
+        </h2>
+        {subtitle ? <p className={`mt-3 ${LANDING.body}`}>{subtitle}</p> : null}
+      </div>
+      {action ? (
+        <div className={`mt-5 shrink-0 ${wide ? "md:mt-0" : ""}`}>{action}</div>
+      ) : null}
     </div>
   );
 }

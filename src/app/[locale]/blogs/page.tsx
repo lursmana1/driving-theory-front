@@ -62,7 +62,7 @@ export default async function BlogsPage({ searchParams }: PageProps) {
       />
       <section className="section py-8 sm:py-12">
         <header className="mb-8 flex max-w-2xl flex-col gap-3 sm:mb-10">
-          <span className="w-fit rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+          <span className="w-fit rounded-xs bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
             {t("eyebrow")}
           </span>
           <h1 className="font-georgian text-2xl font-bold leading-tight text-fg sm:text-4xl">

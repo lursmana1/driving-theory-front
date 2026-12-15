@@ -27,7 +27,14 @@ export function LandingHeroRoad() {
       {/* olive hill tucked into the corner between the loop and the exit */}
       <g transform="rotate(-28 686 262)">
         <ellipse cx="686" cy="262" rx="118" ry="74" fill="var(--olive-400)" />
-        <ellipse cx="686" cy="262" rx="118" ry="74" fill="var(--neutral-950)" opacity="0.06" />
+        <ellipse
+          cx="686"
+          cy="262"
+          rx="118"
+          ry="74"
+          fill="var(--neutral-950)"
+          opacity="0.06"
+        />
       </g>
       <g fill="var(--color-secondary)">
         <ellipse cx="706" cy="206" rx="15" ry="8" />
@@ -36,9 +43,24 @@ export function LandingHeroRoad() {
       </g>
 
       {/* asphalt: dark outline, white edge lines, then the road surface */}
-      <path d={ROAD_PATH} stroke="var(--neutral-950)" strokeWidth="98" strokeLinecap="butt" />
-      <path d={ROAD_PATH} stroke="var(--color-canvas)" strokeWidth="92" strokeLinecap="butt" />
-      <path d={ROAD_PATH} stroke="var(--neutral-800)" strokeWidth="86" strokeLinecap="butt" />
+      <path
+        d={ROAD_PATH}
+        stroke="var(--neutral-950)"
+        strokeWidth="98"
+        strokeLinecap="butt"
+      />
+      <path
+        d={ROAD_PATH}
+        stroke="var(--color-canvas)"
+        strokeWidth="92"
+        strokeLinecap="butt"
+      />
+      <path
+        d={ROAD_PATH}
+        stroke="var(--neutral-800)"
+        strokeWidth="86"
+        strokeLinecap="butt"
+      />
       {/* dashed centre line */}
       <path
         d={ROAD_PATH}
@@ -73,9 +95,30 @@ export function LandingHeroRoad() {
 
       {/* learner car, nose up */}
       <g transform={`translate(${STEM_X} 452)`}>
-        <ellipse cx="0" cy="36" rx="22" ry="8" fill="var(--color-fg)" opacity="0.25" />
-        <rect x="-21" y="-34" width="42" height="68" rx="13" fill="var(--color-accent)" />
-        <rect x="-21" y="-34" width="42" height="68" rx="13" fill="url(#carSheen)" />
+        <ellipse
+          cx="0"
+          cy="36"
+          rx="22"
+          ry="8"
+          fill="var(--color-fg)"
+          opacity="0.25"
+        />
+        <rect
+          x="-21"
+          y="-34"
+          width="42"
+          height="68"
+          rx="13"
+          fill="var(--color-accent)"
+        />
+        <rect
+          x="-21"
+          y="-34"
+          width="42"
+          height="68"
+          rx="13"
+          fill="url(#carSheen)"
+        />
         <path
           d="M-14 -24 h28 a4 4 0 0 1 4 4 v9 a4 4 0 0 1 -4 4 h-28 a4 4 0 0 1 -4 -4 v-9 a4 4 0 0 1 4 -4 z"
           fill="var(--neutral-800)"
@@ -86,9 +129,30 @@ export function LandingHeroRoad() {
           fill="var(--neutral-800)"
           opacity="0.65"
         />
-        <rect x="-24" y="-16" width="3.5" height="14" rx="1.75" fill="var(--brand-700)" />
-        <rect x="20.5" y="-16" width="3.5" height="14" rx="1.75" fill="var(--brand-700)" />
-        <rect x="-10" y="-5" width="20" height="15" rx="3" fill="var(--neutral-50)" />
+        <rect
+          x="-24"
+          y="-16"
+          width="3.5"
+          height="14"
+          rx="1.75"
+          fill="var(--brand-700)"
+        />
+        <rect
+          x="20.5"
+          y="-16"
+          width="3.5"
+          height="14"
+          rx="1.75"
+          fill="var(--brand-700)"
+        />
+        <rect
+          x="-10"
+          y="-5"
+          width="20"
+          height="15"
+          rx="3"
+          fill="var(--neutral-50)"
+        />
         <text
           x="0"
           y="6.5"
@@ -106,7 +170,13 @@ export function LandingHeroRoad() {
       <g transform="translate(660 232)">
         <rect x="-2" y="-4" width="4" height="30" fill="var(--neutral-600)" />
         <circle cy="-24" r="20" fill="var(--sign-blue)" />
-        <circle cy="-24" r="16.5" fill="var(--sign-blue)" stroke="var(--neutral-50)" strokeWidth="2" />
+        <circle
+          cy="-24"
+          r="16.5"
+          fill="var(--sign-blue)"
+          stroke="var(--neutral-50)"
+          strokeWidth="2"
+        />
         <path
           d="M-6 -17 v-6 a4 4 0 0 1 4 -4 h6"
           stroke="var(--neutral-50)"

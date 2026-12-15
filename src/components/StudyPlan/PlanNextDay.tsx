@@ -52,7 +52,7 @@ export function PlanNextDay({
       : topicsOf(nextDay)
     : [];
   const pill = light
-    ? "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-on-hero/15 px-4 text-sm font-semibold transition hover:bg-on-hero/25"
+    ? "inline-flex h-11 items-center justify-center gap-2 rounded-control bg-on-hero/15 px-4 text-sm font-semibold transition hover:bg-on-hero/25"
     : `h-11 gap-2 px-4 ${outlinePillBase}`;
 
   return (

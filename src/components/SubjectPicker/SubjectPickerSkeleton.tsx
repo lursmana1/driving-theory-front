@@ -8,7 +8,7 @@ export default function SubjectPickerSkeleton() {
       aria-busy="true"
       aria-label={tA("loadingTopics")}
     >
-      <div className="mb-4 hidden h-11 max-w-xs rounded-full bg-surface-strong md:mx-auto md:block" />
+      <div className="mb-4 hidden h-11 max-w-xs rounded-control bg-surface-strong md:mx-auto md:block" />
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <div className="flex flex-wrap justify-center gap-6 border-b border-line-subtle px-8 py-4">
           <div className="h-5 w-24 rounded-xs bg-surface-sunken" />

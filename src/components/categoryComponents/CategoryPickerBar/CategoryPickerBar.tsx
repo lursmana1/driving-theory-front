@@ -35,7 +35,7 @@ const GUTTERS = {
 };
 
 const arrowClass =
-  "absolute top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-line bg-surface p-2 text-fg-muted shadow-raised transition hover:border-line-strong hover:bg-surface-muted sm:flex";
+  "absolute top-1/2 z-10 hidden -translate-y-1/2 rounded-control border border-line bg-surface p-2 text-fg-muted shadow-raised transition hover:border-line-strong hover:bg-surface-muted sm:flex";
 
 export default function CategoryPickerBar({
   categories,

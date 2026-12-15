@@ -126,13 +126,13 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
                 {topics.slice(0, PLAN_HERO_TOPICS).map((topic) => (
                   <li
                     key={topic}
-                    className="rounded-full bg-on-hero/15 px-2.5 py-1 text-xs font-medium"
+                    className="rounded-xs bg-on-hero/15 px-2.5 py-1 text-xs font-medium"
                   >
                     {topic}
                   </li>
                 ))}
                 {topics.length > PLAN_HERO_TOPICS && (
-                  <li className="rounded-full bg-on-hero/15 px-2.5 py-1 text-xs font-medium">
+                  <li className="rounded-xs bg-on-hero/15 px-2.5 py-1 text-xs font-medium">
                     +{topics.length - PLAN_HERO_TOPICS}
                   </li>
                 )}
@@ -187,7 +187,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           {currentDay == null ? null : currentOpen ? (
             <Link
               href={`/plan/day/${currentDay.index}`}
-              className="hidden h-12 items-center justify-center gap-2 rounded-full bg-surface px-7 text-base font-semibold text-fg shadow-card transition hover:bg-surface-muted lg:inline-flex"
+              className="hidden h-12 items-center justify-center gap-2 rounded-control bg-surface px-7 text-base font-semibold text-fg shadow-card transition hover:bg-surface-muted lg:inline-flex"
             >
               {t("startDay", { n: currentDay.index + 1 })}
               <LineIcon name="arrowRight" className="h-5 w-5" />

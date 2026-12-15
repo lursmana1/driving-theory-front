@@ -154,7 +154,7 @@ export function PlanDayList({
                           {topics.map((topic) => (
                             <span
                               key={topic}
-                              className="rounded-full bg-surface-sunken px-2 py-0.5 text-2xs text-fg-muted"
+                              className="rounded-xs bg-surface-sunken px-2 py-0.5 text-2xs text-fg-muted"
                             >
                               {topic}
                             </span>
@@ -164,7 +164,7 @@ export function PlanDayList({
                           </span>
                           {extra && (
                             <span
-                              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-2xs ${
+                              className={`inline-flex items-center gap-0.5 rounded-xs px-2 py-0.5 text-2xs ${
                                 extraDone
                                   ? "bg-success-soft text-success-strong"
                                   : "border border-dashed border-line text-fg-subtle"

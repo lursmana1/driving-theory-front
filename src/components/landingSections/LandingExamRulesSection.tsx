@@ -30,11 +30,14 @@ export default async function LandingExamRulesSection() {
   );
 
   return (
-    <section id="exam-rules" className={LANDING.section} aria-labelledby="rules-title">
+    <section
+      id="exam-rules"
+      className={LANDING.section}
+      aria-labelledby="rules-title"
+    >
       <div className="section">
         <LandingSectionHeader
           id="rules-title"
-          eyebrow={t("rulesEyebrow")}
           title={t("rulesTitle")}
           subtitle={t("rulesSubtitle")}
         />
