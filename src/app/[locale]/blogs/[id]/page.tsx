@@ -133,7 +133,7 @@ export default async function BlogPage({ params }: Props) {
 
           {/* Hero image - rounded corners, below meta */}
           {blog.imageUrl && (
-            <div className="relative mb-10 aspect-21/9 w-full overflow-hidden rounded-control shadow-raised">
+            <div className="relative mb-10 aspect-21/9 w-full overflow-hidden rounded-card shadow-raised">
               <Image
                 src={blog.imageUrl}
                 alt={blog.name}

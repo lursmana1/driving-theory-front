@@ -21,8 +21,14 @@ type NativeSelectProps<V extends string | number> = {
   wideInset?: boolean;
 };
 
+/** Height and corner per size: 40 px gets the small corner (16 px would make it a pill). */
+const SIZE_CLASS = {
+  md: "h-10 rounded-control-sm",
+  lg: "h-12 rounded-control",
+} satisfies Record<NonNullable<NativeSelectProps<string>["size"]>, string>;
+
 /**
- * The browser's own `<select>`, styled to match the antd Select it replaced (16 px radius,
+ * The browser's own `<select>`, styled to match the antd Select it replaced (control radius,
  * 11 px inset, 16 px text, antd's 12 px down arrow in `fg-faint`). No JS library and no
  * late-loading styles, so no layout shift; phones get the system picker.
  */
@@ -37,11 +43,10 @@ export default function NativeSelect<V extends string | number>({
   face,
   wideInset = false,
 }: NativeSelectProps<V>) {
-  const height = size === "lg" ? "h-12" : "h-10";
   const inset = wideInset ? "pl-3" : "pl-2.75";
   return (
     <div
-      className={`relative w-full min-w-0 rounded-card border border-line bg-surface text-base text-fg transition hover:border-accent has-[select:focus-visible]:border-accent has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-accent ${height} ${className}`}
+      className={`relative w-full min-w-0 border border-line bg-surface text-base text-fg transition hover:border-accent has-[select:focus-visible]:border-accent has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-accent ${SIZE_CLASS[size]} ${className}`}
     >
       {face ? (
         <div aria-hidden className={`pointer-events-none absolute inset-0 flex min-w-0 items-center pr-8 ${inset}`}>
@@ -56,7 +61,7 @@ export default function NativeSelect<V extends string | number>({
           const picked = options.find((o) => String(o.value) === e.target.value);
           if (picked) onChange(picked.value);
         }}
-        className={`absolute inset-0 h-full w-full min-w-0 cursor-pointer appearance-none truncate rounded-card bg-transparent pr-8 text-base text-fg focus-visible:outline-none ${inset} ${
+        className={`absolute inset-0 h-full w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent pr-8 text-base text-fg focus-visible:outline-none ${inset} ${
           face ? "opacity-0" : ""
         }`}
       >

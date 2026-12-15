@@ -26,7 +26,7 @@ export default function QuestionExplanation({
   return (
     <>
       <div
-        className={`flex items-center justify-between rounded-control border border-stage-line bg-stage-deep/40 px-3 py-2 ${compact ? "mb-3" : "mb-4"}`}
+        className={`flex items-center justify-between rounded-card border border-stage-line bg-stage-deep/40 px-3 py-2 ${compact ? "mb-3" : "mb-4"}`}
       >
         <span className="font-georgian text-sm font-medium text-stage-fg">
           {questionIndex != null ? `${questionIndex}. ` : ""}#{questionId}
@@ -39,7 +39,7 @@ export default function QuestionExplanation({
               onClick={() => setShowExplanation((v) => !v)}
               aria-label={t("showExplanation")}
               aria-expanded={showExplanation}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-control transition after:absolute after:-inset-1 ${
+              className={`relative flex h-8 w-8 items-center justify-center rounded-control-sm transition after:absolute after:-inset-1 ${
                 showExplanation
                   ? "bg-success/80 text-on-accent"
                   : "bg-stage-fg/25 text-stage-fg hover:bg-stage-fg/40"
@@ -53,7 +53,7 @@ export default function QuestionExplanation({
 
       {hasExplanation && showExplanation && (
         <div
-          className={`absolute z-20 overflow-hidden rounded-control border border-line bg-surface-muted shadow-overlay ${
+          className={`absolute z-20 overflow-hidden rounded-card border border-line bg-surface-muted shadow-overlay ${
             compact
               ? "inset-x-3 top-16 sm:inset-x-4 sm:top-20"
               : "inset-x-4 top-20"
@@ -66,7 +66,7 @@ export default function QuestionExplanation({
             <button
               type="button"
               onClick={() => setShowExplanation(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-control text-fg-subtle transition hover:bg-surface-strong hover:text-fg-muted"
+              className="flex h-8 w-8 items-center justify-center rounded-control-sm text-fg-subtle transition hover:bg-surface-strong hover:text-fg-muted"
               aria-label={t("closeExplanation")}
             >
               ✕

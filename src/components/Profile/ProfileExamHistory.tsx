@@ -51,7 +51,7 @@ export function ProfileExamHistory({
         </h2>
         <Link
           href="/subjectpicker"
-          className="inline-flex w-full items-center justify-center rounded-control bg-accent px-3 py-2 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:w-auto sm:py-1.5 sm:text-sm"
+          className="inline-flex w-full items-center justify-center rounded-control-sm bg-accent px-3 py-2 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:w-auto sm:py-1.5 sm:text-sm"
         >
           {tExam("startNew")}
         </Link>

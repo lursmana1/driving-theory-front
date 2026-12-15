@@ -51,7 +51,7 @@ export function SubjectPickerTopics({
         <button
           type="button"
           onClick={() => onSelectedChange(allChecked ? [] : allIds)}
-          className="shrink-0 rounded-control border border-line bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg-muted transition hover:border-line-strong hover:bg-surface-sunken sm:text-sm"
+          className="shrink-0 rounded-control-sm border border-line bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg-muted transition hover:border-line-strong hover:bg-surface-sunken sm:text-sm"
         >
           {t("toggleAll")}
         </button>
@@ -89,14 +89,14 @@ export function SubjectPickerTopics({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchTopics")}
-          className="h-10 w-full rounded-control border border-line bg-surface px-3 text-sm text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="h-10 w-full rounded-control-sm border border-line bg-surface px-3 text-sm text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
 
         <p className="hidden text-xs text-fg-subtle md:block">
           {t("selectedCount", { selected: selected.length, total: allIds.length })}
         </p>
 
-        <div className="max-h-[min(45dvh,24rem)] overflow-y-auto overscroll-contain rounded-control border border-line-subtle bg-surface-muted/40 p-2 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:pb-0">
+        <div className="max-h-[min(45dvh,24rem)] overflow-y-auto overscroll-contain rounded-card border border-line-subtle bg-surface-muted/40 p-2 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:pb-0">
           {filteredSubjects.length === 0 ? (
             <p className="px-2 py-6 text-center text-sm text-fg-subtle">{t("noTopicsFound")}</p>
           ) : (
@@ -107,7 +107,7 @@ export function SubjectPickerTopics({
                 return (
                   <label
                     key={s.id}
-                    className="flex w-full cursor-pointer items-center gap-4.5 self-start rounded-control"
+                    className="flex w-full cursor-pointer items-center gap-4.5 self-start rounded-control-sm"
                   >
                     {/* same look as the live antd rows: 22 px lines, box centred, text inset like antd */}
                     <input

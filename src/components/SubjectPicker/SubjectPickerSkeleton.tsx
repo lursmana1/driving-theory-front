@@ -19,7 +19,10 @@ export default function SubjectPickerSkeleton() {
           <div className="h-6 w-36 rounded-xs bg-surface-sunken" />
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="h-9 rounded-control bg-surface-muted" />
+              <div
+                key={i}
+                className="h-9 rounded-control-sm bg-surface-muted"
+              />
             ))}
           </div>
         </div>

@@ -51,7 +51,7 @@ export function ProfileAttemptStats({
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="rounded-control border border-line bg-surface p-3 text-center shadow-card sm:rounded-card sm:p-4"
+          className="rounded-card border border-line bg-surface p-3 text-center shadow-card sm:p-4"
         >
           <p className={`text-xl font-bold sm:text-3xl ${tile.tone}`}>
             {loading ? "—" : tile.value}

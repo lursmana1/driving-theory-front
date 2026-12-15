@@ -23,7 +23,7 @@ function YardOrderStep({ id, label, position, rulesLabel }: StepProps) {
         </span>
         <h3 className="font-georgian text-lg font-bold text-fg">{label}</h3>
       </div>
-      <div className="overflow-hidden rounded-control border border-line bg-surface-muted">
+      <div className="overflow-hidden rounded-card border border-line bg-surface-muted">
         <YardLoopVideo gifSrc={`/images/yard-exam/${id}.gif`} title={label} />
       </div>
       <Link

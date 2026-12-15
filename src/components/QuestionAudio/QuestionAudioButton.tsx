@@ -29,6 +29,13 @@ const TONE_CLASS = {
     "border-line bg-surface-muted text-fg hover:bg-surface-sunken focus-visible:ring-accent",
 } as const;
 
+/** Size and corner per variant: the 32 px ones get the small corner (16 px would make them circles). */
+const SIZE_CLASS = {
+  default: "h-11 w-11 rounded-control",
+  compact: "h-8 w-8 rounded-control-sm",
+  labeled: "h-8 gap-1.5 px-2.5 text-xs font-semibold rounded-control-sm sm:px-3",
+} satisfies Record<NonNullable<QuestionAudioButtonProps["size"]>, string>;
+
 export function QuestionAudioButton({
   id,
   src,
@@ -95,13 +102,7 @@ export function QuestionAudioButton({
       title={playing ? stopLabel : listenLabel}
       aria-label={playing ? stopLabel : listenLabel}
       aria-pressed={playing}
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-control border transition after:absolute after:-inset-1 focus:outline-none focus-visible:ring-2 ${TONE_CLASS[tone]} ${
-        labeled
-          ? "h-8 gap-1.5 px-2.5 text-xs font-semibold sm:px-3"
-          : compact
-            ? "h-8 w-8"
-            : "h-11 w-11"
-      }`}
+      className={`relative inline-flex shrink-0 items-center justify-center border transition after:absolute after:-inset-1 focus:outline-none focus-visible:ring-2 ${TONE_CLASS[tone]} ${SIZE_CLASS[size]}`}
     >
       {playing ? (
         <Icon name="stop" className={iconClass} />
@@ -117,7 +118,7 @@ export function QuestionAudioButton({
         ? createPortal(
             <div
               role="status"
-              className="fixed inset-x-4 bottom-6 z-110 mx-auto max-w-sm rounded-control bg-fg px-4 py-3 text-center pointer-events-none text-sm font-medium text-canvas shadow-overlay sm:bottom-8"
+              className="fixed inset-x-4 bottom-6 z-110 mx-auto max-w-sm rounded-card bg-fg px-4 py-3 text-center pointer-events-none text-sm font-medium text-canvas shadow-overlay sm:bottom-8"
             >
               {t("audioFailed")}
             </div>,

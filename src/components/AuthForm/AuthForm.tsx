@@ -132,7 +132,7 @@ export default function AuthForm({
         </div>
 
         {/* Why an account: below the form, so the fields are the first thing on a phone. */}
-        <div className="mt-6 rounded-control bg-surface-muted p-4">
+        <div className="mt-6 rounded-card bg-surface-muted p-4">
           <p className="text-sm font-medium text-fg-muted">{t("benefitsIntro")}</p>
           <ul className="mt-2 space-y-1.5 text-sm text-fg-muted">
             {BENEFIT_KEYS.map((key) => (

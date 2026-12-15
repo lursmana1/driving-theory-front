@@ -96,7 +96,8 @@ export const darkColor = {
 
 export const radius = {
   xs: 4,
-  control: 6,
+  control: 16,
+  controlSm: 8,
   card: 8,
   panel: 12,
 } as const;

@@ -20,7 +20,7 @@ function AgeTile({ category, ageLabel, isHighlighted }: TileProps) {
     : "border-line bg-surface-muted";
   return (
     <div
-      className={`flex min-h-11 items-center justify-between gap-2 rounded-control border px-3 py-2 ${tileClass}`}
+      className={`flex min-h-11 items-center justify-between gap-2 rounded-card border px-3 py-2 ${tileClass}`}
     >
       <dt className="text-base font-bold text-fg">{category}</dt>
       <dd className="text-sm text-fg-muted">{ageLabel}</dd>

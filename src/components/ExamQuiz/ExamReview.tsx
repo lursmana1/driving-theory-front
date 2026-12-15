@@ -47,7 +47,7 @@ export default function ExamReview({ items, onDone }: ExamReviewProps) {
         <button
           type="button"
           onClick={onDone}
-          className="rounded-control border border-stage-fg/25 px-3 py-1.5 text-sm font-medium text-stage-fg hover:bg-stage-fg/10"
+          className="rounded-control-sm border border-stage-fg/25 px-3 py-1.5 text-sm font-medium text-stage-fg hover:bg-stage-fg/10"
         >
           {t("reviewDone")}
         </button>

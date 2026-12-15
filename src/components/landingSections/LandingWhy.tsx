@@ -13,7 +13,8 @@ import { LandingSectionHeader } from "./LandingSectionHeader";
 /**
  * What is on the site: a wall of real road signs (→ /signs) and a plain list of everything else. On
  * desktop they are two equal halves that start and end on the same lines.
- * Every entry is a real link into the module (internal linking for SEO).
+ * Only the titles are links (owner 12-15: not whole blocks), each a real link into its module
+ * (internal linking for SEO).
  */
 export default async function LandingWhy() {
   const t = await getTranslations("Home");
@@ -50,6 +51,10 @@ export default async function LandingWhy() {
   );
 }
 
+const TITLE = "text-lg font-semibold text-fg";
+/** `hit-area` keeps the tap area ≥ 44 px around the one-line title */
+const TITLE_LINK = "hit-area transition-colors hover:text-accent";
+
 type FeatureRowProps = {
   feature: LandingFeature;
   title: string;
@@ -59,20 +64,19 @@ type FeatureRowProps = {
 
 function FeatureRow({ feature, title, text, accountNote }: FeatureRowProps) {
   return (
-    <Link
-      href={feature.href}
-      className="group grid w-full gap-x-6 gap-y-1 py-4 sm:max-lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-center"
-    >
+    <div className="grid w-full gap-x-6 gap-y-1 py-4 sm:max-lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-center">
       <div>
-        <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
-          {title}
+        <h3 className={TITLE}>
+          <Link href={feature.href} className={TITLE_LINK}>
+            {title}
+          </Link>
         </h3>
         {feature.account ? (
           <p className="text-xs text-fg-subtle">{accountNote}</p>
         ) : null}
       </div>
       <p className={LANDING.body}>{text}</p>
-    </Link>
+    </div>
   );
 }
 
@@ -82,10 +86,7 @@ async function SignWall({ title, text }: { title: string; text: string }) {
   );
 
   return (
-    <Link
-      href="/signs"
-      className="group flex flex-col justify-between gap-6 lg:border-y lg:border-line lg:py-6"
-    >
+    <div className="flex flex-col justify-between gap-6 lg:border-y lg:border-line lg:py-6">
       <div
         aria-hidden
         className="grid flex-1 grid-cols-5 content-evenly gap-4 sm:gap-6"
@@ -106,11 +107,13 @@ async function SignWall({ title, text }: { title: string; text: string }) {
         })}
       </div>
       <div>
-        <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
-          {title}
+        <h3 className={TITLE}>
+          <Link href="/signs" className={TITLE_LINK}>
+            {title}
+          </Link>
         </h3>
         <p className={`mt-1 ${LANDING.body}`}>{text}</p>
       </div>
-    </Link>
+    </div>
   );
 }

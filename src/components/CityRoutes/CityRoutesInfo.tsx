@@ -32,13 +32,13 @@ export default async function CityRoutesInfo({ byCategory, categoryNote }: Props
         <h2 className="text-lg font-bold text-fg">{t("prepTitle")}</h2>
         <Link
           href="/city-exam"
-          className="rounded-control bg-accent px-4 py-2 text-center text-sm font-semibold text-on-accent"
+          className="rounded-control-sm bg-accent px-4 py-2 text-center text-sm font-semibold text-on-accent"
         >
           {t("questionsLink")}
         </Link>
         <Link
           href="/yard-exam"
-          className="rounded-control border border-line px-4 py-2 text-center text-sm font-semibold text-fg hover:border-accent"
+          className="rounded-control-sm border border-line px-4 py-2 text-center text-sm font-semibold text-fg hover:border-accent"
         >
           {t("yardLink")}
         </Link>

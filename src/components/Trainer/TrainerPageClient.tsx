@@ -16,7 +16,8 @@ import { useAutoAdvance } from "@/utills/helpers/hooks/exam";
 import ExamAutoAdvanceCheckbox from "@/components/ExamQuiz/ExamAutoAdvanceCheckbox";
 import {
   examCtaPillBase,
-  outlinePillBase,
+  examCtaSmallBase,
+  outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { TrainerFeedback } from "./TrainerFeedback";
@@ -30,7 +31,7 @@ type TrainerPageClientProps = {
   subjects: number[];
 };
 
-const secondaryButton = `h-10 px-4 ${outlinePillBase}`;
+const secondaryButton = `h-10 px-4 ${outlineSmallBase}`;
 
 /**
  * Mistake trainer: one batch of due mistakes as a small module — progress
@@ -243,7 +244,7 @@ export default function TrainerPageClient({
                 setConfirmEnd(false);
                 session.finish();
               }}
-              className={`h-10 px-4 text-sm ${examCtaPillBase}`}
+              className={`h-10 px-4 text-sm ${examCtaSmallBase}`}
             >
               {t("endNow")}
             </button>

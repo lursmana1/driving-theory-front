@@ -27,6 +27,7 @@
     "heroDescription": "Every ticket with its picture, an AI explanation and audio. Choose how many days you have, and the plan tells you what to study each day.",
     "heroCta1": "Start a study plan",
     "heroCta2": "Try the exam",
+    "heroTicketsLink": "or practise tickets by topic",
     "demoLabel": "Try it now",
     "demoTicket": "Ticket #{id}",
     "demoPick": "Pick an answer",

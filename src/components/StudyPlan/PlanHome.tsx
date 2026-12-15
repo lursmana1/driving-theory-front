@@ -25,6 +25,7 @@ import {
 import {
   examCtaPillBase,
   outlinePillBase,
+  outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
@@ -299,7 +300,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             </div>
             <Link
               href={`/exam?category=${plan.categoryId}`}
-              className={`h-10 w-full px-5 ${outlinePillBase}`}
+              className={`h-10 w-full px-5 ${outlineSmallBase}`}
             >
               {t("fullExamCta")}
             </Link>

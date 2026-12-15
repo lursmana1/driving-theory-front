@@ -42,7 +42,7 @@ export default function YardExamElementCard({ element }: YardExamElementCardProp
       <p className="mt-2 text-sm leading-6 text-fg-muted">{element.intro}</p>
 
       {imageSrc ? (
-        <div className="relative mt-4 overflow-hidden rounded-control border border-line bg-surface-muted">
+        <div className="relative mt-4 overflow-hidden rounded-card border border-line bg-surface-muted">
           <YardLoopVideo gifSrc={imageSrc} title={element.title} />
         </div>
       ) : null}
@@ -65,7 +65,7 @@ export function YardExamDisqualificationSection({
       <h2 className="font-georgian text-lg font-bold text-fg sm:text-xl">
         {data.title}
       </h2>
-      <p className="mt-3 rounded-control bg-surface-muted px-4 py-3 text-body leading-7 text-fg">
+      <p className="mt-3 rounded-card bg-surface-muted px-4 py-3 text-body leading-7 text-fg">
         {data.passRule}
       </p>
       <p className="mt-4 text-sm leading-6 text-fg-muted">{data.intro}</p>
@@ -104,7 +104,7 @@ export function YardExamGeneralSection({
         {title}
       </h2>
       <PointsList items={items} />
-      <p className="mt-6 rounded-control bg-surface-muted px-4 py-3 text-sm leading-6 text-fg-muted">
+      <p className="mt-6 rounded-card bg-surface-muted px-4 py-3 text-sm leading-6 text-fg-muted">
         <span className="font-semibold text-fg">{noteLabel}: </span>
         {note}
       </p>

@@ -27,7 +27,7 @@ export default function SignTile({ sign, label, href, priority = false }: SignTi
         {sign.number}
       </span>
       <span
-        className={`flex shrink-0 items-center justify-center rounded-control bg-surface-muted p-2 sm:w-auto sm:p-4 ${
+        className={`flex shrink-0 items-center justify-center rounded-xs bg-surface-muted p-2 sm:w-auto sm:p-4 ${
           landscape ? "aspect-2/1 w-40" : "aspect-square w-24"
         }`}
       >

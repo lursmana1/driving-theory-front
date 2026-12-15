@@ -1,14 +1,16 @@
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LANDING } from "@/CONSTS/landing";
+import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
 import { getLandingTicket, LANDING_TICKETS } from "@/api/landingDemo";
 import { LandingHeroRoad } from "./LandingHeroRoad";
 import LandingDemoTicket from "./LandingDemoTicket";
 import { DEMO_LABEL_KEYS } from "./landingLabels";
 
 /**
- * What it is, what you get and where to start on the left, in three text styles at most; the thing
- * itself, a real ticket to answer, on the right. Anything else belongs further down the page.
+ * What it is, what you get and where to start on the left (two buttons, and a quiet link for those
+ * who only want the tickets); the thing itself, a real ticket to answer, on the right. Anything else
+ * belongs further down the page.
  */
 export default async function LandingHero() {
   const locale = await getLocale();
@@ -39,6 +41,12 @@ export default async function LandingHero() {
               {t("heroCta2")}
             </Link>
           </div>
+          <Link
+            href={`/tickets/${DEFAULT_CATEGORY_ID}`}
+            className={`mt-3 ${LANDING.textLink}`}
+          >
+            {t("heroTicketsLink")}
+          </Link>
         </div>
 
         {demo ? (

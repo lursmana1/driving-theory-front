@@ -22,7 +22,7 @@ export function ProfileHeader() {
       <div className="h-20 bg-linear-to-r from-hero to-secondary sm:h-24" />
       <div className="flex flex-col gap-4 px-4 pb-5 sm:px-6 sm:pb-6 md:flex-row md:items-end md:justify-between">
         <div className="flex items-end gap-3 sm:gap-4">
-          <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-control border-4 border-surface bg-inverse text-xl font-bold text-fg-inverse shadow-raised sm:-mt-10 sm:h-20 sm:w-20 sm:rounded-card sm:text-2xl">
+          <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-card border-4 border-surface bg-inverse text-xl font-bold text-fg-inverse shadow-raised sm:-mt-10 sm:h-20 sm:w-20 sm:rounded-card sm:text-2xl">
             {authLoading ? (
               <span className="h-6 w-6 animate-pulse rounded-full bg-fg-muted" />
             ) : (
@@ -48,7 +48,7 @@ export function ProfileHeader() {
         {!authLoading && (
           <Link
             href="/auth/logout"
-            className="inline-flex w-full items-center justify-center rounded-control border border-line bg-surface-muted px-4 py-2.5 text-sm font-medium text-fg-muted transition hover:border-line-strong hover:bg-surface-sunken sm:w-auto"
+            className="inline-flex w-full items-center justify-center rounded-control-sm border border-line bg-surface-muted px-4 py-2.5 text-sm font-medium text-fg-muted transition hover:border-line-strong hover:bg-surface-sunken sm:w-auto"
           >
             {t("logout")}
           </Link>

@@ -14,6 +14,7 @@ import {
 import type { PlanLengthError, StudyPlanPreview } from "@/lib/types/studyPlan";
 import {
   examCtaPillBase,
+  examCtaSmallBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
@@ -262,7 +263,7 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={request.retry}
-                className={`h-10 px-5 text-sm ${examCtaPillBase}`}
+                className={`h-10 px-5 text-sm ${examCtaSmallBase}`}
               >
                 {t("retry")}
               </button>
@@ -291,7 +292,7 @@ export function PlanPicker({
                 </PlanNote>
               )}
               {preview.intensive && (
-                <p className="rounded-control bg-warning-soft px-3 py-2 text-sm text-fg">
+                <p className="rounded-card bg-warning-soft px-3 py-2 text-sm text-fg">
                   {t("intensiveWarning", {
                     intensive: INTENSIVE_DAYS,
                     recommended: STUDY_PLAN_RECOMMENDED_DAYS,

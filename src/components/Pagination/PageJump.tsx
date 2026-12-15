@@ -37,12 +37,12 @@ export function PageJump({ totalPages, hrefOf }: PageJumpProps) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={t("pageJumpPlaceholder")}
-        className="h-9 w-24 rounded-control border border-line bg-surface px-2 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="h-9 w-24 rounded-control-sm border border-line bg-surface px-2 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
       <button
         type="submit"
         disabled={value.trim() === ""}
-        className="inline-flex h-9 items-center justify-center rounded-control border border-line bg-surface px-3 text-sm font-semibold text-fg-muted transition hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-50"
+        className="inline-flex h-9 items-center justify-center rounded-control-sm border border-line bg-surface px-3 text-sm font-semibold text-fg-muted transition hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-50"
       >
         {t("pageJumpGo")}
       </button>

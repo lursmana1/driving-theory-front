@@ -124,7 +124,7 @@ function DayMock({ t }: { t: T }) {
       {rows.map((r) => (
         <li
           key={r.label}
-          className="flex items-center gap-3 rounded-control border border-line bg-surface px-3 py-2 text-sm"
+          className="flex items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 text-sm"
         >
           <span
             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${

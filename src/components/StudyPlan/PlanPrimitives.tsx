@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   examCtaPillBase,
+  examCtaSmallBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
@@ -128,7 +129,7 @@ export function PlanStat({
   label: string;
 }) {
   return (
-    <div className="rounded-control bg-surface-muted px-3 py-3 text-center">
+    <div className="rounded-card bg-surface-muted px-3 py-3 text-center">
       <p className="text-2xl font-bold tabular-nums text-fg">{value}</p>
       <p className="text-2xs text-fg-subtle">{label}</p>
     </div>
@@ -138,7 +139,7 @@ export function PlanStat({
 /** A short muted note under the plan summary (picker hints). */
 export function PlanNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-control bg-surface-muted px-3 py-2 text-sm text-fg-muted">
+    <p className="rounded-card bg-surface-muted px-3 py-2 text-sm text-fg-muted">
       {children}
     </p>
   );
@@ -221,7 +222,7 @@ export function PlanLoadError({
       <button
         type="button"
         onClick={onRetry}
-        className={`h-10 px-5 text-sm ${examCtaPillBase}`}
+        className={`h-10 px-5 text-sm ${examCtaSmallBase}`}
       >
         {t("retry")}
       </button>
@@ -262,7 +263,7 @@ export function PlanResumeNotice({ onRestart }: { onRestart: () => void }) {
   return (
     <p
       role="status"
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-control bg-surface-muted px-3 py-2 text-sm text-fg-muted"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-card bg-surface-muted px-3 py-2 text-sm text-fg-muted"
     >
       <span>{t("stepResumed")}</span>
       <button

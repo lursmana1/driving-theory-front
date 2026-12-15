@@ -22,7 +22,7 @@ export default function ExamQuestionContent({
       )}
 
       <p
-        className={`font-georgian min-w-0 wrap-break-word rounded-control border border-stage-line bg-stage-deep/60 font-medium text-stage-fg sm:tracking-wide ${
+        className={`font-georgian min-w-0 wrap-break-word rounded-card border border-stage-line bg-stage-deep/60 font-medium text-stage-fg sm:tracking-wide ${
           image
             ? "p-3 text-body leading-snug sm:p-4 sm:text-base"
             : "p-4 text-base leading-snug sm:p-6 sm:text-lg sm:leading-relaxed"

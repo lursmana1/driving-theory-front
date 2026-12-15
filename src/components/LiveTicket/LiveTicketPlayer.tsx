@@ -406,7 +406,7 @@ export default function LiveTicketPlayer({
 
       <div
         ref={panelRef}
-        className="mt-2 mb-3 rounded-control border border-stage-line bg-stage-raised p-3 font-georgian text-stage-fg"
+        className="mt-2 mb-3 rounded-card border border-stage-line bg-stage-raised p-3 font-georgian text-stage-fg"
       >
         {/* room for the longest caption, so the buttons never move */}
         <p aria-live="polite" className="min-h-15 text-sm leading-5 font-medium sm:min-h-10 md:min-h-5">

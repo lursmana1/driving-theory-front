@@ -173,7 +173,7 @@ export function WeakSubjectRow({
   );
 
   return (
-    <div className="overflow-hidden rounded-control border border-line bg-surface-muted/50">
+    <div className="overflow-hidden rounded-card border border-line bg-surface-muted/50">
       {hasQuestions ? (
         <button
           type="button"

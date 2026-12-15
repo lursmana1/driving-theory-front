@@ -124,7 +124,7 @@ export default async function CityExamPage({
           </h2>
 
           {section.rules ? (
-            <div className="mt-4 space-y-2 rounded-control bg-surface-muted px-4 py-3 text-sm leading-6 text-fg-muted">
+            <div className="mt-4 space-y-2 rounded-card bg-surface-muted px-4 py-3 text-sm leading-6 text-fg-muted">
               <p>
                 <span className="font-semibold text-fg">
                   {t("rulesFormat")}:{" "}
