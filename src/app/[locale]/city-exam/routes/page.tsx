@@ -183,7 +183,7 @@ export default async function CityRoutesHubPage({ params }: Props) {
           </dl>
           <Link
             href="/city-exam"
-            className="mt-5 inline-block rounded-control bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
+            className="mt-5 inline-block rounded-control-sm bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
           >
             {t("questionsLink")}
           </Link>

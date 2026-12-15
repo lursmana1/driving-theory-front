@@ -23,7 +23,10 @@ import {
   plannedDay,
   shownDay,
 } from "@/utills/helpers/studyPlanProgress";
-import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
+import {
+  outlinePillBase,
+  outlineSmallBase,
+} from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { trackPlanEvent } from "@/utills/helpers/planAnalytics";
 import { hasStepResume, stepResumeKey } from "@/utills/helpers/planStepResume";
@@ -355,7 +358,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           <button
             type="button"
             onClick={openMistakesRound}
-            className={`h-10 shrink-0 px-5 text-sm ${outlinePillBase}`}
+            className={`h-10 shrink-0 px-5 text-sm ${outlineSmallBase}`}
           >
             {t("fixDayMistakes")}
           </button>

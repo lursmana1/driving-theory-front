@@ -137,14 +137,14 @@ function SignPanel({
 
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
-            <span className="rounded-control bg-inverse px-2.5 py-1 font-mono text-base font-bold text-fg-inverse">
+            <span className="rounded-xs bg-inverse px-2.5 py-1 font-mono text-base font-bold text-fg-inverse">
               {sign.number}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-line bg-surface transition hover:bg-surface-sunken"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control-sm border border-line bg-surface transition hover:bg-surface-sunken"
             >
               <Icon name="close" size={18} />
             </button>

@@ -74,7 +74,7 @@ export default function LandingDemoTicket({ question, labels }: Props) {
           {question.question}
         </p>
 
-        <ol className="mt-4 divide-y divide-line overflow-hidden rounded-control border border-line">
+        <ol className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line">
           {question.answers.map((answer, index) => {
             const number = index + 1;
             const state = answerState(number, correct, picked);

@@ -22,7 +22,7 @@ export default function GuestAuthBanner() {
       </div>
       <Link
         href="/auth?mode=register"
-        className="inline-flex h-10 shrink-0 items-center justify-center rounded-control bg-accent px-4 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
+        className="inline-flex h-10 shrink-0 items-center justify-center rounded-control-sm bg-accent px-4 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
       >
         {t("guestBannerCta")}
       </Link>

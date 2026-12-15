@@ -142,7 +142,7 @@ export default function TicketQuiz({
             </LiveTicketPhoto>
           )}
 
-          <p className="font-georgian mb-4 min-w-0 rounded-control border border-stage-line bg-stage-deep/60 p-4 text-sm font-medium tracking-wide text-stage-fg">
+          <p className="font-georgian mb-4 min-w-0 rounded-card border border-stage-line bg-stage-deep/60 p-4 text-sm font-medium tracking-wide text-stage-fg">
             {question.question}
           </p>
 

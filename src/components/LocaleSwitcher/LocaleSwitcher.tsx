@@ -44,7 +44,7 @@ export default function LocaleSwitcher({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={t("selectLanguage")}
-        className="relative flex items-center gap-2 rounded-control border border-line bg-surface/60 px-2.5 py-1.5 after:absolute after:-inset-2 text-fg transition-colors hover:border-line-strong hover:bg-surface sm:px-3 sm:py-2"
+        className="relative flex items-center gap-2 rounded-control-sm border border-line bg-surface/60 px-2.5 py-1.5 after:absolute after:-inset-2 text-fg transition-colors hover:border-line-strong hover:bg-surface sm:px-3 sm:py-2"
       >
         <Image
           src={current.flag}
@@ -65,7 +65,7 @@ export default function LocaleSwitcher({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1.5 w-fit overflow-hidden rounded-control border border-line bg-surface py-1 shadow-overlay"
+          className="absolute left-0 top-full z-50 mt-1.5 w-fit overflow-hidden rounded-card border border-line bg-surface py-1 shadow-overlay"
         >
           {routing.locales.map((loc) => {
             const config = localeConfig[loc];

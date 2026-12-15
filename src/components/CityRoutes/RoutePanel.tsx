@@ -65,7 +65,7 @@ export default function RoutePanel({ route, shown, priority, position, labels, o
         aria-label={`${labels.enlarge}: ${route.title}`}
       >
         <MapFrame route={route} priority={priority} loading={labels.loading} />
-        <span className="absolute bottom-3 right-3 rounded-control bg-canvas/90 px-3 py-1.5 text-xs font-semibold text-fg shadow-raised backdrop-blur-sm group-hover:bg-canvas">
+        <span className="absolute bottom-3 right-3 rounded-control-sm bg-canvas/90 px-3 py-1.5 text-xs font-semibold text-fg shadow-raised backdrop-blur-sm group-hover:bg-canvas">
           ⤢ {labels.enlarge}
         </span>
       </button>

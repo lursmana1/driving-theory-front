@@ -15,7 +15,7 @@ const BlogIntroduction = async ({
   const t = await getTranslations("Blogs");
   return (
     <article className="flex flex-col sm:flex-row gap-6 py-6 border-b border-line last:border-b-0 first:pt-0">
-      <div className="shrink-0 w-full sm:w-[35%] sm:max-w-[280px] aspect-4/3 relative rounded-control overflow-hidden bg-surface-sunken">
+      <div className="shrink-0 w-full sm:w-[35%] sm:max-w-[280px] aspect-4/3 relative rounded-card overflow-hidden bg-surface-sunken">
         <Image
           src={imageUrl}
           alt={name}

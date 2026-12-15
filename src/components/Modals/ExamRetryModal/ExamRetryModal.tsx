@@ -58,7 +58,7 @@ const ExamRetryModal = ({
       </div>
 
       <div className="px-8 py-6 text-center">
-        <div className="overflow-hidden rounded-control border border-line bg-surface-muted">
+        <div className="overflow-hidden rounded-card border border-line bg-surface-muted">
           <Image
             className="h-auto w-full"
             src="/gif/school-paper.gif"

@@ -123,7 +123,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
                   href={signHref(sign)}
                   tabIndex={-1}
                   aria-label={sign.name ? `${sign.number} ${sign.name}` : sign.number}
-                  className="flex aspect-square items-center justify-center rounded-control bg-surface p-1.5 shadow-overlay transition duration-300 hover:rotate-0 hover:scale-105 sm:p-2 lg:rounded-card lg:p-4"
+                  className="flex aspect-square items-center justify-center rounded-card bg-surface p-1.5 shadow-overlay transition duration-300 hover:rotate-0 hover:scale-105 sm:p-2 lg:p-4"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- static SVG sign */}
                   <img
@@ -161,7 +161,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
           <p className="mt-1 max-w-2xl text-sm leading-6 text-fg-muted">{t("practiceText")}</p>
           <Link
             href={`/tickets/${DEFAULT_CATEGORY_ID}`}
-            className="mt-4 inline-flex rounded-control bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
+            className="mt-4 inline-flex rounded-control-sm bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
           >
             {t("practiceCta")} →
           </Link>

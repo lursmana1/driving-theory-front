@@ -27,7 +27,9 @@ import ExamReview from "@/components/ExamQuiz/ExamReview";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import {
   examCtaPillBase,
+  examCtaSmallBase,
   outlinePillBase,
+  outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { PlanProgressBar, PlanStat } from "./PlanPrimitives";
@@ -389,7 +391,7 @@ export function PlanDayTest({
             type="button"
             onClick={finish}
             className={`h-9 shrink-0 basis-full px-4 text-sm sm:basis-auto ${
-              unanswered > 0 ? outlinePillBase : examCtaPillBase
+              unanswered > 0 ? outlineSmallBase : examCtaSmallBase
             }`}
           >
             {t("testFinish")}
@@ -410,7 +412,7 @@ export function PlanDayTest({
                 onClick={() => goTo(i)}
                 aria-label={t("questionOf", { n: i + 1, total })}
                 aria-current={current ? "step" : undefined}
-                className={`h-9 min-w-9 shrink-0 rounded-control px-1 text-xs font-semibold tabular-nums transition-colors ${
+                className={`h-9 min-w-9 shrink-0 rounded-control-sm px-1 text-xs font-semibold tabular-nums transition-colors ${
                   current
                     ? "bg-accent text-on-accent"
                     : done
@@ -440,7 +442,7 @@ export function PlanDayTest({
               />
             </div>
           )}
-          <p className="mb-3 min-h-28 rounded-control border border-stage-line bg-stage-deep/60 p-3 font-medium text-stage-fg sm:p-4">
+          <p className="mb-3 min-h-28 rounded-card border border-stage-line bg-stage-deep/60 p-3 font-medium text-stage-fg sm:p-4">
             {question.question}
           </p>
         </div>

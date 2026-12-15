@@ -24,7 +24,7 @@ export const LANDING = {
   heroPrimaryCta:
     "inline-flex h-13 items-center justify-center whitespace-nowrap rounded-control bg-accent px-6 text-base font-semibold text-on-accent transition-colors hover:bg-accent-strong",
   heroSecondaryCta:
-    "inline-flex h-13 items-center justify-center rounded-control border border-fg px-6 text-base font-semibold text-fg transition-colors hover:bg-surface-sunken",
+    "inline-flex h-13 items-center justify-center rounded-control border border-line-strong bg-surface px-6 text-base font-semibold text-fg transition-colors hover:bg-surface-sunken",
   /** inline text link; 44px tall tap area */
   textLink:
     "inline-flex min-h-11 w-fit items-center text-sm font-semibold text-accent transition-colors hover:text-accent-strong",

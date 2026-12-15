@@ -60,7 +60,7 @@ export function AiTutorText({
   }, [open, text]);
 
   return (
-    <div className="rounded-control border border-stage-line bg-stage-deep/40 text-stage-fg/90 overflow-hidden">
+    <div className="rounded-card border border-stage-line bg-stage-deep/40 text-stage-fg/90 overflow-hidden">
       <button
         type="button"
         onClick={toggle}

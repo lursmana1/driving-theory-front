@@ -38,9 +38,9 @@ export const PAGES_AROUND_CURRENT = 1;
  */
 export const PAGINATION_STYLES = {
   navButton:
-    "relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex h-8 w-8 sm:h-9 sm:w-9 cursor-pointer items-center justify-center rounded-control border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-50",
+    "relative after:absolute after:inset-x-0 after:-inset-y-1 inline-flex h-8 w-8 sm:h-9 sm:w-9 cursor-pointer items-center justify-center rounded-control-sm border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-50",
   pageButtonBase:
-    "relative after:absolute after:inset-x-0 after:-inset-y-1 h-8 min-w-8 px-1.5 sm:h-9 sm:min-w-9 sm:px-2 rounded-control text-sm font-medium transition cursor-pointer",
+    "relative after:absolute after:inset-x-0 after:-inset-y-1 h-8 min-w-8 px-1.5 sm:h-9 sm:min-w-9 sm:px-2 rounded-control-sm text-sm font-medium transition cursor-pointer",
   pageButtonActive: "bg-accent text-on-accent",
   pageButtonInactive:
     "border border-line bg-surface text-fg-muted hover:bg-surface-muted hover:text-fg",

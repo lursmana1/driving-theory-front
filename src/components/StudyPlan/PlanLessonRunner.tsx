@@ -207,7 +207,7 @@ function LessonStrip({
             <span
               key={card.id}
               title={card.title}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control border p-1 ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-card border p-1 ${
                 state === "current"
                   ? "border-accent bg-surface shadow-glow"
                   : state === "done"

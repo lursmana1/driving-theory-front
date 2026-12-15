@@ -8,21 +8,31 @@ export const headerAuthLink =
   "shrink-0 rounded-xs px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-fg/5 hover:text-fg sm:px-3 sm:py-2 sm:text-sm lg:px-2 xl:px-3";
 
 export const headerStreak =
-  "inline-flex shrink-0 items-center gap-1 rounded-control border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-fg transition-colors hover:bg-fg/5 sm:text-sm";
+  "inline-flex shrink-0 items-center gap-1 rounded-control-sm border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-fg transition-colors hover:bg-fg/5 sm:text-sm";
 
 export const headerAuthLogin =
-  "hidden h-10 shrink-0 items-center justify-center rounded-control bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:text-sm lg:inline-flex";
+  "hidden h-10 shrink-0 items-center justify-center rounded-control-sm bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:text-sm lg:inline-flex";
 
-/** Shared accent button (e.g. SubjectPicker start exam) */
-export const examCtaPillBase =
-  "rounded-control bg-accent font-semibold text-on-accent transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
+const examCtaLook =
+  "bg-accent font-semibold text-on-accent transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Outlined secondary button; add the size (h-*, px-*) at the call site. */
-export const outlinePillBase =
-  "inline-flex items-center justify-center rounded-control border border-line text-sm font-semibold text-fg transition-colors hover:bg-fg/5";
+const outlineLook =
+  "inline-flex items-center justify-center border border-line text-sm font-semibold text-fg transition-colors hover:bg-fg/5";
+
+/** Shared accent button (e.g. SubjectPicker start exam), 44 px tall or more; add the size at the call site. */
+export const examCtaPillBase = `rounded-control ${examCtaLook}`;
+
+/** The accent button at 40 px or less, with the smaller corner (16 px would make it a pill). */
+export const examCtaSmallBase = `rounded-control-sm ${examCtaLook}`;
+
+/** Outlined secondary button, 44 px tall or more; add the size (h-*, px-*) at the call site. */
+export const outlinePillBase = `rounded-control ${outlineLook}`;
+
+/** The outlined button at 40 px or less, with the smaller corner. */
+export const outlineSmallBase = `rounded-control-sm ${outlineLook}`;
 
 export const headerMenuPanel =
-  "rounded-control border border-line bg-surface text-fg shadow-overlay";
+  "rounded-card border border-line bg-surface text-fg shadow-overlay";
 
 export const headerMenuItem = "transition-colors hover:bg-surface-sunken hover:text-fg";
 

@@ -34,7 +34,8 @@ function antdTheme(dark: boolean): ThemeConfig {
       colorFillAlter: c.surfaceMuted,
       colorFillSecondary: c.surfaceSunken,
       fontFamily,
-      borderRadius: radius.control,
+      // Default-size controls are 32 px: the small corner, as on our own short buttons.
+      borderRadius: radius.controlSm,
       borderRadiusLG: radius.card,
       borderRadiusSM: radius.xs,
       // "large" inputs and buttons (auth forms) at 48 px: a comfortable thumb target (antd default 40).
@@ -43,7 +44,9 @@ function antdTheme(dark: boolean): ThemeConfig {
     components: {
       // Text on primary buttons: white on light, dark on the light night
       // accent (white on it fails contrast), as `text-on-accent` does.
-      Button: { primaryColor: c.onAccent },
+      // "large" buttons and inputs are 48 px, so they get the full control corner.
+      Button: { primaryColor: c.onAccent, borderRadiusLG: radius.control },
+      Input: { borderRadiusLG: radius.control },
     },
   };
 }

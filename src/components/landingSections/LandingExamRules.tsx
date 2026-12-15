@@ -56,7 +56,7 @@ export default function LandingExamRules({
                 type="button"
                 aria-pressed={on}
                 onClick={() => setActiveId(row.id)}
-                className={`h-11 rounded-control border px-4 text-sm font-semibold transition sm:h-9 sm:px-3.5 ${
+                className={`h-11 rounded-control border px-4 text-sm font-semibold transition sm:h-9 sm:rounded-control-sm sm:px-3.5 ${
                   on
                     ? "border-accent bg-accent text-on-accent"
                     : "border-line bg-surface text-fg-muted hover:border-accent hover:text-accent"

@@ -81,7 +81,7 @@ export function ProfileReadinessCard({
               <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 {readiness.subjectsCovered != null &&
                   readiness.subjectsTotal != null && (
-                    <div className="rounded-control bg-surface-muted px-3 py-2">
+                    <div className="rounded-card bg-surface-muted px-3 py-2">
                       <dt className="text-xs text-fg-subtle">
                         {t("subjectsCovered")}
                       </dt>
@@ -91,7 +91,7 @@ export function ProfileReadinessCard({
                     </div>
                   )}
                 {readiness.weakSubjectsCount != null && (
-                  <div className="rounded-control bg-surface-muted px-3 py-2">
+                  <div className="rounded-card bg-surface-muted px-3 py-2">
                     <dt className="text-xs text-fg-subtle">
                       {t("weakSubjects")}
                     </dt>
@@ -101,7 +101,7 @@ export function ProfileReadinessCard({
                   </div>
                 )}
                 {poolExposure != null && (
-                  <div className="rounded-control bg-surface-muted px-3 py-2">
+                  <div className="rounded-card bg-surface-muted px-3 py-2">
                     <dt className="text-xs text-fg-subtle">
                       {t("poolExposure")}
                     </dt>
@@ -111,7 +111,7 @@ export function ProfileReadinessCard({
                   </div>
                 )}
                 {readiness.completedAttemptsTotal != null && (
-                  <div className="rounded-control bg-surface-muted px-3 py-2">
+                  <div className="rounded-card bg-surface-muted px-3 py-2">
                     <dt className="text-xs text-fg-subtle">
                       {t("attemptsUsed")}
                     </dt>
