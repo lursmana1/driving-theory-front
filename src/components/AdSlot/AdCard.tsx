@@ -1,10 +1,10 @@
 import type { AdViewProps } from "./adView";
-import { AdBrand, AdCta, AdLabelLine, AdPromo } from "./AdParts";
+import { AdBrand, AdCallButton, AdLabelLine } from "./AdParts";
 
-/** Partner card between content blocks: brand, offer, promo code and a button. */
+/** Partner card between content blocks: brand, offer and a call button. */
 export function AdCard({ view }: AdViewProps) {
   return (
-    <div className="min-h-64 rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
+    <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
       <AdLabelLine view={view} />
       <div className="mt-3">
         <AdBrand view={view} />
@@ -13,14 +13,7 @@ export function AdCard({ view }: AdViewProps) {
         {view.title}
       </p>
       <p className="mt-1 text-sm leading-relaxed text-fg-muted">{view.text}</p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        {view.promo && (
-          <div className="sm:flex-1">
-            <AdPromo promo={view.promo} />
-          </div>
-        )}
-        <AdCta view={view} />
-      </div>
+      <AdCallButton view={view} className="mt-4" />
     </div>
   );
 }

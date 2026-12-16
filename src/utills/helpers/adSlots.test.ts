@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { Sponsor } from "@/CONSTS/sponsors";
-import { adPositions, localizedText, runningSponsor } from "./adSlots";
+import {
+  adPositions,
+  callHref,
+  localizedText,
+  runningSponsor,
+  slotSponsor,
+} from "./adSlots";
 
 const text = { ka: "კა", en: "en", ru: "ру" };
 const sponsor: Sponsor = {
   brand: "X",
-  logo: "car",
+  logo: "/images/sponsors/x.jpg",
   place: text,
+  phone: "599 40 18 51",
   title: text,
   text,
-  cta: text,
-  href: "#",
   from: "2026-12-01",
   to: "2026-12-31",
 };
@@ -38,6 +43,39 @@ describe("runningSponsor", () => {
   it("runs without end when there are no dates", () => {
     const open = { ...sponsor, from: undefined, to: undefined };
     expect(runningSponsor(open, new Date("2030-01-01"))).toBe(open);
+  });
+});
+
+describe("slotSponsor", () => {
+  const other = { ...sponsor, brand: "Y" };
+  const sponsors = { tickets: sponsor };
+  const citySponsors = { gori: other };
+
+  it("takes a site-wide slot's sponsor and a city slot's sponsor for that city", () => {
+    expect(slotSponsor({ slot: "tickets" }, sponsors, citySponsors)).toBe(
+      sponsor,
+    );
+    expect(
+      slotSponsor({ slot: "city", city: "gori" }, sponsors, citySponsors),
+    ).toBe(other);
+  });
+
+  it("leaves a city without a deal, or a city slot without a city, empty", () => {
+    expect(
+      slotSponsor({ slot: "city", city: "rustavi" }, sponsors, citySponsors),
+    ).toBeUndefined();
+    expect(
+      slotSponsor({ slot: "city" }, sponsors, citySponsors),
+    ).toBeUndefined();
+    expect(
+      slotSponsor({ slot: "plan" }, sponsors, citySponsors),
+    ).toBeUndefined();
+  });
+});
+
+describe("callHref", () => {
+  it("dials the local number with Georgia's code, spaces dropped", () => {
+    expect(callHref("599 40 18 51")).toBe("tel:+995599401851");
   });
 });
 

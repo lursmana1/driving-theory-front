@@ -1,14 +1,15 @@
 import type { AppLocale } from "@/CONSTS/subjects";
 
 /**
- * Ad slots and who is shown in them. A deal is one entry in `SPONSORS` (no backend).
- * Slots, prices and the rules: `plans/advertising.md`. Ads never go inside an exam, a day test, a lesson,
- * the mistake review or /practice, and never above the fold on the landing page.
+ * Ad slots and who is shown in them. A deal is one entry in `SPONSORS` or `CITY_SPONSORS` (no backend).
+ * Slots, prices and the rules: `plans/advertising.md`, `plans/ad-numbers-2026-12.md`. Ads never go inside an exam,
+ * a day test, a lesson, the mistake review or /practice, and never above the fold on the landing page.
  */
 export type AdSlotId =
   | "tickets"
   | "result"
   | "practical"
+  | "city"
   | "plan"
   | "landing"
   | "signs"
@@ -16,224 +17,97 @@ export type AdSlotId =
   | "blog";
 
 /**
- * `card`: a partner card with a button. `strip`: one line with the brand and a link.
+ * `card`: a partner card with a call button. `strip`: one line with the brand and a call link.
  * `banner`: a large partner block (the whole-site partner on the landing page).
  */
 export type AdVariant = "card" | "strip" | "banner";
 
-/** The label over each slot: a sponsored message is always marked. */
-export type AdLabel = "ad" | "partner" | "supporter";
-
-/** Logo icon until the advertiser sends a logo file (`LineIcon` names). */
-export type AdLogo = "car" | "heartPulse";
-
 export type Localized = Record<AppLocale, string>;
 
 export type Sponsor = {
-  /** Brand name as the advertiser writes it. */
+  /** Brand name as the advertiser writes it; also the brand in the Umami ad events. */
   brand: string;
-  logo: AdLogo;
-  /** Where the advertiser works (cities), shown under the brand. */
+  /** Square logo file under /public; shown as a circle (the schools' logos are round emblems). */
+  logo: string;
+  /** Where the advertiser works (cities), shown under the brand next to the phone. */
   place: Localized;
-  /** Public rating (e.g. Google Maps); sample values in the demo. */
-  rating?: { value: number; reviews: number };
+  /** Georgian mobile number as people write it („599 40 18 51“): shown under the brand, the call button dials it. */
+  phone: string;
   title: Localized;
   text: Localized;
-  /** Short selling points; only the banner shows them. */
-  perks?: Localized[];
-  /**
-   * prava.ge promo code: the student gets the discount, the advertiser counts the students it brought
-   * (the per-student deal in `plans/money-plan.md`).
-   */
-  promo?: { code: string; discount: string };
-  cta: Localized;
-  href: string;
   /** Inclusive ISO dates (YYYY-MM-DD); outside them the slot renders nothing. */
   from?: string;
   to?: string;
-  /** Made-up advertiser for the demo: adds a „სანიმუშო“ tag. */
-  sample?: boolean;
 };
 
 export const AD_SLOT_VARIANT = {
   tickets: "card",
   result: "card",
   practical: "card",
-  plan: "strip",
+  city: "card",
+  plan: "card",
   landing: "banner",
   signs: "strip",
   picker: "card",
   blog: "card",
 } satisfies Record<AdSlotId, AdVariant>;
 
-export const AD_SLOT_LABEL = {
-  tickets: "ad",
-  result: "partner",
-  practical: "ad",
-  plan: "supporter",
-  landing: "partner",
-  signs: "supporter",
-  picker: "ad",
-  blog: "partner",
-} satisfies Record<AdSlotId, AdLabel>;
-
 /** In the tickets list: one card after every this many tickets, at most `max` per page. */
 export const TICKETS_AD_EVERY = 4;
 export const TICKETS_AD_MAX = 2;
 
-const BOOK: Localized = {
-  ka: "ჩაეწერე",
-  en: "Book a lesson",
-  ru: "Записаться",
+/**
+ * Gori driving school „რბოლა“, the general-partner deal in talks (12-15, `plans/driving-schools-sales-plan.md`):
+ * Gori pages, tickets, the study plan and the landing banner. The copy is ours until the school sends its own.
+ */
+const RBOLA = {
+  brand: "ავტოსკოლა „რბოლა“",
+  logo: "/images/sponsors/rbola.jpg",
+  place: { ka: "გორი", en: "Gori", ru: "Гори" },
+  phone: "599 40 18 51",
+} as const satisfies Partial<Sponsor>;
+
+/** The medical certificate's form number; word joiners keep it on one line (it broke after the „/“ on phones). */
+const FORM_100: Localized = {
+  ka: "IV-\u2060100/\u2060ა",
+  en: "IV-\u2060100/\u2060a",
+  ru: "IV-\u2060100/\u2060а",
 };
 
-/** Demo advertisers: invented names, so no real school or clinic is shown as a partner. */
-const SAMPLE_SCHOOL = {
-  brand: "ავტოსკოლა „მაგალითი“",
-  logo: "car",
-  place: {
-    ka: "თბილისი · რუსთავი",
-    en: "Tbilisi · Rustavi",
-    ru: "Тбилиси · Рустави",
+/** Theory stays on prava.ge; the school offers what can't be done online (agreed on the 12-15 call). */
+const RBOLA_THEORY_PAGES: Sponsor = {
+  ...RBOLA,
+  title: {
+    ka: "ჯანმრთელობის ცნობა და პრაქტიკა გორში",
+    en: "Health certificate and driving lessons in Gori",
+    ru: "Медсправка и практика вождения в Гори",
   },
-  rating: { value: 4.9, reviews: 128 },
-  promo: { code: "PRAVA10", discount: "−10 %" },
-  cta: BOOK,
-  href: "#",
-  sample: true,
-} as const satisfies Partial<Sponsor>;
-
-const SAMPLE_CLINIC = {
-  brand: "კლინიკა „მაგალითი“",
-  logo: "heartPulse",
-  place: { ka: "თბილისი", en: "Tbilisi", ru: "Тбилиси" },
-  rating: { value: 4.8, reviews: 64 },
-  promo: { code: "PRAVA10", discount: "−10 %" },
-  cta: { ka: "ჩაეწერე", en: "Book a visit", ru: "Записаться" },
-  href: "#",
-  sample: true,
-} as const satisfies Partial<Sponsor>;
+  text: {
+    ka: `თეორიას აქ სწავლობ, ჩვენთან კი აიღებ ცნობას (ფორმა ${FORM_100.ka}) და მოემზადები მოედნისა და ქალაქის გამოცდისთვის.`,
+    en: `You learn the theory here. With us you get the certificate (form ${FORM_100.en}) and get ready for the yard and city exams.`,
+    ru: `Теорию учишь здесь, а у нас получишь справку (форма ${FORM_100.ru}) и подготовишься к площадке и городу.`,
+  },
+};
 
 export const SPONSORS: Partial<Record<AdSlotId, Sponsor>> = {
-  tickets: {
-    ...SAMPLE_SCHOOL,
+  tickets: RBOLA_THEORY_PAGES,
+  plan: RBOLA_THEORY_PAGES,
+  landing: RBOLA_THEORY_PAGES,
+};
+
+/** The `city` slot: one school per exam city, on that city's route page and yard page. */
+export const CITY_SPONSORS: Partial<Record<string, Sponsor>> = {
+  gori: {
+    ...RBOLA,
     title: {
-      ka: "თეორიას სწავლობ? მერე საჭესთან დაგვიჯექი",
-      en: "Studying the theory? Next, get behind the wheel with us",
-      ru: "Учишь теорию? Потом садись за руль с нами",
+      ka: "ვარჯიში გორის საგამოცდო მარშრუტებზე",
+      en: "Practice on the Gori exam routes",
+      ru: "Практика на экзаменационных маршрутах Гори",
     },
     text: {
-      ka: "პრაქტიკული გაკვეთილები მოედნისა და ქალაქის გამოცდისთვის, ავტომატიკაზე და მექანიკაზე.",
-      en: "Practical lessons for the yard and city exams, automatic or manual.",
-      ru: "Практические уроки к площадке и городу, на автомате или механике.",
-    },
-  },
-  result: {
-    ...SAMPLE_SCHOOL,
-    title: {
-      ka: "შემდეგი ნაბიჯი: პრაქტიკული გამოცდა",
-      en: "Next step: the practical exam",
-      ru: "Следующий шаг: практический экзамен",
-    },
-    text: {
-      ka: "ინსტრუქტორთან ერთად მოემზადე მოედნისა და ქალაქის გამოცდისთვის.",
-      en: "Get ready for the yard and city exams with an instructor.",
-      ru: "Подготовься к площадке и городу с инструктором.",
-    },
-  },
-  practical: {
-    ...SAMPLE_SCHOOL,
-    title: {
-      ka: "მოედანი და ქალაქი ინსტრუქტორთან ერთად",
-      en: "The yard and the city with an instructor",
-      ru: "Площадка и город с инструктором",
-    },
-    text: {
-      ka: "ივარჯიშე საგამოცდო ელემენტებზე და მარშრუტებზე, სანამ გამოცდაზე მიხვალ.",
-      en: "Practise the exam elements and routes before your exam day.",
-      ru: "Отработай элементы и маршруты экзамена заранее.",
-    },
-  },
-  plan: {
-    ...SAMPLE_CLINIC,
-    title: {
-      ka: "გამოცდამდე სამედიცინო ცნობა გჭირდება",
-      en: "You need a medical certificate before the exam",
-      ru: "Перед экзаменом нужна медицинская справка",
-    },
-    text: {
-      ka: "მძღოლის ცნობა ერთ ვიზიტში.",
-      en: "The driver's certificate in one visit.",
-      ru: "Справка для водителя за один визит.",
-    },
-  },
-  landing: {
-    ...SAMPLE_SCHOOL,
-    title: {
-      ka: "თეორია აქ ისწავლე, საჭესთან ჩვენთან დაჯექი",
-      en: "Learn the theory here, get behind the wheel with us",
-      ru: "Теорию учи здесь, за руль садись с нами",
-    },
-    text: {
-      ka: "prava.ge-ს მთავარი პარტნიორი პრაქტიკულ სწავლებაში.",
-      en: "prava.ge's main partner for practical lessons.",
-      ru: "Главный партнёр prava.ge по практическому вождению.",
-    },
-    perks: [
-      {
-        ka: "საკუთარი მოედანი, როგორც გამოცდაზე",
-        en: "Our own yard, laid out like the exam",
-        ru: "Своя площадка, как на экзамене",
-      },
-      {
-        ka: "ვარჯიში საგამოცდო მარშრუტებზე",
-        en: "Practice on the exam routes",
-        ru: "Практика на экзаменационных маршрутах",
-      },
-      {
-        ka: "ავტომატიკა და მექანიკა, მოქნილი გრაფიკი",
-        en: "Automatic and manual, flexible hours",
-        ru: "Автомат и механика, гибкий график",
-      },
-    ],
-  },
-  signs: {
-    ...SAMPLE_SCHOOL,
-    title: {
-      ka: "ნიშნები ისწავლე, გზაზე კი ჩვენთან ივარჯიშე",
-      en: "Learn the signs here, practise on the road with us",
-      ru: "Знаки учи здесь, практику проходи с нами",
-    },
-    text: {
-      ka: "პრაქტიკული გაკვეთილები ქალაქში.",
-      en: "Practical lessons in the city.",
-      ru: "Практические уроки в городе.",
-    },
-  },
-  picker: {
-    ...SAMPLE_CLINIC,
-    title: {
-      ka: "გამოცდაზე სამედიცინო ცნობით მიდიხარ",
-      en: "You go to the exam with a medical certificate",
-      ru: "На экзамен идут с медсправкой",
-    },
-    text: {
-      ka: "მძღოლის ცნობა ერთ ვიზიტში, რიგის გარეშე.",
-      en: "The driver's certificate in one visit, no queue.",
-      ru: "Справка для водителя за один визит, без очереди.",
-    },
-  },
-  blog: {
-    ...SAMPLE_SCHOOL,
-    title: {
-      ka: "წაიკითხე, მერე კი პრაქტიკაში სცადე",
-      en: "Read it, then try it in practice",
-      ru: "Прочитал? Попробуй на практике",
-    },
-    text: {
-      ka: "ინსტრუქტორი გაჩვენებს, როგორ მუშაობს ეს წესი გზაზე.",
-      en: "An instructor shows you how this rule works on the road.",
-      ru: "Инструктор покажет, как это правило работает на дороге.",
+      ka: `ინსტრუქტორთან ერთად ივარჯიშებ მოედანზე და ქალაქის მარშრუტებზე. ჯანმრთელობის ცნობასაც (ფორმა ${FORM_100.ka}) ჩვენთან აიღებ.`,
+      en: `Train for the yard and the city routes with an instructor. You can get your health certificate (form ${FORM_100.en}) from us too.`,
+      ru: `С инструктором отработаешь площадку и городские маршруты. Медсправку (форма ${FORM_100.ru}) тоже можно получить у нас.`,
     },
   },
 };

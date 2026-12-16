@@ -6,8 +6,8 @@
 export const PASSWORD_RESET_ENABLED = true;
 
 /**
- * Sponsor slots (`AdSlot`, `src/CONSTS/sponsors.ts`). On for the `dev` demo with sample advertisers only;
- * must be `false` (or real deals in `SPONSORS`) before anything merges into main.
- * Off on `dev` since 2026-12-14 while people try the new exam page; `true` brings the demo back.
+ * Sponsor slots (`AdSlot`, `src/CONSTS/sponsors.ts`). On for the `dev` demo of the Gori school „რბოლა“ (12-16):
+ * Gori pages, tickets, study plan, landing; nothing in or after the exam, so the exam-page trial is untouched.
+ * Must be `false` (or signed deals only) before anything merges into main.
  */
-export const ADS_ENABLED = false;
+export const ADS_ENABLED = true;

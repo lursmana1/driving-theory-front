@@ -199,6 +199,8 @@ export default async function CityRoutesPage({ params }: Props) {
           </p>
         ) : null}
 
+        <AdSlot slot="city" city={city} className="max-w-3xl" />
+
         <CityRoutesViewer
           city={city}
           groups={cityRouteGroups(routes)}
@@ -222,8 +224,6 @@ export default async function CityRoutesPage({ params }: Props) {
             ) : null
           }
         />
-
-        <AdSlot slot="practical" />
 
         <nav aria-labelledby="other-cities" className="flex flex-col gap-3">
           <h2 id="other-cities" className="text-lg font-bold text-fg">
