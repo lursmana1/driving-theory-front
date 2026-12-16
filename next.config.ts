@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
   enablePrerenderSourceMaps: false,
 
   images: {
+    // Vercel (the `dev` preview only; prod runs on Coolify) has used up its free image-optimisation quota and answers
+    // 402, so ticket photos broke there. Serve the files as they are on Vercel; prod keeps optimising.
+    unoptimized: process.env.VERCEL === "1",
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
