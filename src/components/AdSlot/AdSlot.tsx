@@ -49,11 +49,11 @@ export function AdSlot({ slot, city, className = "" }: AdSlotProps) {
     label,
     brand: sponsor.brand,
     logo: sponsor.logo,
-    place: `${localizedText(sponsor.place, locale)} · ${sponsor.phone}`,
+    place: localizedText(sponsor.place, locale),
     title: localizedText(sponsor.title, locale),
     text: localizedText(sponsor.text, locale),
     call: {
-      label: t("call"),
+      label: t("call", { phone: sponsor.phone }),
       href: callHref(sponsor.phone),
       onClick: () => trackAd("ad_click", slot, sponsor.brand),
     },

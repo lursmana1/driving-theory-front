@@ -29,9 +29,9 @@ export type Sponsor = {
   brand: string;
   /** Square logo file under /public; shown as a circle (the schools' logos are round emblems). */
   logo: string;
-  /** Where the advertiser works (cities), shown under the brand next to the phone. */
+  /** Where the advertiser works (cities), shown under the brand. */
   place: Localized;
-  /** Georgian mobile number as people write it („599 40 18 51“): shown under the brand, the call button dials it. */
+  /** Georgian mobile number as people write it („599 40 18 51“): shown on the call button, which dials it. */
   phone: string;
   title: Localized;
   text: Localized;

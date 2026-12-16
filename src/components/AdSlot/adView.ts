@@ -3,11 +3,11 @@ export type AdView = {
   label: string;
   brand: string;
   logo: string;
-  /** „გორი · 599 40 18 51“: where the advertiser works and its number. */
+  /** „გორი“: where the advertiser works (the number is on the call button). */
   place: string;
   title: string;
   text: string;
-  /** The „დარეკვა“ link: dials the advertiser and counts the click. */
+  /** „დარეკვა · 599 40 18 51“: dials the advertiser and counts the click. */
   call: { label: string; href: string; onClick: () => void };
 };
 

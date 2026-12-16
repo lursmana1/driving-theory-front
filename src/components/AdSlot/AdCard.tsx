@@ -1,10 +1,10 @@
 import type { AdViewProps } from "./adView";
-import { AdBrand, AdCallButton, AdLabelLine } from "./AdParts";
+import { AD_BOX_CLASS, AdBrand, AdCallButton, AdLabelLine } from "./AdParts";
 
 /** Partner card between content blocks: brand, offer and a call button. */
 export function AdCard({ view }: AdViewProps) {
   return (
-    <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
+    <div className={`rounded-card p-4 shadow-card sm:p-5 ${AD_BOX_CLASS}`}>
       <AdLabelLine view={view} />
       <div className="mt-3">
         <AdBrand view={view} />

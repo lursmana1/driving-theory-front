@@ -1,10 +1,10 @@
 import type { AdViewProps } from "./adView";
-import { AdBrand, AdCallLink, AdLabelLine } from "./AdParts";
+import { AD_BOX_CLASS, AdBrand, AdCallLink, AdLabelLine } from "./AdParts";
 
 /** One-line partner: brand, the offer in a sentence and a call link (signs). */
 export function AdStrip({ view }: AdViewProps) {
   return (
-    <div className="rounded-card border border-line bg-surface p-3 shadow-card sm:p-4">
+    <div className={`rounded-card p-3 shadow-card sm:p-4 ${AD_BOX_CLASS}`}>
       <AdLabelLine view={view} />
       {/* The link wraps under the text on phones instead of squeezing it. */}
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -883,7 +883,7 @@
   },
   "Ads": {
     "partner": "Partner",
-    "call": "Call"
+    "call": "Call · {phone}"
   },
   "A11y": {
     "close": "Close",
