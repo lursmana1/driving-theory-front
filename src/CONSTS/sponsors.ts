@@ -67,25 +67,21 @@ const RBOLA = {
   phone: "599 40 18 51",
 } as const satisfies Partial<Sponsor>;
 
-/** The medical certificate's form number; word joiners keep it on one line (it broke after the „/“ on phones). */
-const FORM_100: Localized = {
-  ka: "IV-\u2060100/\u2060ა",
-  en: "IV-\u2060100/\u2060a",
-  ru: "IV-\u2060100/\u2060а",
-};
-
-/** Theory stays on prava.ge; the school offers what can't be done online (agreed on the 12-15 call). */
+/**
+ * Theory stays on prava.ge; the school offers what can't be done online: the health and driving-school certificates
+ * and both practical stages (owner's message to the school, 12-16).
+ */
 const RBOLA_THEORY_PAGES: Sponsor = {
   ...RBOLA,
   title: {
-    ka: "ჯანმრთელობის ცნობა და პრაქტიკა გორში",
-    en: "Health certificate and driving lessons in Gori",
-    ru: "Медсправка и практика вождения в Гори",
+    ka: "ცნობები და პრაქტიკა გორში",
+    en: "Certificates and driving lessons in Gori",
+    ru: "Справки и практика вождения в Гори",
   },
   text: {
-    ka: `თეორიას აქ სწავლობ, ჩვენთან კი აიღებ ცნობას (ფორმა ${FORM_100.ka}) და მოემზადები მოედნისა და ქალაქის გამოცდისთვის.`,
-    en: `You learn the theory here. With us you get the certificate (form ${FORM_100.en}) and get ready for the yard and city exams.`,
-    ru: `Теорию учишь здесь, а у нас получишь справку (форма ${FORM_100.ru}) и подготовишься к площадке и городу.`,
+    ka: "თეორიას აქ სწავლობ, ჩვენთან კი აიღებ ჯანმრთელობისა და ავტოსკოლის ცნობებს და მოემზადები პრაქტიკული გამოცდის ორივე ეტაპისთვის: მოედნისა და ქალაქისთვის.",
+    en: "Learn the theory here. With us you get your health and driving-school certificates and prepare for both stages of the practical exam: the yard and the city.",
+    ru: "Теорию учишь здесь, а у нас получишь медсправку и справку автошколы и подготовишься к обоим этапам практического экзамена: площадке и городу.",
   },
 };
 
@@ -105,9 +101,9 @@ export const CITY_SPONSORS: Partial<Record<string, Sponsor>> = {
       ru: "Практика на экзаменационных маршрутах Гори",
     },
     text: {
-      ka: `ინსტრუქტორთან ერთად ივარჯიშებ მოედანზე და ქალაქის მარშრუტებზე. ჯანმრთელობის ცნობასაც (ფორმა ${FORM_100.ka}) ჩვენთან აიღებ.`,
-      en: `Train for the yard and the city routes with an instructor. You can get your health certificate (form ${FORM_100.en}) from us too.`,
-      ru: `С инструктором отработаешь площадку и городские маршруты. Медсправку (форма ${FORM_100.ru}) тоже можно получить у нас.`,
+      ka: "ინსტრუქტორთან ერთად მოემზადები პრაქტიკული გამოცდის ორივე ეტაპისთვის: მოედნისა და ქალაქისთვის. ჯანმრთელობისა და ავტოსკოლის ცნობებსაც ჩვენთან აიღებ.",
+      en: "Prepare for both stages of the practical exam with an instructor: the yard and the city. You can get your health and driving-school certificates from us too.",
+      ru: "С инструктором подготовишься к обоим этапам практического экзамена: площадке и городу. Медсправку и справку автошколы тоже можно получить у нас.",
     },
   },
 };
