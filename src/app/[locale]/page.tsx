@@ -29,9 +29,9 @@ export default async function HomePage({ params }: PageProps) {
     <main className={LANDING.page}>
       <JsonLd data={websiteJsonLd(locale)} />
       <LandingHero />
-      <LandingHowSteps />
-      {/* Below the first screen only: never above the fold (plans/advertising.md). */}
+      {/* Right after the hero, still below the first screen: never above the fold (plans/advertising.md). */}
       <AdSlot slot="landing" className={LANDING.adSlot} />
+      <LandingHowSteps />
       <LandingWhy />
       <LandingExamRulesSection />
       <LandingRoute />

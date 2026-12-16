@@ -882,16 +882,8 @@
     "contactText": "Есть вопрос или предложение, или нашлась ошибка? Напиши нам на <mail>{email}</mail>."
   },
   "Ads": {
-    "ad": "Реклама",
     "partner": "Партнёр",
-    "supporter": "При поддержке",
-    "sample": "пример",
-    "promo": "Код",
-    "promoShort": "{discount} по коду {code}.",
-    "promoTitle": "Скидка для пользователей prava.ge",
-    "copyCode": "Скопировать код {code}",
-    "copied": "Код скопирован",
-    "rating": "Рейтинг {value}, отзывов: {count}"
+    "call": "Позвонить"
   },
   "A11y": {
     "close": "Закрыть",

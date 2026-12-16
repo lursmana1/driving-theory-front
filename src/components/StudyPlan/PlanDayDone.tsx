@@ -114,7 +114,7 @@ export function PlanDayDone({
         <p className="text-sm text-fg-muted">{t("catchUpNextDay")}</p>
       )}
       {renderNextDay()}
-      <AdSlot slot="result" />
+      <AdSlot slot="plan" />
     </section>
   );
 }

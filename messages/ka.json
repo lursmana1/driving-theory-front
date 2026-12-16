@@ -882,16 +882,8 @@
     "contactText": "გაქვს კითხვა ან შენიშვნა, ან შეცდომა იპოვე? მოგვწერე: <mail>{email}</mail>."
   },
   "Ads": {
-    "ad": "რეკლამა",
     "partner": "პარტნიორი",
-    "supporter": "მხარდამჭერი",
-    "sample": "სანიმუშო",
-    "promo": "კოდი",
-    "promoShort": "{discount} კოდით {code}.",
-    "promoTitle": "ფასდაკლება prava.ge-ს მომხმარებლებს",
-    "copyCode": "დააკოპირე კოდი {code}",
-    "copied": "კოდი დაკოპირდა",
-    "rating": "რეიტინგი {value}, {count} შეფასება"
+    "call": "დარეკვა"
   },
   "A11y": {
     "close": "დახურვა",

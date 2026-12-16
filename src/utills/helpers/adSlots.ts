@@ -1,5 +1,27 @@
 import type { AppLocale } from "@/CONSTS/subjects";
-import type { Localized, Sponsor } from "@/CONSTS/sponsors";
+import {
+  CITY_SPONSORS,
+  SPONSORS,
+  type AdSlotId,
+  type Localized,
+  type Sponsor,
+} from "@/CONSTS/sponsors";
+
+/** Georgia's country code: the sponsors' phones are local mobile numbers. */
+const GEORGIA_CODE = "995";
+
+/** Where a slot looks for its sponsor: the `city` slot has one per city, every other slot one for the whole site. */
+export type AdPlace = { slot: AdSlotId; city?: string };
+
+/** The deal booked for a place, running or not (see `runningSponsor`). */
+export function slotSponsor(
+  { slot, city }: AdPlace,
+  sponsors: Partial<Record<AdSlotId, Sponsor>> = SPONSORS,
+  citySponsors: Partial<Record<string, Sponsor>> = CITY_SPONSORS,
+): Sponsor | undefined {
+  if (slot !== "city") return sponsors[slot];
+  return city ? citySponsors[city] : undefined;
+}
 
 /** The sponsor of a slot if its deal runs on `today` (dates are inclusive, compared as YYYY-MM-DD). */
 export function runningSponsor(
@@ -11,6 +33,11 @@ export function runningSponsor(
   if (sponsor.from && day < sponsor.from) return null;
   if (sponsor.to && day > sponsor.to) return null;
   return sponsor;
+}
+
+/** The call link of a local number written with spaces („599 40 18 51“). */
+export function callHref(phone: string): string {
+  return `tel:+${GEORGIA_CODE}${phone.replace(/\D/g, "")}`;
 }
 
 /**
