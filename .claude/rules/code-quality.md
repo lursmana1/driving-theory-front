@@ -71,3 +71,8 @@ Design tokens only and both themes; copy in `messages/{ka,en,ru}.json` (informal
 - Refactor outside the task: note it in one line instead.
 - `eslint-disable` without a comment that says why.
 - Commit before the owner has seen the diff (`no-commit-before-review`).
+- **Merge or push to `main` without the owner's explicit permission for that exact step (owner, 2026-12-17).** A push
+  to `main` deploys prava.ge. Every time, ask a separate yes / no question that names it („Should I merge `<branch>`
+  into main and push, which deploys prava.ge?“) and wait for a yes to that question. Words like „გადავიტანთ ახლა“,
+  „ship it“, „ready“, „go ahead“ or an earlier yes are not that permission. The same for every later push to `main`,
+  reverts included.
