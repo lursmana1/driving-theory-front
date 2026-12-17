@@ -879,6 +879,11 @@
     "contactTitle": "კონტაქტი",
     "contactText": "გაქვს კითხვა ან შენიშვნა, ან შეცდომა იპოვე? მოგვწერე: <mail>{email}</mail>."
   },
+  "Ads": {
+    "partner": "პარტნიორი",
+    "call": "დარეკვა · {phone}",
+    "whatsapp": "WhatsApp-ზე მიწერა"
+  },
   "A11y": {
     "prevCategories": "წინა კატეგორიები",
     "nextCategories": "შემდეგი კატეგორიები",

@@ -8,6 +8,7 @@ import { TICKETS_PAGE_SIZE } from "@/CONSTS/pagination";
 import Pagination from "@/components/Pagination/Pagination";
 import CategoryCardsGrid from "@/components/categoryComponents/CategoryCardsGrid/CategoryCardsGrid";
 import TicketsQuizList from "@/components/TicketsQuiz/TicketsQuizList";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { SlowTapReport } from "@/components/TicketsQuiz/SlowTapReport";
 import { pageHref } from "@/utills/helpers/pagination";
 import QuestionIdSearch from "@/components/QuestionIdSearch/QuestionIdSearch";
@@ -211,6 +212,7 @@ export default async function TicketsCategoryPage({
             <TicketsQuizList
               questions={questions}
               insert={<GuestAuthBanner />}
+              ad={<AdSlot slot="tickets" />}
               categoryId={categoryId}
               showScore={!questionId}
               nextPageHref={nextPageHref}

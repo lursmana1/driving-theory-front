@@ -15,6 +15,7 @@ import {
   examCityName,
 } from "@/CONSTS/cityRoutes";
 import { formatRouteDate, getAllOfficialRoutes, getOfficialRoutes } from "@/data/cityRoutes/official";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import {
   cityCategories,
   cityRouteGroups,
@@ -187,6 +188,8 @@ export default async function CityRoutesPage({ params }: Props) {
           </p>
           {note ? <p className="max-w-3xl text-body leading-7 text-fg-muted">{note}</p> : null}
         </div>
+
+        <AdSlot slot="city" city={city} className="max-w-3xl" />
 
         <CityRoutesViewer
           city={city}

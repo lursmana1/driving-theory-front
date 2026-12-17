@@ -12,6 +12,7 @@ import {
 } from "@/lib/searchParams";
 import { pageMeta } from "@/lib/pageMeta";
 import GuestAuthBanner from "@/components/GuestAuth/GuestAuthBanner";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type SubjectPickerPageProps = {
   params: Promise<{ locale: string }>;
@@ -85,6 +86,7 @@ export default async function SubjectPickerPage({
       <Suspense key={categoryId} fallback={<SubjectPickerSkeleton />}>
         <SubjectPickerContent categoryId={categoryId} locale={locale} />
       </Suspense>
+      <AdSlot slot="picker" />
       {/* Last on the page: it appears only after /auth/me answers, so at the top it pushed the page down (CLS). */}
       <GuestAuthBanner />
     </div>

@@ -22,6 +22,7 @@ import { PlanDayList } from "./PlanDayList";
 import { PlanNote, PlanStat, PlanStickyBar } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type PlanPickerProps = {
   initialCategoryId: number;
@@ -309,6 +310,8 @@ export function PlanPicker({
               </button>
               <PlanSaveNotice {...save} className="text-center" />
             </div>
+            {/* After the plan and its start button, so the partner never pushes the plan itself down. */}
+            <AdSlot slot="plan" />
             <PlanDayList days={preview.days} />
             <PlanStickyBar>
               <button

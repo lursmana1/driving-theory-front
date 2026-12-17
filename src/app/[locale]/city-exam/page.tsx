@@ -14,6 +14,7 @@ import { searchParamsToRecord } from "@/lib/searchParams";
 import ExamCityLinks from "@/components/CityRoutes/ExamCityLinks";
 import { CITY_ROUTES_HUB_HREF } from "@/CONSTS/cityRoutes";
 import { Link } from "@/i18n/navigation";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type CityExamPageProps = {
   params: Promise<{ locale: string }>;
@@ -115,6 +116,8 @@ export default async function CityExamPage({
             {t("routesAllLink")} →
           </Link>
         </div>
+
+        <AdSlot slot="practical" />
 
         <CityExamCategorySwitcher activeKey={activeKey} labels={labels} />
 

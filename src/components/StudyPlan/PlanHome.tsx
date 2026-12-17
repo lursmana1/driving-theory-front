@@ -28,6 +28,7 @@ import {
   outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
 import { useStudyDay } from "@/utills/helpers/hooks/useStudyDay";
 import { usePlanSync } from "@/utills/helpers/hooks/usePlanSync";
@@ -253,7 +254,9 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           />
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        {/* Not sticky: with the partner card the column is taller than a laptop screen, and a sticky column that tall
+            hides its own bottom (the day rule, „start a new plan“) until the end of the page. */}
+        <aside className="space-y-4 lg:self-start">
           <PlanReadiness
             streak={mockStreak}
             seen={seen}
@@ -305,6 +308,8 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
               {t("fullExamCta")}
             </Link>
           </section>
+          {/* Under the full simulation (owner 12-16): seen on every visit, never between the user and today's day. */}
+          <AdSlot slot="plan" />
 
           <section className="space-y-2 rounded-card border border-line bg-surface-muted p-4 text-xs text-fg-subtle">
             <p>{t("dayRule")}</p>

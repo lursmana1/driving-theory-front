@@ -5,6 +5,7 @@ import LandingExamRulesSection from "@/components/landingSections/LandingExamRul
 import LandingRoute from "@/components/landingSections/LandingRoute";
 import LandingFaqSection from "@/components/landingSections/LandingFaqSection";
 import LandingCta from "@/components/landingSections/LandingCta";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { JsonLd } from "@/components/JsonLd";
 import { LANDING } from "@/CONSTS/landing";
 import { pageMeta } from "@/lib/pageMeta";
@@ -28,6 +29,8 @@ export default async function HomePage({ params }: PageProps) {
     <main className={LANDING.page}>
       <JsonLd data={websiteJsonLd(locale)} />
       <LandingHero />
+      {/* Right after the hero, still below the first screen: never above the fold (plans/advertising.md). */}
+      <AdSlot slot="landing" className={LANDING.adSlot} />
       <LandingHowSteps />
       <LandingWhy />
       <LandingExamRulesSection />

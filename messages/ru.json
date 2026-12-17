@@ -879,6 +879,11 @@
     "contactTitle": "Контакты",
     "contactText": "Есть вопрос или предложение, или нашлась ошибка? Напиши нам на <mail>{email}</mail>."
   },
+  "Ads": {
+    "partner": "Партнёр",
+    "call": "Позвонить · {phone}",
+    "whatsapp": "Написать в WhatsApp"
+  },
   "A11y": {
     "prevCategories": "Предыдущие категории",
     "nextCategories": "Следующие категории",

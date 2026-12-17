@@ -22,6 +22,7 @@ import YardOrderSteps, {
 } from "@/components/YardExam/YardOrderSteps";
 import YardCityLinks from "@/components/YardExam/YardCityLinks";
 import YardMap from "@/components/YardExam/YardMap";
+import { AdSlot } from "@/components/AdSlot/AdSlot";
 
 type Props = { params: Promise<{ locale: string; city: string }> };
 
@@ -91,6 +92,8 @@ export default async function YardCityPage({ params }: Props) {
             {t("intro", { ...names, ...YARD_EXAM_SCORE })}
           </p>
         </header>
+
+        <AdSlot slot="city" city={yard.slug} className="max-w-3xl" />
 
         <section aria-labelledby="yard-order" className="flex flex-col gap-4">
           <h2 id="yard-order" className={sectionTitleClass}>

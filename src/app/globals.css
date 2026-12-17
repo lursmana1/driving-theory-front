@@ -145,6 +145,7 @@
   --color-success-strong: var(--green-700);
   --color-success-soft: var(--green-50);
   --color-success-muted: var(--green-100);
+  --color-on-success: var(--neutral-0); /* text on a success-strong fill (8.6:1) */
   --color-danger: var(--red-500);
   --color-danger-strong: var(--red-700);
   --color-danger-soft: var(--red-50);
@@ -222,6 +223,7 @@
   --color-success-strong: #93d39b;
   --color-success-soft: #13251a;
   --color-success-muted: #1c3a25;
+  --color-on-success: #0b1118; /* dark text on the light night green */
   --color-danger: #e8737b;
   --color-danger-strong: #f3a6ab;
   --color-danger-soft: #2b1518;
