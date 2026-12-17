@@ -13,7 +13,11 @@ export function AdCard({ view }: AdViewProps) {
         {view.title}
       </p>
       <p className="mt-1 text-sm leading-relaxed text-fg-muted">{view.text}</p>
-      <AdButtons view={view} className="mt-4 flex flex-wrap gap-2" />
+      {/* Phones: one full-width button per row; wider: side by side, both as wide as the longer one (owner 12-17). */}
+      <AdButtons
+        view={view}
+        className="mt-4 grid gap-2 sm:w-fit sm:grid-cols-2"
+      />
     </div>
   );
 }
