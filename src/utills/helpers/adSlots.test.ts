@@ -6,6 +6,7 @@ import {
   localizedText,
   runningSponsor,
   slotSponsor,
+  siteDomain,
   sponsorSiteHref,
   whatsAppHref,
 } from "./adSlots";
@@ -105,6 +106,15 @@ describe("localizedText", () => {
   it("picks the page language, Georgian for an unknown one", () => {
     expect(localizedText(text, "ru")).toBe("ру");
     expect(localizedText(text, "de")).toBe("კა");
+  });
+});
+
+describe("siteDomain", () => {
+  it("shows the host without www, path or query", () => {
+    expect(siteDomain("https://avtoskolarbola.ge")).toBe("avtoskolarbola.ge");
+    expect(siteDomain("https://www.school.ge/prices?lang=ka")).toBe(
+      "school.ge",
+    );
   });
 });
 

@@ -66,6 +66,11 @@ export function sponsorSiteHref(
   return url.toString();
 }
 
+/** The site as people read it under the brand: host only, no `www.` („avtoskolarbola.ge“). */
+export function siteDomain(website: string): string {
+  return new URL(website).hostname.replace(/^www\./, "");
+}
+
 /**
  * Indexes of the tickets an ad card follows: after every `every`-th ticket, at most `max`, never after the last
  * ticket (the page score and pagination sit there).

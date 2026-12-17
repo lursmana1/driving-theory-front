@@ -8,6 +8,7 @@ import {
   callHref,
   localizedText,
   runningSponsor,
+  siteDomain,
   slotSponsor,
   sponsorSiteHref,
   whatsAppHref,
@@ -66,6 +67,7 @@ export function AdSlot({ slot, city, className = "" }: AdSlotProps) {
       : null,
     site: sponsor.website
       ? {
+          label: siteDomain(sponsor.website),
           href: sponsorSiteHref(sponsor.website, { slot, city }),
           onClick: () => trackAdClick(slot, sponsor.brand, "site"),
         }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import type { AdButtonLink, AdLink, AdView } from "./adView";
+import type { AdTextLink, AdLink, AdView } from "./adView";
 
 /**
  * The partner's box: light brand blue with a blue border, so it reads as „not prava.ge's own content“ at a glance
@@ -40,7 +40,11 @@ export function AdOutLink({
   );
 }
 
-/** Logo, brand name and city; a link to the advertiser's site when the deal has one. `large` is the landing banner's size. */
+/**
+ * Logo, brand name and city; a link to the advertiser's site when the deal has one. The domain under the name, blue and
+ * underlined, is what tells people (phones have no hover) that the block is a link and where it goes (owner 12-17).
+ * `large` is the landing banner's size.
+ */
 export function AdBrand({
   view,
   large = false,
@@ -49,6 +53,7 @@ export function AdBrand({
   large?: boolean;
 }) {
   const size = large ? 72 : 56;
+  const domain = view.site?.label;
   const content = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- a 12 KB logo; next/image would spend the Vercel image quota for nothing */}
@@ -61,10 +66,19 @@ export function AdBrand({
         className="shrink-0 rounded-full bg-plate"
       />
       <div className="min-w-0">
-        <p className="truncate text-base font-bold text-fg group-hover:underline">
-          {view.brand}
+        <p className="truncate text-base font-bold text-fg">{view.brand}</p>
+        <p className="text-sm text-fg-muted">
+          {view.place}
+          {domain && (
+            <>
+              {" · "}
+              <span className="font-medium text-accent underline decoration-1 underline-offset-4 group-hover:decoration-2">
+                {domain}
+                <span aria-hidden> ↗</span>
+              </span>
+            </>
+          )}
         </p>
-        <p className="text-sm text-fg-muted">{view.place}</p>
       </div>
     </>
   );
@@ -72,10 +86,12 @@ export function AdBrand({
   if (!view.site) {
     return <div className="flex items-center gap-3">{content}</div>;
   }
+  // inline-flex: only the logo and the text are the link, not the empty row beside them (stray taps would count as
+  // site clicks in the partner's report).
   return (
     <AdOutLink
       link={view.site}
-      className="group flex min-w-0 items-center gap-3"
+      className="group inline-flex min-w-0 max-w-full items-center gap-3"
     >
       {content}
     </AdOutLink>
@@ -123,7 +139,7 @@ function AdButton({
   icon,
   tone,
 }: {
-  link: AdButtonLink;
+  link: AdTextLink;
   icon: "phone" | "chat";
   tone: string;
 }) {
