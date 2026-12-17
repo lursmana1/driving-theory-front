@@ -653,10 +653,7 @@
     "quizRight": "Correct",
     "quizWrong": "Wrong",
     "statusToday": "Today",
-    "lessonTitle": "{subject} · {part}/{parts}",
-    "fullExam": "Full mock exam",
-    "fullExamBody": "A real timed exam with the official rules, any time.",
-    "fullExamCta": "Start exam",
+    "lessonTitle": "{subject} · {part}/{parts}",
     "resetPlan": "Start a new plan",
     "resetConfirm": "This plan will be kept under “Previous plans”. Then you choose a new one: another length, or the same one from the start. Continue?",
     "resetYes": "Yes, a new plan",

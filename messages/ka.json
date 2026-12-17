@@ -653,10 +653,7 @@
     "quizRight": "სწორი",
     "quizWrong": "არასწორი",
     "statusToday": "დღეს",
-    "lessonTitle": "{subject} · {part}/{parts}",
-    "fullExam": "სრული სიმულაცია",
-    "fullExamBody": "ნამდვილი გამოცდა ტაიმერით და ოფიციალური წესებით, ნებისმიერ დროს.",
-    "fullExamCta": "გამოცდის დაწყება",
+    "lessonTitle": "{subject} · {part}/{parts}",
     "resetPlan": "ახალი გეგმის დაწყება",
     "resetConfirm": "ეს გეგმა „წინა გეგმებში“ შეინახება. შემდეგ აირჩევ ახალს: სხვა სიგრძეს ან იგივეს თავიდან. გავაგრძელოთ?",
     "resetYes": "დიახ, ახალი გეგმა",

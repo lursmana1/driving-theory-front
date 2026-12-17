@@ -25,7 +25,6 @@ import {
 import {
   examCtaPillBase,
   outlinePillBase,
-  outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
@@ -254,7 +253,10 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           />
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        {/* The column stretches to the day list's height so the partner card at its end can stick: the info scrolls
+            away, the card stays in view for the whole list (owner 12-17: the clicks come from here). On phones the
+            column follows the day list, so the card sits lower. */}
+        <aside className="space-y-4">
           <PlanReadiness
             streak={mockStreak}
             seen={seen}
@@ -286,26 +288,6 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
               </p>
             </section>
           )}
-          <section className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card">
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent"
-              aria-hidden
-            >
-              <LineIcon name="timer" className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-fg">{t("fullExam")}</p>
-              <p className="text-xs leading-relaxed text-fg-subtle">
-                {t("fullExamBody")}
-              </p>
-            </div>
-            <Link
-              href={`/exam?category=${plan.categoryId}`}
-              className={`h-10 w-full px-5 ${outlineSmallBase}`}
-            >
-              {t("fullExamCta")}
-            </Link>
-          </section>
 
           <section className="space-y-2 rounded-card border border-line bg-surface-muted p-4 text-xs text-fg-subtle">
             <p>{t("dayRule")}</p>
@@ -340,12 +322,9 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
               </button>
             )}
           </section>
+          <AdSlot slot="plan" className="lg:sticky lg:top-24" />
         </aside>
       </div>
-
-      {/* Under the whole plan, full width (owner 12-17: squeezed into the side column it looked bad): seen on every
-          visit, never between the user and today's day. */}
-      <AdSlot slot="plan" />
 
       {currentDay && currentOpen && (
         <PlanStickyBar>
