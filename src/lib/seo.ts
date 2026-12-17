@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getMetadataBaseUrl, isCanonicalHost, siteMetadata } from "./site-metadata";
+import { SOCIAL_LINKS } from "@/CONSTS/contact";
 
 type Locale = (typeof routing.locales)[number];
 
@@ -162,6 +163,9 @@ export const buildMetadata = ({
   };
 };
 
+/** Our social accounts, so search engines connect them to the prava.ge organization. */
+const SOCIAL_SAME_AS = SOCIAL_LINKS.map((link) => link.href);
+
 export function websiteJsonLd(locale: string) {
   const origin = getMetadataBaseUrl();
   const logo = `${origin}/images/jpg/pravaLogo.jpg`;
@@ -187,6 +191,7 @@ export function websiteJsonLd(locale: string) {
       url: siteMetadata.url,
       logo,
       image: logo,
+      sameAs: SOCIAL_SAME_AS,
     },
   };
 }
@@ -233,6 +238,7 @@ function siteOrganization() {
     name: siteMetadata.name,
     url: siteMetadata.url,
     logo: { "@type": "ImageObject", url: logo },
+    sameAs: SOCIAL_SAME_AS,
   };
 }
 

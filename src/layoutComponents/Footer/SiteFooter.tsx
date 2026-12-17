@@ -4,6 +4,7 @@ import { LANDING } from "@/CONSTS/landing";
 import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
 import { DRIVING_LICENCE_HREF } from "@/CONSTS/drivingLicence";
 import { CITY_ROUTES_HUB_HREF } from "@/CONSTS/cityRoutes";
+import { SocialLinks } from "@/components/SocialLinks";
 
 /** Two balanced link groups; labels resolve against `Home`. */
 const FOOTER_GROUPS = [
@@ -60,6 +61,10 @@ export default async function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm leading-6 text-fg-muted">
             {t("footerBrand")}
           </p>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+            {t("footerFollow")}
+          </p>
+          <SocialLinks linkClassName={footerLinkClass} />
         </div>
 
         <div className="grid grid-cols-2 gap-x-4 sm:col-span-2 sm:gap-x-10">

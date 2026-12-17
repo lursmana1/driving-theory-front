@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { aboutPageJsonLd, buildMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/CONSTS/contact";
 import { contactEmailLink } from "@/components/ContactEmailLink";
+import { SocialLinks } from "@/components/SocialLinks";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -20,6 +21,10 @@ const OFFERS = [
   { key: "offer5", href: "/signs" },
   { key: "offer6", href: "/city-exam" },
 ] as const;
+
+/** Same look as the contact email link; `hit-area` keeps the short words a 44 px tap target. */
+const socialLinkClass =
+  "hit-area text-sm font-semibold text-accent underline-offset-2 hover:underline sm:text-body";
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -75,6 +80,10 @@ export default async function AboutPage({ params }: Props) {
         <p className="mt-2 text-sm leading-7 text-fg-muted sm:text-body">
           {t.rich("contactText", { email: CONTACT_EMAIL, mail: contactEmailLink })}
         </p>
+        <p className="mt-2 text-sm leading-7 text-fg-muted sm:text-body">
+          {t("followText")}
+        </p>
+        <SocialLinks linkClassName={socialLinkClass} />
       </section>
     </main>
   );

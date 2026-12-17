@@ -117,6 +117,7 @@
     "footerLearn": "Learn",
     "footerExams": "Exams",
     "footerFaq": "FAQ",
+    "footerFollow": "Follow us",
     "footerPrivacy": "Privacy",
     "footerAbout": "About us",
     "footerBlogs": "Blog",
@@ -877,7 +878,8 @@
     "sourcesTitle": "Where the information comes from",
     "sourcesText": "The rules are based on the Law on Road Traffic, and the city exam routes are the Public Service Agency's official maps. We check for changes regularly and keep the site up to date.",
     "contactTitle": "Contact",
-    "contactText": "A question, a suggestion or a mistake you spotted? Email us at <mail>{email}</mail>."
+    "contactText": "A question, a suggestion or a mistake you spotted? Email us at <mail>{email}</mail>.",
+    "followText": "We post videos about the tickets and the exams here:"
   },
   "Ads": {
     "partner": "Partner",
