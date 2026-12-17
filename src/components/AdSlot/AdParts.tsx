@@ -56,7 +56,7 @@ export function AdBrand({
   const domain = view.site?.label;
   const content = (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a 12 KB logo; next/image would spend the Vercel image quota for nothing */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a ~25 KB logo; next/image would spend the Vercel image quota for nothing */}
       <img
         src={view.logo}
         alt=""
