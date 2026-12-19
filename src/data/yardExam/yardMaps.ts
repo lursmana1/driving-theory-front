@@ -74,9 +74,8 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       "M452 370A143 143 0 1 1 608 370A143 143 0 0 1 606 611M454 611A143 143 0 0 1 452 370",
       "M458 250a72 72 0 1 0 144 0a72 72 0 1 0 -144 0",
       "M458 490a72 72 0 1 0 144 0a72 72 0 1 0 -144 0",
-      // hill: a ramp channel, open towards the yard
-      "M692 569V335H780V569",
-      "M797 450V891M797 782H880M688 800H762",
+      // hill: the far right lane, with its stop line across
+      "M797 450V891M797 782H880",
       // parallel parking bays
       "M128 834H68V1027H132V1142H218",
       "M138 1286H78V1480H145V1596H226",
@@ -114,9 +113,9 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       garage: { x: 352, y: 1632, w: 345, h: 118 },
       zigzag: { x: 456, y: 820, w: 124, h: 630 },
       figure8: { x: 378, y: 98, w: 304, h: 540 },
-      // owner 2026-12-10: the channel by the figure 8 is the hill, the box at the bottom right the dead end
+      // owner: the box at the bottom right is the dead end (2026-12-10), the far right lane the hill (2026-12-19)
       deadend: { x: 640, y: 1182, w: 232, h: 238 },
-      hill: { x: 682, y: 325, w: 108, h: 255 },
+      hill: { x: 788, y: 440, w: 100, h: 460 },
     },
   },
   kutaisi: {
@@ -411,7 +410,7 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
       "M519 572V615",
       "M797 1182H917",
       "M467 1401V1460",
-      // dead end: an L-shaped two-lane box
+      // parallel parking: an L-shaped box, lane on top, bay below the dashed line
       "M543 1430V1401H786V1460H695V1508H540V1480",
     ],
     dashed: ["M267 733V1240", "M543 1463H684", "M840 535H920"],
@@ -431,11 +430,13 @@ export const YARD_MAPS: Partial<Record<string, YardMap>> = {
     ],
     start: { x: 348, y: 1409, rx: 62, ry: 24 },
     elements: {
-      parallel: { x: 832, y: 324, w: 96, h: 220 },
+      // checked in the moedanze.ge simulator (2026-12-16): parking = the L box at the bottom, garage = the narrow bay
+      // in the top garden, dead end = the U box left of it (parking was top right and the dead end at the bottom)
+      parallel: { x: 532, y: 1391, w: 262, h: 125 },
       hill: { x: 842, y: 783, w: 92, h: 375 },
-      garage: { x: 420, y: 355, w: 278, h: 182 },
+      garage: { x: 625, y: 355, w: 73, h: 182 },
       figure8: { x: 578, y: 708, w: 238, h: 440 },
-      deadend: { x: 532, y: 1391, w: 262, h: 125 },
+      deadend: { x: 418, y: 359, w: 143, h: 170 },
       zigzag: { x: 190, y: 725, w: 88, h: 525 },
     },
   },
