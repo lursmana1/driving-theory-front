@@ -50,7 +50,10 @@ export function isStepDone(
 
 /**
  * A step counts once it is marked done; the day test also needs a passed
- * try (plans saved before this rule marked failed tests done too).
+ * try (plans saved before this rule marked failed tests done too). A finished
+ * day keeps all its required steps complete: marks are saved by step position,
+ * so a day that gained a step since (the carried-ticket practice round) would
+ * otherwise show them shifted.
  */
 export function isStepComplete(
   saved: SavedStudyPlan,
@@ -58,6 +61,7 @@ export function isStepComplete(
   stepIndex: number,
   kind: PlanStepKind,
 ): boolean {
+  if (isStepRequired(kind) && saved.completed?.[String(dayIndex)]) return true;
   if (!isStepDone(saved, dayIndex, stepIndex)) return false;
   return kind !== "test" || !!saved.tests[String(dayIndex)]?.passed;
 }
