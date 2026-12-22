@@ -3,7 +3,9 @@ import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
 import {
   dayStatus,
   flowNextStep,
+  isStepComplete,
   isStepOpen,
+  planCoverage,
   opensByCatchUp,
   daysBehind,
   plannedDay,
@@ -238,5 +240,46 @@ describe("day flow", () => {
 
   it("a redone lesson leads to the first unfinished step after it", () => {
     expect(flowNextStep(withDone([0, 1]), 0, steps, 0, false)).toBe(3);
+  });
+});
+
+describe("a finished day whose steps changed", () => {
+  /** Saved while the day was [learn, review, test]; it now has a practice round before the test. */
+  const reshaped: PlanDay = {
+    ...days[1],
+    steps: [
+      { kind: "learn", questionCount: 8 },
+      { kind: "review", questionCount: 12 },
+      { kind: "mix", questionCount: 12 },
+      {
+        kind: "test",
+        questionCount: 15,
+        examParts: { carry: 5, today: 7, older: 3 },
+      },
+    ],
+  };
+  const finished = testPlan({
+    done: { "1": { "0": "2026-11-20", "1": "2026-11-20", "2": "2026-11-20" } },
+    tests: { "1": { passed: true, correct: 20, total: 25 } },
+    completed: { "1": "2026-11-20" },
+  } as Partial<SavedStudyPlan>);
+
+  it("keeps every required step complete", () => {
+    expect(isStepComplete(finished, 1, 2, "mix")).toBe(true);
+    expect(isStepComplete(finished, 1, 3, "test")).toBe(true);
+  });
+
+  it("counts all its tickets as seen", () => {
+    // 8 taught + 12 practised + 5 in the exam
+    expect(planCoverage(finished, [reshaped])).toBe(25);
+  });
+
+  it("does not complete steps of an unfinished day", () => {
+    const open = testPlan({
+      done: {
+        "1": { "0": "2026-11-20", "1": "2026-11-20", "2": "2026-11-20" },
+      },
+    });
+    expect(isStepComplete(open, 1, 3, "test")).toBe(false);
   });
 });
