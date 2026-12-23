@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { PlanBackButton, PlanProgressBar } from "./PlanPrimitives";
+import { PlanBackButton } from "./PlanPrimitives";
+import { PlanRoad } from "./PlanRoad";
 import { usePlanDateFormat } from "./planLabels";
 
 type PlanDayHeaderProps = {
@@ -9,46 +10,52 @@ type PlanDayHeaderProps = {
   dayCount: number;
   /** `YYYY-MM-DD` of this day in the user's plan. */
   date: string;
-  requiredDone: number;
-  requiredTotal: number;
+  doneSteps: number;
+  totalSteps: number;
+  /** Estimated length, said until the first step is done. */
+  minutes?: number;
 };
 
-/** Back link, date, "Day n / total" and the required-steps bar. */
+/** Back link, "Day n / total" with its date, and the day's road: one dash per step that counts (`dayStepProgress`). */
 export function PlanDayHeader({
   index,
   dayCount,
   date,
-  requiredDone,
-  requiredTotal,
+  doneSteps,
+  totalSteps,
+  minutes,
 }: PlanDayHeaderProps) {
   const t = useTranslations("StudyPlan");
   const formatDay = usePlanDateFormat();
+  const stepsDone = t("stepsDone", {
+    done: doneSteps,
+    total: totalSteps,
+  });
+  const note =
+    doneSteps === 0 && minutes ? t("tomorrowLength", { minutes }) : stepsDone;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <PlanBackButton href="/plan">{t("backToPlan")}</PlanBackButton>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-          {formatDay(date)}
-        </p>
-        <h1 className="text-2xl font-bold text-fg sm:text-3xl">
-          {t("dayOfTotal", { n: index + 1, total: dayCount })}
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-3xl font-bold tabular-nums text-fg sm:text-4xl">
+          {t("dayLabel", { n: index + 1 })}
+          <span className="text-xl font-medium text-fg-subtle sm:text-2xl">
+            {" "}
+            / {dayCount}
+          </span>
         </h1>
+        <p className="text-sm text-fg-subtle">{formatDay(date)}</p>
       </div>
-      {requiredTotal > 0 && (
-        <div>
-          <PlanProgressBar
-            value={requiredDone}
-            max={requiredTotal}
-            tone="success"
-            className="h-2"
-            label={t("stepsDone", { done: requiredDone, total: requiredTotal })}
-          />
-          <p className="mt-1.5 text-xs text-fg-subtle">
-            {t("stepsDone", { done: requiredDone, total: requiredTotal })}
-          </p>
-        </div>
-      )}
+      <div className="space-y-2">
+        <PlanRoad
+          done={doneSteps}
+          total={totalSteps}
+          tone="success"
+          label={stepsDone}
+        />
+        <p className="text-sm text-fg-subtle">{note}</p>
+      </div>
     </div>
   );
 }

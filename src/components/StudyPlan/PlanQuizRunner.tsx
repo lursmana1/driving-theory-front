@@ -5,10 +5,13 @@ import { useTranslations } from "next-intl";
 import TicketQuiz from "@/components/TicketsQuiz/TicketsQuiz";
 import type { ExamQuestion } from "@/lib/types/exam";
 import useArrowNavigation from "@/utills/helpers/hooks/useArrowNavigation";
-import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { PLAN_IMAGE_CLASS } from "@/CONSTS/studyPlan";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { PlanProgressBar, PlanResumeNotice } from "./PlanPrimitives";
+import {
+  PlanNextButton,
+  PlanProgressBar,
+  PlanResumeNotice,
+} from "./PlanPrimitives";
 import { useScrollIntoViewOnChange } from "@/utills/helpers/hooks/useScrollIntoViewOnChange";
 import {
   usePlanStepProgress,
@@ -83,6 +86,16 @@ export function PlanQuizRunner({
   ).length;
   const wrong = answered - right;
 
+  /** The next question; at the end the first skipped one, then the end of the round. */
+  const goOn = () => {
+    if (!isLast) next();
+    else if (!allAnswered) setIndex(firstSkipped);
+    else {
+      finished();
+      onFinish();
+    }
+  };
+
   return (
     <div className="space-y-4">
       {index === 0 && intro}
@@ -126,8 +139,6 @@ export function PlanQuizRunner({
             setAnswers((a) => ({ ...a, [id]: key }));
             onAnswered?.(Number(question.id), key === question.correct_answer);
           }}
-          onPrevious={prev}
-          onNext={next}
           keyboard
           priority
           imageClassName={PLAN_IMAGE_CLASS}
@@ -135,25 +146,10 @@ export function PlanQuizRunner({
         />
       </div>
       {selected && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={
-              !isLast
-                ? next
-                : allAnswered
-                  ? () => {
-                      finished();
-                      onFinish();
-                    }
-                  : () => setIndex(firstSkipped)
-            }
-            className={`inline-flex h-12 items-center gap-2 px-7 text-base shadow-raised ${examCtaPillBase}`}
-          >
-            {isLast && allAnswered ? t("finishStep") : t("nextQuestion")}
-            <LineIcon name="arrowRight" className="h-5 w-5" />
-          </button>
-        </div>
+        <PlanNextButton
+          label={isLast && allAnswered ? t("finishStep") : t("nextQuestion")}
+          onClick={goOn}
+        />
       )}
     </div>
   );

@@ -48,8 +48,8 @@ type TicketQuizProps = {
   /** Image height classes; the study plan uses a shorter image. */
   imageClassName?: string;
   /**
-   * Study plan lessons: hide the AI explanation until the answer, then show
-   * it open under the answers.
+   * Study plan lessons: no AI explanation before the answer, then it is
+   * offered (closed) under the answers.
    */
   revealExplanation?: boolean;
   /** Tickets page: a share / copy-link button for this ticket's category. */
@@ -173,7 +173,6 @@ export default function TicketQuiz({
                 key={qId}
                 text={aiTutorText}
                 label={t("aiTutorShowText")}
-                defaultOpen
               />
             </div>
           )}

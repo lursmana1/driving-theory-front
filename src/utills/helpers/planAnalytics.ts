@@ -1,6 +1,6 @@
 /**
  * Anonymous study-plan events for Umami (loaded in production only, see
- * `app/layout.tsx`). No user id, no question ids: counts and funnels only,
+ * `app/layout.tsx`). No account id, no question ids: counts and funnels only,
  * for guests and signed-in users alike. Never throws.
  */
 type UmamiData = Record<string, string | number | boolean>;

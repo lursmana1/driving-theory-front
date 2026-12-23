@@ -14,7 +14,11 @@ import {
   type PlanStepTracking,
 } from "@/utills/helpers/hooks/usePlanStepProgress";
 import { LessonCard } from "./LessonCard";
-import { PlanProgressBar, PlanResumeNotice } from "./PlanPrimitives";
+import {
+  PlanNextButton,
+  PlanProgressBar,
+  PlanResumeNotice,
+} from "./PlanPrimitives";
 
 type LessonItem =
   | { kind: "card"; card: LessonCardData; cardNumber: number }
@@ -104,13 +108,7 @@ export function PlanLessonRunner({
   return (
     <div className="space-y-4">
       {resumedAt != null && <PlanResumeNotice onRestart={restart} />}
-      <LessonStrip cards={cards} items={items} position={position} />
-      <PlanProgressBar
-        value={position}
-        max={items.length}
-        className="h-1.5"
-        label={t("progressLesson", { n: position + 1, total: items.length })}
-      />
+      <LessonProgress cards={cards} items={items} position={position} />
 
       <div
         ref={itemRef}
@@ -134,7 +132,7 @@ export function PlanLessonRunner({
             <button
               type="button"
               onClick={next}
-              className={`mt-4 inline-flex h-11 items-center gap-2 px-5 text-sm ${examCtaPillBase}`}
+              className={`mt-4 inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-sm sm:w-auto ${examCtaPillBase}`}
             >
               {t("cardToTickets")}
               <LineIcon name="arrowRight" className="h-4 w-4" />
@@ -162,8 +160,8 @@ export function PlanLessonRunner({
   );
 }
 
-/** The lesson's cards as small chips, the current one highlighted. */
-function LessonStrip({
+/** The progress bar with "card n / total"; from tablets up also the lesson's cards as small chips. */
+function LessonProgress({
   cards,
   items,
   position,
@@ -189,12 +187,9 @@ function LessonStrip({
     }
   }
   return (
-    <div className="flex items-center gap-3">
-      {/* Decorative: the "card n / total" text next to it says the same. */}
-      <div
-        aria-hidden
-        className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1"
-      >
+    <div className="space-y-3">
+      {/* Decorative: the "card n / total" text below says the same. */}
+      <div aria-hidden className="hidden gap-1.5 overflow-x-auto pb-1 sm:flex">
         {cards.map((card, i) => {
           const n = i + 1;
           const state =
@@ -209,7 +204,7 @@ function LessonStrip({
               title={card.title}
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-card border p-1 ${
                 state === "current"
-                  ? "border-accent bg-surface shadow-glow"
+                  ? "border-accent bg-surface"
                   : state === "done"
                     ? "border-success bg-success-soft"
                     : "border-line bg-surface opacity-60"
@@ -233,11 +228,19 @@ function LessonStrip({
           );
         })}
       </div>
-      {currentCard > 0 && !pastCards && (
-        <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
-          {t("cardOf", { n: currentCard, total: cards.length })}
-        </span>
-      )}
+      <div className="flex items-center gap-3">
+        <PlanProgressBar
+          value={position}
+          max={items.length}
+          className="h-1.5 flex-1"
+          label={t("progressLesson", { n: position + 1, total: items.length })}
+        />
+        {currentCard > 0 && !pastCards && (
+          <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
+            {t("cardOf", { n: currentCard, total: cards.length })}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -269,18 +272,7 @@ function QuestionStep({
           revealExplanation
         />
       </div>
-      {selected && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onNext}
-            className={`inline-flex h-12 items-center gap-2 px-7 text-base shadow-raised ${examCtaPillBase}`}
-          >
-            {nextLabel}
-            <LineIcon name="arrowRight" className="h-5 w-5" />
-          </button>
-        </div>
-      )}
+      {selected && <PlanNextButton label={nextLabel} onClick={onNext} />}
     </>
   );
 }

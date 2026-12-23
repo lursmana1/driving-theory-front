@@ -52,7 +52,7 @@ export function PlanMistakesRound({
           <button
             type="button"
             onClick={onClose}
-            className={`h-11 px-6 text-sm ${examCtaPillBase}`}
+            className={`h-11 w-full px-6 text-sm sm:w-auto ${examCtaPillBase}`}
           >
             {t("backToDay")}
           </button>
@@ -76,8 +76,6 @@ export function PlanMistakesRound({
       <PlanStepHeader
         backLabel={dayLabel}
         onBack={onClose}
-        icon="repeat"
-        eyebrow={dayLabel}
         title={t("dayMistakesTitle")}
         headingRef={headingRef}
       />

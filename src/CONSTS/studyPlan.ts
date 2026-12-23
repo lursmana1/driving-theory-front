@@ -37,6 +37,9 @@ export const SUBJECT_SIGN_GROUP: Record<number, number> = {
 /** Auto-next delay after a day-test answer (no feedback is shown). */
 export const PLAN_TEST_NEXT_DELAY_MS = 350;
 
+/** The day test ends by itself this long after its last open question is answered: time to see (or fix) the pick. */
+export const PLAN_TEST_FINISH_DELAY_MS = 1000;
+
 /** Day test clock: one minute per question, like teoria and the real pace. */
 export const PLAN_TEST_SECONDS_PER_QUESTION = 60;
 
@@ -45,9 +48,6 @@ export const PLAN_IMAGE_CLASS = "max-h-48 sm:max-h-64";
 
 /** Day test clock turns red in the last minute. */
 export const PLAN_TEST_LOW_TIME_SECONDS = 60;
-
-/** "New day in hh:mm" countdown refresh. */
-export const PLAN_COUNTDOWN_TICK_MS = 30_000;
 
 /**
  * The mixed day exam (today's tickets, yesterday's extras, a few older ones)
@@ -73,8 +73,8 @@ export const PLAN_STEP_PARAM = "planStep";
  */
 export const PLAN_READY_MOCKS_IN_A_ROW = 3;
 
-/** Topics shown as chips in the plan hero before "+N". */
-export const PLAN_HERO_TOPICS = 3;
+/** Topics a board lists by name before "+n more" (short plans pack up to 10 into a day). */
+export const PLAN_LISTED_TOPICS = 4;
 
 /** Day test picture: a fixed height, so photos of any shape take the same space. */
 export const PLAN_TEST_IMAGE_SLOT = "h-40 sm:h-44";

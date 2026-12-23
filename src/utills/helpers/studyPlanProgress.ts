@@ -1,5 +1,6 @@
 import type {
   PlanDay,
+  PlanDayStep,
   PlanStepKind,
   SavedStudyPlan,
 } from "@/lib/types/studyPlan";
@@ -170,16 +171,6 @@ export function openExtraStep(
   return i;
 }
 
-/** `true` / `false` for a day with an extra round, `null` for one without. */
-export function extraRoundDone(
-  saved: SavedStudyPlan,
-  day: Pick<PlanDay, "index" | "steps">,
-): boolean | null {
-  const i = day.steps.findIndex((s) => s.kind === "extra");
-  if (i === -1) return null;
-  return isStepComplete(saved, day.index, i, "extra");
-}
-
 export function isDayDone(saved: SavedStudyPlan, day: PlanDay): boolean {
   // Finished days stay finished, even if their content changed since.
   if (saved.completed?.[String(day.index)]) return true;
@@ -193,6 +184,26 @@ export function isDayDone(saved: SavedStudyPlan, day: PlanDay): boolean {
   return required.every(({ step, i }) =>
     isStepComplete(saved, day.index, i, step.kind),
   );
+}
+
+/**
+ * A day's progress in steps: the required ones. A day that has none (the last
+ * day of a long plan: mistakes and mock exams) counts all of its steps.
+ */
+export function dayStepProgress(
+  saved: SavedStudyPlan,
+  dayIndex: number,
+  steps: readonly Pick<PlanDayStep, "kind">[],
+): { done: number; total: number } {
+  const all = steps.map((step, i) => ({ kind: step.kind, i }));
+  const required = all.filter(({ kind }) => isStepRequired(kind));
+  const counted = required.length > 0 ? required : all;
+  return {
+    done: counted.filter(({ kind, i }) =>
+      isStepComplete(saved, dayIndex, i, kind),
+    ).length,
+    total: counted.length,
+  };
 }
 
 /** Question ids answered wrong on a plan day and not fixed yet. */

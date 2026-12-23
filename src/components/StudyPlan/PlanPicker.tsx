@@ -14,10 +14,10 @@ import {
 import type { PlanLengthError, StudyPlanPreview } from "@/lib/types/studyPlan";
 import {
   examCtaPillBase,
-  examCtaSmallBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
+import { PLAN_NEXT_DAYS } from "@/utills/helpers/planDayGroups";
 import { PlanDayList } from "./PlanDayList";
 import { PlanNote, PlanStat, PlanStickyBar } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
@@ -38,17 +38,6 @@ function lengthError(err: unknown): PlanLengthError | null {
 }
 
 const INTENSIVE_DAYS = STUDY_PLAN_PRESET_DAYS[0];
-
-function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
-  return (
-    <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-        {n}
-      </span>
-      {children}
-    </p>
-  );
-}
 
 /** Category, then the plan length (presets or 3-60 days); live preview of the day list. */
 export function PlanPicker({
@@ -76,14 +65,16 @@ export function PlanPicker({
     length == null ? null : `${categoryId}:${length.days}`,
     () => getPlanPreview(categoryId, length ?? { days }),
   );
-  const preview = request.data;
+  // The old plan stays on screen until the new one arrives, or the page would jump on every tap.
+  const preview = request.latest;
+  const upToDate = request.data != null;
   const rangeError = request.error ? lengthError(request.error) : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <section className="space-y-6 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-6 lg:sticky lg:top-24 lg:col-span-2 lg:self-start">
         <div className="space-y-3">
-          <StepTitle n={1}>{t("categoryLabel")}</StepTitle>
+          <p className="text-base font-bold text-fg">{t("categoryLabel")}</p>
           <div
             role="group"
             aria-label={t("categoryLabel")}
@@ -111,7 +102,9 @@ export function PlanPicker({
         </div>
 
         <div className="space-y-3">
-          <StepTitle n={2}>{t("planLengthLabel")}</StepTitle>
+          <p className="text-base font-bold text-fg">
+            {t("planLengthLabel")}
+          </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {STUDY_PLAN_PRESET_DAYS.map((n) => {
               const active = !custom && days === n;
@@ -248,8 +241,11 @@ export function PlanPicker({
       </section>
 
       {/* min-w-0: the preview's one-line day summaries must not widen the grid column. */}
-      <section className="min-w-0 space-y-5 lg:col-span-3">
-        {request.loading && <PlanPreviewSkeleton dayCount={days} label={t("loading")} />}
+      <section
+        className="min-w-0 space-y-5 lg:col-span-3"
+        aria-busy={request.loading}
+      >
+        {request.loading && !preview && <PlanPreviewSkeleton dayCount={days} label={t("loading")} />}
 
         {request.error != null && (
           <div className="space-y-3 rounded-card border border-line bg-surface p-5 text-center">
@@ -264,7 +260,7 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={request.retry}
-                className={`h-10 px-5 text-sm ${examCtaSmallBase}`}
+                className={`h-11 w-full px-5 text-sm sm:w-auto ${examCtaPillBase}`}
               >
                 {t("retry")}
               </button>
@@ -276,16 +272,17 @@ export function PlanPicker({
           <>
             <div className="space-y-4 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
               {/* What the plan requires vs what stays optional: the trade-off behind the length. */}
-              <div className="grid grid-cols-3 gap-2">
-                <PlanStat value={preview.dayCount} label={t("daysUnit")} />
+              <div className="grid auto-cols-fr grid-flow-col gap-2">
                 <PlanStat
                   value={preview.totalQuestions - preview.optionalQuestions}
                   label={t("requiredUnit")}
                 />
-                <PlanStat
-                  value={preview.optionalQuestions}
-                  label={t("optionalUnit")}
-                />
+                {preview.optionalQuestions > 0 && (
+                  <PlanStat
+                    value={preview.optionalQuestions}
+                    label={t("optionalUnit")}
+                  />
+                )}
               </div>
               {preview.mode === "short" && preview.optionalQuestions > 0 && (
                 <PlanNote>
@@ -303,21 +300,23 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={() => onStart(preview)}
-                className={`hidden h-12 w-full items-center justify-center gap-2 text-base shadow-raised lg:inline-flex ${examCtaPillBase}`}
+                disabled={!upToDate}
+                className={`hidden h-12 w-full items-center justify-center gap-2 text-base shadow-raised disabled:delay-300 lg:inline-flex short:inline-flex ${examCtaPillBase}`}
               >
                 {t("startPlan")}
                 <LineIcon name="arrowRight" className="h-5 w-5" />
               </button>
               <PlanSaveNotice {...save} className="text-center" />
             </div>
-            {/* After the plan and its start button, so the partner never pushes the plan itself down. */}
-            <AdSlot slot="plan" />
             <PlanDayList days={preview.days} />
+            {/* Last, so it never stands between the choice and the plan (owner 12-23). */}
+            <AdSlot slot="plan" />
             <PlanStickyBar>
               <button
                 type="button"
                 onClick={() => onStart(preview)}
-                className={`inline-flex h-12 w-full items-center justify-center gap-2 text-base shadow-raised ${examCtaPillBase}`}
+                disabled={!upToDate}
+                className={`inline-flex h-12 w-full items-center justify-center gap-2 text-base shadow-raised disabled:delay-300 ${examCtaPillBase}`}
               >
                 {t("startPlan")}
                 <LineIcon name="arrowRight" className="h-5 w-5" />
@@ -331,17 +330,18 @@ export function PlanPicker({
 }
 
 /**
- * Placeholder while the preview loads. It holds roughly the preview's height (stats card + one row per day, a heading
- * per week), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
+ * Placeholder while the preview loads. It holds roughly the preview's height (stats card + the next days' rows and the
+ * folded rest and the exam, `planDayGroups`), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
  */
 function PlanPreviewSkeleton({ dayCount, label }: { dayCount: number; label: string }) {
-  const weeks = Math.max(1, Math.ceil(dayCount / 7));
+  const rows = Math.min(dayCount, PLAN_NEXT_DAYS);
+  const foldRem = dayCount > PLAN_NEXT_DAYS ? 6.5 : 3.5;
   return (
     <div role="status" aria-label={label} className="space-y-5">
       <div className="h-44 rounded-panel border border-line bg-surface shadow-card motion-safe:animate-pulse" />
       <div
         className="rounded-card bg-surface-muted/60 motion-safe:animate-pulse"
-        style={{ minHeight: `calc(${dayCount} * 4.25rem + ${weeks} * 1.5rem + ${weeks - 1} * 1.5rem)` }}
+        style={{ minHeight: `${rows * 3.5 + foldRem}rem` }}
       />
     </div>
   );

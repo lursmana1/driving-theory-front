@@ -48,6 +48,7 @@ const PATHS = {
       <path d="m9 14 2 2 4-4" />
     </>
   ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   timer: (
     <>
       <path d="M10 2h4" />

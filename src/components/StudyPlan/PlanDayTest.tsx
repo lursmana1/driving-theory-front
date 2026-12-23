@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import type { ExamQuestion } from "@/lib/types/exam";
 import { getExamRules } from "@/CONSTS/categories";
 import {
+  PLAN_TEST_FINISH_DELAY_MS,
   PLAN_TEST_IMAGE_SLOT,
-  PLAN_TEST_REPEAT_LESSONS_SHARE,
   PLAN_TEST_LOW_TIME_SECONDS,
   PLAN_TEST_NEXT_DELAY_MS,
   PLAN_TEST_SECONDS_PER_QUESTION,
@@ -27,11 +27,10 @@ import ExamReview from "@/components/ExamQuiz/ExamReview";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import {
   examCtaPillBase,
-  examCtaSmallBase,
   outlinePillBase,
-  outlineSmallBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { PlanDayTestResult, type PlanRepeatAdvice } from "./PlanDayTestResult";
 import { PlanProgressBar, PlanStat } from "./PlanPrimitives";
 
 type PlanDayTestProps = {
@@ -44,8 +43,8 @@ type PlanDayTestProps = {
   onRunningChange?: (running: boolean) => void;
   /** Opens the day's mistakes round (after a failed try). */
   onFixMistakes: () => void;
-  /** Back to the day's first lesson (after a bad try). */
-  onRepeatLessons: () => void;
+  /** The lesson to repeat after a failed try, from the tickets missed in it. */
+  repeatFor: (wrong: ExamQuestion[]) => PlanRepeatAdvice;
 };
 
 /** New order for every try, so answers aren't remembered by position. */
@@ -63,7 +62,8 @@ type Phase = "intro" | "running" | "result" | "review";
 /**
  * Day test "like the exam": a timer (1 min per question), free navigation
  * (dots, back/next, change an answer), no explanations until the end. The
- * answers are saved and graded when the test is finished; unanswered
+ * answers are saved and graded when the test is finished: by itself after the
+ * last open question or when time is up, or by the button; unanswered
  * questions count as mistakes. Allowed mistakes: the category's exam ratio
  * (dayTestAllowedMistakes). Only a passed try closes the day;
  * a failed one sends the user to the day's mistakes, and every try comes
@@ -76,7 +76,7 @@ export function PlanDayTest({
   onBack,
   onRunningChange,
   onFixMistakes,
-  onRepeatLessons,
+  repeatFor,
 }: PlanDayTestProps) {
   const t = useTranslations("StudyPlan");
   const { recordAnswer } = usePracticeAnswers();
@@ -86,6 +86,7 @@ export function PlanDayTest({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(0);
+  /** Pending step after an answer: the next open question, or the end of the test. */
   const autoNextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -151,7 +152,7 @@ export function PlanDayTest({
   }, [phase, onRunningChange]);
   useEffect(() => () => onRunningChange?.(false), [onRunningChange]);
 
-  // Latest `finish` for the clock callback (it runs outside render).
+  // Latest `finish` for the timers (they run outside render).
   const finishRef = useRef(finish);
   useEffect(() => {
     finishRef.current = finish;
@@ -170,7 +171,11 @@ export function PlanDayTest({
   const secondsLeft = Math.ceil((deadline - now) / 1000);
 
   const goTo = useCallback(
-    (i: number) => setIndex(Math.min(total - 1, Math.max(0, i))),
+    (i: number) => {
+      // Moving by hand cancels the pending step, so going back to check an answer doesn't end the test.
+      clearTimeout(autoNextTimer.current);
+      setIndex(Math.min(total - 1, Math.max(0, i)));
+    },
     [total],
   );
   const prev = useCallback(() => goTo(index - 1), [goTo, index]);
@@ -196,7 +201,13 @@ export function PlanDayTest({
       if (!first) return;
       clearTimeout(autoNextTimer.current);
       const nextOpen = nextOpenIndex(questions, nextAnswers, index);
-      if (nextOpen === null) return;
+      if (nextOpen === null) {
+        autoNextTimer.current = setTimeout(
+          () => finishRef.current(),
+          PLAN_TEST_FINISH_DELAY_MS,
+        );
+        return;
+      }
       autoNextTimer.current = setTimeout(
         () => setIndex(nextOpen),
         PLAN_TEST_NEXT_DELAY_MS,
@@ -210,6 +221,13 @@ export function PlanDayTest({
     [question],
   );
   useAnswerKeyboard(phase !== "running" || !question, answerOptions, pick);
+
+  // The start button is gone once the test runs: focus lands on the first question.
+  const questionRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (phase === "running")
+      questionRef.current?.focus({ preventScroll: true });
+  }, [phase]);
 
   // Phones: the question dots are one scrollable row; keep the current one in view.
   const navRef = useCenterCurrentItem(`${phase}:${index}`);
@@ -229,7 +247,7 @@ export function PlanDayTest({
         <button
           type="button"
           onClick={start}
-          className={`h-12 px-8 text-base shadow-raised ${examCtaPillBase}`}
+          className={`h-12 w-full px-8 text-base shadow-raised sm:w-auto ${examCtaPillBase}`}
         >
           {t("testStart")}
         </button>
@@ -246,91 +264,20 @@ export function PlanDayTest({
   }
 
   if (phase === "result") {
-    const wrongAnswered = reviewItems.length;
-    const tooMany = mistakes > total * PLAN_TEST_REPEAT_LESSONS_SHARE;
     return (
-      <div
-        role="status"
-        className="space-y-4 rounded-panel border border-line bg-surface p-5 text-center shadow-card sm:p-7"
-      >
-        <span
-          aria-hidden
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
-            passed
-              ? "bg-success-soft text-success-strong"
-              : "bg-danger-soft text-danger"
-          }`}
-        >
-          <LineIcon
-            name={passed ? "check" : "x"}
-            className="h-7 w-7"
-            strokeWidth={3}
-          />
-        </span>
-        <p className="text-3xl font-bold tabular-nums text-fg">
-          {correct}
-          <span className="text-lg font-medium text-fg-subtle">/{total}</span>
-        </p>
-        <p
-          className={`text-sm font-semibold ${passed ? "text-success-strong" : "text-danger"}`}
-        >
-          {passed ? t("testPassed") : t("testFailed")}
-          {" · "}
-          {t("testMistakesLine", { mistakes, allowed })}
-        </p>
-        <p className="text-sm text-fg-muted">
-          {t("testNeeded", { need: total - allowed, total })}
-          {!passed &&
-            ` ${tooMany ? t("testFailedRepeat") : t("testFailedFix")}`}
-        </p>
-        <div className="flex flex-col flex-wrap justify-center gap-2 pt-1 sm:flex-row">
-          {!passed && tooMany && (
-            <button
-              type="button"
-              onClick={onRepeatLessons}
-              className={`h-11 px-6 text-sm ${examCtaPillBase}`}
-            >
-              {t("repeatLessons")}
-            </button>
-          )}
-          {!passed && (
-            <button
-              type="button"
-              onClick={onFixMistakes}
-              className={`h-11 px-6 text-sm ${
-                tooMany ? outlinePillBase : examCtaPillBase
-              }`}
-            >
-              {t("fixDayMistakes")}
-            </button>
-          )}
-          {wrongAnswered > 0 && (
-            <button
-              type="button"
-              onClick={() => setPhase("review")}
-              className={`h-11 px-6 text-sm ${
-                passed ? examCtaPillBase : outlinePillBase
-              }`}
-            >
-              {t("testReview")} ({wrongAnswered})
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={start}
-            className={`h-11 px-6 ${outlinePillBase}`}
-          >
-            {t("testRetry")}
-          </button>
-          <button
-            type="button"
-            onClick={onBack}
-            className={`h-11 px-6 ${outlinePillBase}`}
-          >
-            {t("testBack")}
-          </button>
-        </div>
-      </div>
+      <PlanDayTestResult
+        correct={correct}
+        total={total}
+        allowed={allowed}
+        reviewCount={reviewItems.length}
+        onReview={() => setPhase("review")}
+        onRetry={start}
+        onFixMistakes={onFixMistakes}
+        repeat={repeatFor(
+          questions.filter((q) => answers[String(q.id)] !== q.correct_answer),
+        )}
+        onBack={onBack}
+      />
     );
   }
 
@@ -341,13 +288,13 @@ export function PlanDayTest({
   const navButton =
     "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line text-fg-muted hover:bg-surface-muted disabled:opacity-30";
 
-  // Every control sits above the question, so none of them moves when the next
-  // question (with or without a picture, with a longer text) comes in.
+  // Everything used on each question sits above it, so nothing moves when the
+  // next one (with or without a picture, with a longer text) comes in.
   return (
     <div className="relative space-y-3">
       <ExamImagePreloader questions={questions} currentIndex={index} />
       <div className="space-y-2 rounded-card border border-line bg-surface px-3 py-2 shadow-card sm:px-4">
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={prev}
@@ -372,7 +319,7 @@ export function PlanDayTest({
           <PlanProgressBar
             value={answeredCount}
             max={total}
-            className="h-1.5 min-w-8 flex-1"
+            className="hidden h-1.5 flex-1 sm:block"
             label={t("progressAnswered", { n: answeredCount, total })}
           />
           <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
@@ -386,15 +333,6 @@ export function PlanDayTest({
             className={navButton}
           >
             <LineIcon name="arrowRight" className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={finish}
-            className={`h-9 shrink-0 basis-full px-4 text-sm sm:basis-auto ${
-              unanswered > 0 ? outlineSmallBase : examCtaSmallBase
-            }`}
-          >
-            {t("testFinish")}
           </button>
         </div>
         <nav
@@ -412,7 +350,7 @@ export function PlanDayTest({
                 onClick={() => goTo(i)}
                 aria-label={t("questionOf", { n: i + 1, total })}
                 aria-current={current ? "step" : undefined}
-                className={`h-9 min-w-9 shrink-0 rounded-control-sm px-1 text-xs font-semibold tabular-nums transition-colors ${
+                className={`h-11 min-w-11 shrink-0 sm:h-9 sm:min-w-9 rounded-control-sm px-1 text-xs font-semibold tabular-nums transition-colors ${
                   current
                     ? "bg-accent text-on-accent"
                     : done
@@ -442,7 +380,11 @@ export function PlanDayTest({
               />
             </div>
           )}
-          <p className="mb-3 min-h-28 rounded-card border border-stage-line bg-stage-deep/60 p-3 font-medium text-stage-fg sm:p-4">
+          <p
+            ref={questionRef}
+            tabIndex={-1}
+            className="mb-3 min-h-28 rounded-card border border-stage-line bg-stage-deep/60 p-3 font-medium text-stage-fg outline-none sm:p-4"
+          >
             {question.question}
           </p>
         </div>
@@ -452,6 +394,16 @@ export function PlanDayTest({
           onSelect={pick}
         />
       </div>
+      {/* The test ends by itself after the last answer; this is for ending it earlier. */}
+      <button
+        type="button"
+        onClick={finish}
+        className={`h-11 w-full px-6 text-sm ${
+          unanswered > 0 ? outlinePillBase : examCtaPillBase
+        }`}
+      >
+        {t("testFinish")}
+      </button>
     </div>
   );
 }

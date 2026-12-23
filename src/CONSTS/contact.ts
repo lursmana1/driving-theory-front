@@ -11,4 +11,4 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 /** Date the privacy policy text last changed (ISO). Bump it with every edit of `messages/*.json` → `Privacy`. */
-export const PRIVACY_UPDATED = "2026-12-13";
+export const PRIVACY_UPDATED = "2026-12-22";

@@ -13,24 +13,22 @@ import { usePlanDayNav } from "@/utills/helpers/hooks/usePlanDayNav";
 import {
   dayMistakes,
   dayStatus,
+  dayStepProgress,
   flowNextStep,
   isDayDone,
-  isStepComplete,
   isStepOpen,
-  isStepRequired,
   openExtraStep,
-  opensByCatchUp,
   plannedDay,
   shownDay,
 } from "@/utills/helpers/studyPlanProgress";
-import {
-  outlinePillBase,
-  outlineSmallBase,
-} from "@/layoutComponents/Header/headerStyles";
+import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
-import { trackPlanEvent } from "@/utills/helpers/planAnalytics";
+import { usePlanDayDoneEvent } from "@/utills/helpers/hooks/usePlanDayDoneEvent";
 import { hasStepResume, stepResumeKey } from "@/utills/helpers/planStepResume";
-import { PlanNextDay } from "./PlanNextDay";
+import { getSubjectName } from "@/CONSTS/subjects";
+import { weakLesson } from "@/utills/helpers/planAdvice";
+import type { ExamQuestion } from "@/lib/types/exam";
+import { PlanTopicList } from "./PlanTopicList";
 import { PlanDayHeader } from "./PlanDayHeader";
 import { PlanStepList } from "./PlanStepList";
 import { PlanStepRunner } from "./PlanStepRunner";
@@ -38,8 +36,13 @@ import { PlanMistakesRound } from "./PlanMistakesRound";
 import { PlanDayDone } from "./PlanDayDone";
 import { PlanDayPage, PlanDayShell } from "./PlanDayLayout";
 import type { PlanFlow } from "./PlanStepNext";
-import { PlanLoadError, PlanUpdatedNotice } from "./PlanPrimitives";
-import { useLessonTitle } from "./planLabels";
+import {
+  PlanBackButton,
+  PlanLoadError,
+  PlanUpdatedNotice,
+} from "./PlanPrimitives";
+import type { PlanRepeatAdvice } from "./PlanDayTestResult";
+import { PlanFoldCard } from "./PlanFold";
 import { STEP_LABEL } from "./planSteps";
 
 type PlanDayClientProps = {
@@ -71,7 +74,6 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     fixMistake,
   } = useStudyPlan();
   const today = useStudyDay();
-  const lessonTitle = useLessonTitle();
   const { active, open, close, headingRef } = usePlanDayNav();
   const day = usePlanDaySession(plan, index, locale);
   const { session, preview } = day;
@@ -109,22 +111,13 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     if (noPlan) router.replace("/plan");
   }, [noPlan, router]);
 
-  // Anonymous funnel event, once per day turning done in this page.
   const eventDay = preview?.days[index];
-  const dayNowDone = plan && eventDay ? isDayDone(plan, eventDay) : null;
-  const dayCount = plan?.dayCount;
-  const wasDayDone = useRef<boolean | null>(null);
-  useEffect(() => {
-    if (dayNowDone == null) return;
-    if (wasDayDone.current === false && dayNowDone) {
-      trackPlanEvent("plan_day_done", {
-        day: index + 1,
-        days: dayCount ?? 0,
-        mode,
-      });
-    }
-    wasDayDone.current = dayNowDone;
-  }, [dayNowDone, index, dayCount, mode]);
+  usePlanDayDoneEvent(
+    plan && eventDay ? isDayDone(plan, eventDay) : null,
+    index + 1,
+    plan?.dayCount ?? 0,
+    mode,
+  );
 
   if (!ready || noPlan) return <ProfileSectionSpinner label={t("loading")} />;
   if (unreachable) {
@@ -137,7 +130,10 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   if (!plan || !day.inPlan) {
     return (
       <PlanDayShell>
-        <Link href="/plan" className={`h-11 px-6 ${outlinePillBase}`}>
+        <Link
+          href="/plan"
+          className={`h-11 w-full px-6 sm:w-auto ${outlinePillBase}`}
+        >
           {plan ? t("backToPlan") : t("startPlan")}
         </Link>
       </PlanDayShell>
@@ -157,24 +153,26 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const days = preview.days;
   const planDay = days[index];
   const steps = session.steps;
-  const required = steps
-    .map((step, i) => ({ step, i }))
-    .filter(({ step }) => isStepRequired(step.kind));
-  const requiredDone = required.filter(({ step, i }) =>
-    isStepComplete(plan, index, i, step.kind),
-  ).length;
+  const progress = dayStepProgress(plan, index, steps);
   const mistakesCount = day.questionsFor(dayMistakes(plan, index)).length;
   const hasMistakes = mistakesCount > 0;
   const dayLabel = t("dayLabel", { n: index + 1 });
+  const dayDone = !!planDay && isDayDone(plan, planDay);
   const header = (
     <>
-      <PlanDayHeader
-        index={index}
-        dayCount={plan.dayCount}
-        date={planDay ? shownDay(plan, planDay) : plannedDay(plan, index)}
-        requiredDone={requiredDone}
-        requiredTotal={required.length}
-      />
+      {/* A finished day has its name on the green board (`PlanDayDone`). */}
+      {dayDone ? (
+        <PlanBackButton href="/plan">{t("backToPlan")}</PlanBackButton>
+      ) : (
+        <PlanDayHeader
+          index={index}
+          dayCount={plan.dayCount}
+          date={planDay ? shownDay(plan, planDay) : plannedDay(plan, index)}
+          doneSteps={progress.done}
+          totalSteps={progress.total}
+          minutes={planDay?.minutes}
+        />
+      )}
       <PlanUpdatedNotice
         days={day.updatedDays.filter((d) => d === index)}
         className="mt-4"
@@ -183,23 +181,11 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   );
 
   if (dayStatus(plan, days, index, today) === "locked") {
-    const prevDay = index > 0 ? days[index - 1] : undefined;
     return (
-      <PlanDayPage>
+      <PlanDayPage className="space-y-6">
         {header}
-        <div className="space-y-4 rounded-card border border-line bg-surface p-5">
-          <p className="text-sm text-fg-muted">{t("dayLocked")}</p>
-          {prevDay && isDayDone(plan, prevDay) && (
-            <PlanNextDay
-              nextDay={planDay ?? null}
-              categoryId={plan.categoryId}
-              mistakes={{
-                dayIndex: prevDay.index,
-                count: dayMistakes(plan, prevDay.index).length,
-              }}
-            />
-          )}
-        </div>
+        <p className="text-base text-fg-muted">{t("dayLocked")}</p>
+        {planDay && <PlanTopicList day={planDay} />}
       </PlanDayPage>
     );
   }
@@ -218,7 +204,11 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
     const lesson = step.lessonId
       ? day.lessonById.get(step.lessonId)
       : undefined;
-    if (lesson) return lessonTitle(lesson);
+    // The first thing the lesson teaches: two parts of one topic in a row would read the same.
+    if (lesson) {
+      const [firstCard] = day.cardsByLesson.get(lesson.id) ?? [];
+      return firstCard?.title ?? getSubjectName(lesson.subjectId, locale);
+    }
     return step.kind === "review"
       ? t("dayMistakesTitle")
       : t(STEP_LABEL[step.kind]);
@@ -227,13 +217,33 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const flowAfter = (from: number, mistakesLeft: boolean): PlanFlow => {
     const next = flowNextStep(plan, index, steps, from, mistakesLeft);
     return {
-      requiredDone,
-      requiredTotal: required.length,
+      doneSteps: progress.done,
+      totalSteps: progress.total,
       nextLabel: next == null ? null : stepLabel(steps[next]),
       onNext: () => {
         if (next != null) startStep(next, "flow");
       },
       onToDay: () => close(true),
+    };
+  };
+  const repeatFor = (wrong: ExamQuestion[]): PlanRepeatAdvice => {
+    const weak = weakLesson(
+      wrong,
+      steps,
+      (id) => day.lessonById.get(id)?.subjectId,
+    );
+    const target =
+      weak?.stepIndex ?? steps.findIndex((s) => s.kind === "learn");
+    return {
+      weakTopic: weak && {
+        subjectId: weak.subjectId,
+        name: getSubjectName(weak.subjectId, locale),
+        mistakes: weak.mistakes,
+      },
+      onOpen: () => {
+        if (target === -1) close(true);
+        else open(target);
+      },
     };
   };
   // Resume inside a step after Back / reload; a changed day starts fresh.
@@ -301,11 +311,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           recordTest(index, active, result, wrongIds)
         }
         onFixMistakes={openMistakesRound}
-        onRepeatLessons={() => {
-          const first = steps.findIndex((s) => s.kind === "learn");
-          if (first === -1) close(true);
-          else open(first);
-        }}
+        repeatFor={repeatFor}
         onClose={() => close()}
       />
     );
@@ -316,7 +322,6 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   // extra round (the plan's final part) is the default, skip stays possible.
   const nextStep =
     flowNextStep(plan, index, steps, -1, hasMistakes) ?? extraStep ?? undefined;
-  const dayDone = !!planDay && isDayDone(plan, planDay);
   const extra =
     extraStep == null
       ? null
@@ -328,26 +333,51 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const trainerDue =
     user?.trainer?.find((row) => row.categoryId === plan.categoryId)?.dueNow ??
     0;
-  const nextStatus =
-    index + 1 < days.length ? dayStatus(plan, days, index + 1, today) : null;
   const showMistakesBanner = hasMistakes && !dayDone && reviewIndex === -1;
+
+  const stepList = (
+    <PlanStepList
+      plan={plan}
+      dayIndex={index}
+      steps={steps}
+      lessonById={day.lessonById}
+      cardsByLesson={day.cardsByLesson}
+      nextStep={nextStep}
+      isOpen={(i) => isStepOpen(plan, index, steps, i)}
+      mistakesCount={mistakesCount}
+      onStart={(i) => startStep(i, "list")}
+      onMistakes={openMistakesRound}
+      hasResume={(i) => {
+        const key = resumeKeyOf(i);
+        return !!key && hasStepResume(key);
+      }}
+    />
+  );
 
   return (
     <PlanDayPage className="space-y-6">
       {header}
       {dayDone && (
         <PlanDayDone
-          dayIndex={index}
-          categoryId={plan.categoryId}
-          newQuestions={planDay.newQuestions}
-          test={plan.tests[String(index)]}
+          plan={plan}
+          days={days}
+          day={planDay}
+          today={today}
+          mistakesCount={mistakesCount}
           extra={extra}
           trainerDue={trainerDue}
-          catchUp={opensByCatchUp(plan, days, index + 1, today)}
-          nextDay={days[index + 1] ?? null}
-          nextStatus={nextStatus}
-          mistakesCount={mistakesCount}
-        />
+        >
+          {/* Open, not folded: people come back to a finished day to repeat its lessons. */}
+          <PlanFoldCard>
+            <div className="flex min-h-12 items-center gap-3 px-4 text-sm">
+              <h2 className="flex-1 font-semibold text-fg">{t("daySteps")}</h2>
+              <span className="tabular-nums text-fg-muted">
+                {`${progress.done} / ${progress.total}`}
+              </span>
+            </div>
+            {stepList}
+          </PlanFoldCard>
+        </PlanDayDone>
       )}
       {/* Days without a mistakes step (day 1): the round stays reachable here. */}
       {showMistakesBanner && (
@@ -358,27 +388,13 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           <button
             type="button"
             onClick={openMistakesRound}
-            className={`h-10 shrink-0 px-5 text-sm ${outlineSmallBase}`}
+            className={`h-11 shrink-0 px-5 text-sm ${outlinePillBase}`}
           >
             {t("fixDayMistakes")}
           </button>
         </section>
       )}
-      <PlanStepList
-        plan={plan}
-        dayIndex={index}
-        steps={steps}
-        lessonById={day.lessonById}
-        nextStep={nextStep}
-        isOpen={(i) => isStepOpen(plan, index, steps, i)}
-        mistakesCount={mistakesCount}
-        onStart={(i) => startStep(i, "list")}
-        onMistakes={openMistakesRound}
-        hasResume={(i) => {
-          const key = resumeKeyOf(i);
-          return !!key && hasStepResume(key);
-        }}
-      />
+      {!dayDone && <PlanFoldCard>{stepList}</PlanFoldCard>}
     </PlanDayPage>
   );
 }

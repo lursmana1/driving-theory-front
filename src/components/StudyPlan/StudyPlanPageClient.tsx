@@ -7,6 +7,7 @@ import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinne
 import { PlanHistoryList } from "./PlanHistoryList";
 import { PlanPicker } from "./PlanPicker";
 import { PlanHome } from "./PlanHome";
+import { PlanNewButton } from "./PlanNewButton";
 import { PlanLoadError } from "./PlanPrimitives";
 
 type StudyPlanPageClientProps = {
@@ -38,8 +39,13 @@ export default function StudyPlanPageClient({
   return (
     <main className="section space-y-5 pt-6 pb-28 font-georgian sm:pt-8 lg:pb-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-fg sm:text-3xl">{t("title")}</h1>
-        <p className="text-sm text-fg-muted">{t("subtitle")}</p>
+        {/* The button's height also while there is none, so the title does not move when the plan arrives. */}
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 className="text-xl font-bold text-fg sm:text-3xl">{t("title")}</h1>
+          {plan && <PlanNewButton onReset={reset} />}
+        </div>
+        {/* What the course is: for someone choosing a plan, not every day for someone on it. */}
+        {!plan && <p className="text-sm text-fg-muted">{t("subtitle")}</p>}
       </header>
       {!ready ? (
         <ProfileSectionSpinner label={t("loading")} />
@@ -48,7 +54,7 @@ export default function StudyPlanPageClient({
         // account already has.
         <PlanLoadError onRetry={retry} className="py-10" />
       ) : plan ? (
-        <PlanHome plan={plan} onReset={reset} onMove={movePlan} save={save} />
+        <PlanHome plan={plan} onMove={movePlan} save={save} />
       ) : (
         <>
           <PlanPicker
@@ -68,8 +74,8 @@ export default function StudyPlanPageClient({
       )}
       {/* The server-rendered "how it works" text stays in the HTML (crawlers), but is shown only once the picker or
           plan home above it has rendered: otherwise it sits at the top first and jumps ~2,600 px down on phones
-          (CLS 0.36–0.77 on a first visit). */}
-      {children ? <div className={ready ? undefined : "hidden"}>{children}</div> : null}
+          (CLS 0.36–0.77 on a first visit). Someone with a plan already knows how it works. */}
+      {children ? <div className={ready && !plan ? undefined : "hidden"}>{children}</div> : null}
     </main>
   );
 }
