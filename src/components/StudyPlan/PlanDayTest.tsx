@@ -25,10 +25,7 @@ import QuestionImage from "@/components/QuestionImage/QuestionImage";
 import ExamAnswerButtons from "@/components/ExamQuiz/ExamAnswerButtons";
 import ExamReview from "@/components/ExamQuiz/ExamReview";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
-import {
-  examCtaPillBase,
-  outlinePillBase,
-} from "@/layoutComponents/Header/headerStyles";
+import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { PlanDayTestResult, type PlanRepeatAdvice } from "./PlanDayTestResult";
 import { PlanProgressBar, PlanStat } from "./PlanPrimitives";
@@ -63,11 +60,11 @@ type Phase = "intro" | "running" | "result" | "review";
  * Day test "like the exam": a timer (1 min per question), free navigation
  * (dots, back/next, change an answer), no explanations until the end. The
  * answers are saved and graded when the test is finished: by itself after the
- * last open question or when time is up, or by the button; unanswered
- * questions count as mistakes. Allowed mistakes: the category's exam ratio
- * (dayTestAllowedMistakes). Only a passed try closes the day;
- * a failed one sends the user to the day's mistakes, and every try comes
- * in a new order.
+ * last open question or when time is up (open questions then count as
+ * mistakes), or by the button once every question is answered. Allowed
+ * mistakes: the category's exam ratio (dayTestAllowedMistakes). Only a passed
+ * try closes the day; a failed one sends the user to the day's mistakes, and
+ * every try comes in a new order.
  */
 export function PlanDayTest({
   categoryId,
@@ -95,7 +92,7 @@ export function PlanDayTest({
   const allowed = dayTestAllowedMistakes(total, getExamRules(categoryId));
   const question = questions[index];
   const answeredCount = Object.keys(answers).length;
-  const unanswered = total - answeredCount;
+  const allAnswered = answeredCount === total;
 
   const correct = useMemo(
     () =>
@@ -394,16 +391,17 @@ export function PlanDayTest({
           onSelect={pick}
         />
       </div>
-      {/* The test ends by itself after the last answer; this is for ending it earlier. */}
-      <button
-        type="button"
-        onClick={finish}
-        className={`h-11 w-full px-6 text-sm ${
-          unanswered > 0 ? outlinePillBase : examCtaPillBase
-        }`}
-      >
-        {t("testFinish")}
-      </button>
+      {/* For a learner who went back to check an answer: the test no longer ends by itself then. Hidden before,
+          so nobody ends it by accident with open questions, which count as mistakes. */}
+      {allAnswered && (
+        <button
+          type="button"
+          onClick={finish}
+          className={`h-11 w-full px-6 text-sm ${examCtaPillBase}`}
+        >
+          {t("testFinish")}
+        </button>
+      )}
     </div>
   );
 }
