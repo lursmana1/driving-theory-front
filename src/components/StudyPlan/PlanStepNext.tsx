@@ -4,14 +4,15 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { PlanRoad } from "./PlanRoad";
 
 /** What was just finished: a lesson, the day's mistakes, or another step. */
 export type FinishedKind = "learn" | "mistakes" | "step";
 
 /** The flow screen's data, the same for any finished step of the day. */
 export type PlanFlow = {
-  requiredDone: number;
-  requiredTotal: number;
+  doneSteps: number;
+  totalSteps: number;
   /** Name of the next step in the day flow; null when the flow is over. */
   nextLabel: string | null;
   onNext: () => void;
@@ -46,8 +47,8 @@ const SPARKS = Array.from({ length: 12 }, (_, i) => {
  */
 export function PlanStepNext({
   finished,
-  requiredDone,
-  requiredTotal,
+  doneSteps,
+  totalSteps,
   nextLabel,
   onNext,
   onToDay,
@@ -57,8 +58,10 @@ export function PlanStepNext({
   useEffect(() => {
     primary.current?.focus({ preventScroll: true });
   }, []);
-  const percent =
-    requiredTotal > 0 ? Math.round((requiredDone / requiredTotal) * 100) : 0;
+  const stepsDone = t("stepsDone", {
+    done: doneSteps,
+    total: totalSteps,
+  });
   // The big button continues the flow; at its end it returns to the day.
   const primaryAction = nextLabel
     ? { label: t("flowNext", { name: nextLabel }), onClick: onNext }
@@ -93,25 +96,13 @@ export function PlanStepNext({
       </div>
       <p className="text-xl font-bold text-fg">{t(TITLE[finished])}</p>
       <div className="w-full max-w-xs space-y-1.5">
-        <div
-          className="h-2 overflow-hidden rounded-full bg-surface"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={requiredTotal}
-          aria-valuenow={requiredDone}
-          aria-label={t("stepsDone", {
-            done: requiredDone,
-            total: requiredTotal,
-          })}
-        >
-          <div
-            className="h-full rounded-full bg-success transition-[width] duration-500"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-        <p className="text-xs text-fg-muted">
-          {t("stepsDone", { done: requiredDone, total: requiredTotal })}
-        </p>
+        <PlanRoad
+          done={doneSteps}
+          total={totalSteps}
+          tone="success"
+          label={stepsDone}
+        />
+        <p className="text-xs text-fg-muted">{stepsDone}</p>
       </div>
       <div className="flex w-full flex-col items-center gap-3">
         <button

@@ -18,10 +18,10 @@ import {
   examCtaPillBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
-import { LineIcon, type LineIconName } from "@/components/Icon/LineIcon";
+import { LineIcon } from "@/components/Icon/LineIcon";
 import { getSubjectName } from "@/CONSTS/subjects";
 import { PlanLessonPreview } from "./PlanLessonPreview";
-import { STEP_ICON, STEP_LABEL } from "./planSteps";
+import { STEP_LABEL } from "./planSteps";
 
 type PlanStepListProps = {
   plan: SavedStudyPlan;
@@ -45,19 +45,11 @@ type PlanStepListProps = {
 /** How a row looks: finished, the flow's next one, locked until earlier steps are done, or open. */
 type RowState = "done" | "next" | "locked" | "open";
 
-const NODE_CLASS: Record<RowState, string> = {
-  done: "bg-success font-bold text-on-accent",
-  next: "bg-accent text-on-accent shadow-glow",
-  locked: "border border-line bg-surface-muted text-fg-faint",
-  open: "border border-line bg-surface text-fg-muted",
-};
-
-/** Finished and locked rows stay one short line, so the next step is on the first phone screen. */
-const CARD_CLASS: Record<RowState, string> = {
-  done: "flex-row items-center border-line bg-surface py-2 pr-2 pl-4",
-  next: "flex-col border-accent bg-surface p-4 shadow-raised sm:flex-row sm:items-center",
-  locked: "flex-row items-center border-line bg-surface-muted px-4 py-2",
-  open: "flex-col border-line bg-surface p-4 sm:flex-row sm:items-center",
+const ROW_CLASS: Record<RowState, string> = {
+  done: "py-1.5 pr-2",
+  next: "bg-accent-soft py-5",
+  locked: "py-3",
+  open: "py-3",
 };
 
 /** Screen-reader status after the step's name (none for a plain open row). */
@@ -67,12 +59,6 @@ const STATUS_KEY = {
   locked: "stepLocked",
 } as const satisfies Partial<Record<RowState, string>>;
 
-/** Node icon by state; other rows show the step kind's own icon. */
-const STATE_ICON: Partial<Record<RowState, LineIconName>> = {
-  done: "check",
-  locked: "lock",
-};
-
 function rowState(done: boolean, isNext: boolean, locked: boolean): RowState {
   if (done) return "done";
   if (isNext) return "next";
@@ -80,7 +66,7 @@ function rowState(done: boolean, isNext: boolean, locked: boolean): RowState {
   return "open";
 }
 
-/** The day path: one node per step on a vertical line. */
+/** The day as a plain list: the next step is open and big, the others stay one line each. Goes inside a `PlanFoldCard`. */
 export function PlanStepList({
   plan,
   dayIndex,
@@ -95,7 +81,7 @@ export function PlanStepList({
   hasResume,
 }: PlanStepListProps) {
   return (
-    <ol>
+    <ol className="divide-y divide-line">
       {steps.map((step, i) => (
         <PlanStepRow
           key={i}
@@ -111,7 +97,6 @@ export function PlanStepList({
             i === nextStep,
             !isOpen(i),
           )}
-          isLast={i === steps.length - 1}
           resumable={hasResume?.(i) ?? false}
           mistakesCount={mistakesCount}
           onStart={() => onStart(i)}
@@ -132,14 +117,13 @@ type PlanStepRowProps = {
   /** The day exam's best try (test row only). */
   test?: DayTestResult;
   state: RowState;
-  isLast: boolean;
   resumable: boolean;
   mistakesCount: number;
   onStart: () => void;
   onMistakes: () => void;
 };
 
-/** One step of the day path: node on the line, name, description, action. */
+/** One step of the day: number or tick, name, what it teaches, action. */
 function PlanStepRow({
   step,
   stepIndex,
@@ -149,7 +133,6 @@ function PlanStepRow({
   cards,
   test,
   state,
-  isLast,
   resumable,
   mistakesCount,
   onStart,
@@ -159,71 +142,77 @@ function PlanStepRow({
   const locale = useLocale();
   const done = state === "done";
   const locked = state === "locked";
-  const icon = STATE_ICON[state] ?? STEP_ICON[step.kind];
+  const isNext = state === "next";
+  /** A button with words doesn't fit next to the text on a phone: it goes under it there. */
+  const stacked = hasTextAction(step, state);
+  // A done row is only lower because its small icon is; with a text button it is as roomy as an open one.
+  const rowClass = ROW_CLASS[done && stacked ? "open" : state];
   const status = state === "open" ? null : t(STATUS_KEY[state]);
-  const badge = optionalBadge(t, step);
+  const optional = optionalLabel(t, step);
+  /** One line of text; a locked step keeps it for later, a lesson shows its signs instead. */
+  const body =
+    locked && step.kind !== "test" ? null : stepBody(t, step, mistakesCount);
   const result = test
-    ? ` · ${t("testResult", { correct: test.correct, total: test.total })}`
-    : "";
+    ? t("testResult", { correct: test.correct, total: test.total })
+    : null;
 
   return (
     <li
-      className="flex gap-3 sm:gap-4"
+      className={`flex gap-3 px-4 ${rowClass} ${stacked ? "items-start" : "items-center"} ${isNext ? "" : "sm:items-center"}`}
       data-plan-step={stepIndex}
-      aria-current={state === "next" ? "step" : undefined}
+      aria-current={isNext ? "step" : undefined}
     >
-      <div className="relative flex w-11 shrink-0 justify-center">
-        {!isLast && (
-          <span
-            className={`absolute top-11 bottom-0 w-0.5 ${done ? "bg-success" : "bg-line"}`}
-            aria-hidden
-          />
-        )}
-        <span
-          className={`relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-lg ${NODE_CLASS[state]}`}
-          aria-hidden
-        >
-          <LineIcon
-            name={icon}
-            className="h-5 w-5"
-            strokeWidth={done ? 3 : 2}
-          />
-        </span>
-      </div>
-      <div
-        className={`mb-2 flex min-h-11 min-w-0 flex-1 gap-3 rounded-card border ${CARD_CLASS[state]}`}
+      <span
+        className={`flex h-7 w-6 shrink-0 items-center text-lg font-bold tabular-nums ${isNext ? "text-accent" : "text-fg-subtle"}`}
+        aria-hidden
       >
-        <div className="min-w-0 flex-1">
-          <p
-            className={`text-sm font-semibold ${locked ? "text-fg-muted" : "text-fg"}`}
-          >
-            {lesson
-              ? getSubjectName(lesson.subjectId, locale)
-              : t(STEP_LABEL[step.kind])}
-            {status && <span className="sr-only">{` (${status})`}</span>}
-            {/* A plain space, not a margin: a tag that moves to the next line starts at its left edge. */}
-            {badge && " "}
-            {badge && (
-              <span
-                className={`inline-block whitespace-nowrap rounded-xs px-2 py-0.5 text-2xs font-medium ${badge.className}`}
-              >
-                {badge.label}
-              </span>
-            )}
-          </p>
-          {cards && <PlanLessonPreview cards={cards} />}
-          {!cards && (
-            <p className="mt-0.5 text-xs text-fg-subtle">
-              {stepBody(t, step, mistakesCount, locked)}
-              {result}
+        {done ? (
+          <LineIcon
+            name="check"
+            className="h-5 w-5 text-success"
+            strokeWidth={3}
+          />
+        ) : (
+          stepIndex + 1
+        )}
+      </span>
+      <div
+        className={`flex min-w-0 flex-1 gap-x-4 gap-y-3 ${stacked ? "flex-col sm:flex-row sm:items-center" : "items-center"}`}
+      >
+        {/* A long name and its signs don't fit one phone line: they stack there. */}
+        <div
+          className={`flex min-w-0 flex-1 flex-col ${isNext ? "gap-3" : "gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"}`}
+        >
+          <div>
+            <p
+              className={
+                isNext
+                  ? "text-lg font-bold text-fg"
+                  : `text-sm font-medium ${locked ? "text-fg-muted" : "text-fg"}`
+              }
+            >
+              {lesson
+                ? getSubjectName(lesson.subjectId, locale)
+                : t(STEP_LABEL[step.kind])}
+              {status && <span className="sr-only">{` (${status})`}</span>}
             </p>
+            {!cards && (body || optional) && (
+              <p className="mt-0.5 text-xs text-fg-subtle">
+                {[optional, body, result].filter(Boolean).join(" · ")}
+              </p>
+            )}
+          </div>
+          {cards && (
+            <div className={done ? "hidden sm:block" : ""}>
+              <PlanLessonPreview cards={cards} size={isNext ? "lg" : "sm"} />
+            </div>
           )}
         </div>
         {!locked && (
           <StepAction
             step={step}
             done={done}
-            primary={state === "next"}
+            primary={isNext}
             categoryId={categoryId}
             planStep={`${dayIndex}.${stepIndex}`}
             resumable={resumable}
@@ -237,22 +226,20 @@ function PlanStepRow({
   );
 }
 
-/** The pill after an optional step's name: extra tickets are the plan's final part. */
-function optionalBadge(
+/** The row ends with a button that has words (`StepAction`), not with the small "again" icon or nothing. */
+function hasTextAction(step: PlanDayStep, state: RowState): boolean {
+  if (state === "locked") return false;
+  if (state === "done") return step.kind === "exam" || step.kind === "review";
+  return true;
+}
+
+/** Said before an optional step's description: extra tickets are the plan's final part. */
+function optionalLabel(
   t: ReturnType<typeof useTranslations<"StudyPlan">>,
   step: PlanDayStep,
-): { label: string; className: string } | null {
+): string | null {
   if (isStepRequired(step.kind)) return null;
-  if (step.kind === "extra") {
-    return {
-      label: t("stepFinalPart"),
-      className: "bg-accent-soft text-accent",
-    };
-  }
-  return {
-    label: t("stepOptional"),
-    className: "bg-surface-sunken text-fg-subtle",
-  };
+  return t(step.kind === "extra" ? "stepFinalPart" : "stepOptional");
 }
 
 /** The row's one-line description. */
@@ -260,15 +247,12 @@ function stepBody(
   t: ReturnType<typeof useTranslations<"StudyPlan">>,
   step: PlanDayStep,
   mistakesCount: number,
-  locked: boolean,
 ): string {
   switch (step.kind) {
     case "review":
-      if (mistakesCount > 0) {
-        return t("reviewDayBody", { count: mistakesCount });
-      }
-      // Before the lessons are done, "no mistakes" would be premature.
-      return locked ? t("reviewDayIntro") : t("reviewDayNone");
+      return mistakesCount > 0
+        ? t("reviewDayBody", { count: mistakesCount })
+        : t("reviewDayNone");
     case "exam":
       return t("examBody");
     case "extra":
@@ -310,9 +294,9 @@ function StepAction({
   onMistakes,
 }: StepActionProps) {
   const t = useTranslations("StudyPlan");
-  const className = `inline-flex h-11 shrink-0 items-center justify-center px-5 text-sm ${
-    primary ? examCtaPillBase : outlinePillBase
-  }`;
+  const className = primary
+    ? `inline-flex h-12 shrink-0 items-center justify-center px-8 text-base ${examCtaPillBase}`
+    : `inline-flex h-11 shrink-0 items-center justify-center px-5 text-sm ${outlinePillBase}`;
 
   if (step.kind === "review") {
     if (mistakesCount === 0) return null;

@@ -1,6 +1,11 @@
 import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
 import { isStepComplete } from "./studyPlanProgress";
 
+/** Distinct subject ids of a day, in teaching order (parts of one subject merge). */
+export function daySubjects(day: Pick<PlanDay, "lessons">): number[] {
+  return [...new Set(day.lessons.map((lesson) => lesson.subjectId))];
+}
+
 /**
  * The plan's topics (subject ids, in teaching order) and which of them are
  * finished: every lesson of the subject, on whatever day, is done. A day can

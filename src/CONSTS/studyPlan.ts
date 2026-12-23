@@ -73,5 +73,8 @@ export const PLAN_STEP_PARAM = "planStep";
  */
 export const PLAN_READY_MOCKS_IN_A_ROW = 3;
 
+/** Topics a board lists by name before "+n more" (short plans pack up to 10 into a day). */
+export const PLAN_LISTED_TOPICS = 4;
+
 /** Day test picture: a fixed height, so photos of any shape take the same space. */
 export const PLAN_TEST_IMAGE_SLOT = "h-40 sm:h-44";

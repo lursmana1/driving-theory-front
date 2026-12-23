@@ -1,30 +1,40 @@
 import type { LessonCard } from "@/lib/types/studyPlan";
 
-/** Signs shown before "+n": what fits one line of a 320 px phone. */
-const MAX_SIGNS = 4;
+const SIZE = {
+  /** The next lesson: its signs are what you see first. */
+  lg: { max: 4, px: 56, className: "h-14 w-14" },
+  sm: { max: 3, px: 28, className: "h-7 w-7" },
+} as const;
 
-/** What a lesson teaches, instead of "1/8": its signs as pictures, or the names of its rules. */
-export function PlanLessonPreview({ cards }: { cards: readonly LessonCard[] }) {
+type PlanLessonPreviewProps = {
+  cards: readonly LessonCard[];
+  size: keyof typeof SIZE;
+};
+
+/** What a lesson teaches: its signs as pictures. A lesson of rules without pictures names them, when it is the next one. */
+export function PlanLessonPreview({ cards, size }: PlanLessonPreviewProps) {
+  const { max, px, className } = SIZE[size];
   const names = cards.map((card) => card.title).join(", ");
-  const signs = cards.filter((card) => card.image);
+  const signs = cards.filter((card) => card.image).slice(0, max);
+  const hidden = cards.length - signs.length;
+
   if (signs.length === 0) {
-    return (
-      <p className="mt-0.5 line-clamp-1 text-xs text-fg-subtle">{names}</p>
-    );
+    return size === "lg" ? (
+      <p className="line-clamp-2 text-sm text-fg-muted">{names}</p>
+    ) : null;
   }
-  const hidden = cards.length - Math.min(signs.length, MAX_SIGNS);
   return (
-    <div className="mt-1.5 flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       <span className="sr-only">{names}</span>
-      {signs.slice(0, MAX_SIGNS).map((card) => (
+      {signs.map((card) => (
         // eslint-disable-next-line @next/next/no-img-element -- static sign SVG
         <img
           key={card.id}
           src={card.image ?? undefined}
           alt=""
-          width={28}
-          height={28}
-          className="h-7 w-7 object-contain"
+          width={px}
+          height={px}
+          className={`rounded-xs bg-plate object-contain ${className}`}
         />
       ))}
       {hidden > 0 && (

@@ -39,17 +39,6 @@ function lengthError(err: unknown): PlanLengthError | null {
 
 const INTENSIVE_DAYS = STUDY_PLAN_PRESET_DAYS[0];
 
-function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
-  return (
-    <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-        {n}
-      </span>
-      {children}
-    </p>
-  );
-}
-
 /** Category, then the plan length (presets or 3-60 days); live preview of the day list. */
 export function PlanPicker({
   initialCategoryId,
@@ -85,7 +74,7 @@ export function PlanPicker({
     <div className="grid gap-6 lg:grid-cols-5">
       <section className="space-y-6 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-6 lg:sticky lg:top-24 lg:col-span-2 lg:self-start">
         <div className="space-y-3">
-          <StepTitle n={1}>{t("categoryLabel")}</StepTitle>
+          <p className="text-base font-bold text-fg">{t("categoryLabel")}</p>
           <div
             role="group"
             aria-label={t("categoryLabel")}
@@ -113,7 +102,9 @@ export function PlanPicker({
         </div>
 
         <div className="space-y-3">
-          <StepTitle n={2}>{t("planLengthLabel")}</StepTitle>
+          <p className="text-base font-bold text-fg">
+            {t("planLengthLabel")}
+          </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
             {STUDY_PLAN_PRESET_DAYS.map((n) => {
               const active = !custom && days === n;
@@ -317,9 +308,9 @@ export function PlanPicker({
               </button>
               <PlanSaveNotice {...save} className="text-center" />
             </div>
-            {/* After the plan and its start button, so the partner never pushes the plan itself down. */}
-            <AdSlot slot="plan" />
             <PlanDayList days={preview.days} />
+            {/* Last, so it never stands between the choice and the plan (owner 12-23). */}
+            <AdSlot slot="plan" />
             <PlanStickyBar>
               <button
                 type="button"
@@ -340,17 +331,17 @@ export function PlanPicker({
 
 /**
  * Placeholder while the preview loads. It holds roughly the preview's height (stats card + the next days' rows and the
- * folded rest, `planDayGroups`), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
+ * folded rest and the exam, `planDayGroups`), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
  */
 function PlanPreviewSkeleton({ dayCount, label }: { dayCount: number; label: string }) {
   const rows = Math.min(dayCount, PLAN_NEXT_DAYS);
-  const foldRem = dayCount > PLAN_NEXT_DAYS ? 3.75 : 0;
+  const foldRem = dayCount > PLAN_NEXT_DAYS ? 6.5 : 3.5;
   return (
     <div role="status" aria-label={label} className="space-y-5">
       <div className="h-44 rounded-panel border border-line bg-surface shadow-card motion-safe:animate-pulse" />
       <div
         className="rounded-card bg-surface-muted/60 motion-safe:animate-pulse"
-        style={{ minHeight: `${rows * 4.25 + foldRem}rem` }}
+        style={{ minHeight: `${rows * 3.5 + foldRem}rem` }}
       />
     </div>
   );

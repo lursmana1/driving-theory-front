@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
+import type {
+  PlanDay,
+  PlanDayStep,
+  SavedStudyPlan,
+} from "@/lib/types/studyPlan";
 import {
   dayStatus,
+  dayStepProgress,
   flowNextStep,
   isStepComplete,
   isStepOpen,
@@ -41,6 +46,27 @@ describe("plannedDay", () => {
     expect(plannedDay(testPlan(), 2)).toBe("2026-11-21");
     expect(plannedDay(testPlan({ shift: 3 }), 2)).toBe("2026-11-24");
     expect(plannedEndDay(testPlan({ shift: 1 }), 5)).toBe("2026-11-24");
+  });
+});
+
+describe("dayStepProgress", () => {
+  const steps = (...kinds: PlanDayStep["kind"][]) =>
+    kinds.map((kind) => ({ kind }));
+
+  it("counts the required steps only", () => {
+    const plan = testPlan({ done: { "0": { "0": "2026-11-19" } } });
+    expect(dayStepProgress(plan, 0, steps("learn", "mix", "review"))).toEqual({
+      done: 1,
+      total: 2,
+    });
+  });
+
+  it("counts every step of a day that has no required one", () => {
+    const plan = testPlan({ done: { "27": { "1": "2026-12-16" } } });
+    expect(dayStepProgress(plan, 27, steps("review", "exam", "exam"))).toEqual({
+      done: 1,
+      total: 3,
+    });
   });
 });
 

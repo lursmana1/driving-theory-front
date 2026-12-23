@@ -204,7 +204,7 @@ function LessonProgress({
               title={card.title}
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-card border p-1 ${
                 state === "current"
-                  ? "border-accent bg-surface shadow-glow"
+                  ? "border-accent bg-surface"
                   : state === "done"
                     ? "border-success bg-success-soft"
                     : "border-line bg-surface opacity-60"

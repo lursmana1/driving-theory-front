@@ -13,13 +13,11 @@ import { usePlanDayNav } from "@/utills/helpers/hooks/usePlanDayNav";
 import {
   dayMistakes,
   dayStatus,
+  dayStepProgress,
   flowNextStep,
   isDayDone,
-  isStepComplete,
   isStepOpen,
-  isStepRequired,
   openExtraStep,
-  opensByCatchUp,
   plannedDay,
   shownDay,
 } from "@/utills/helpers/studyPlanProgress";
@@ -27,21 +25,24 @@ import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { usePlanDayDoneEvent } from "@/utills/helpers/hooks/usePlanDayDoneEvent";
 import { hasStepResume, stepResumeKey } from "@/utills/helpers/planStepResume";
-import { PlanNextDay } from "./PlanNextDay";
+import { getSubjectName } from "@/CONSTS/subjects";
+import { weakLesson } from "@/utills/helpers/planAdvice";
+import type { ExamQuestion } from "@/lib/types/exam";
+import { PlanTopicList } from "./PlanTopicList";
 import { PlanDayHeader } from "./PlanDayHeader";
 import { PlanStepList } from "./PlanStepList";
 import { PlanStepRunner } from "./PlanStepRunner";
 import { PlanMistakesRound } from "./PlanMistakesRound";
 import { PlanDayDone } from "./PlanDayDone";
-import { planStreak } from "@/utills/helpers/planStreak";
 import { PlanDayPage, PlanDayShell } from "./PlanDayLayout";
 import type { PlanFlow } from "./PlanStepNext";
-import { PlanLoadError, PlanUpdatedNotice } from "./PlanPrimitives";
+import {
+  PlanBackButton,
+  PlanLoadError,
+  PlanUpdatedNotice,
+} from "./PlanPrimitives";
 import type { PlanRepeatAdvice } from "./PlanDayTestResult";
 import { PlanFold, PlanFoldCard } from "./PlanFold";
-import { getSubjectName } from "@/CONSTS/subjects";
-import { weakLesson } from "@/utills/helpers/planAdvice";
-import type { ExamQuestion } from "@/lib/types/exam";
 import { STEP_LABEL } from "./planSteps";
 
 type PlanDayClientProps = {
@@ -152,25 +153,26 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const days = preview.days;
   const planDay = days[index];
   const steps = session.steps;
-  const required = steps
-    .map((step, i) => ({ step, i }))
-    .filter(({ step }) => isStepRequired(step.kind));
-  const requiredDone = required.filter(({ step, i }) =>
-    isStepComplete(plan, index, i, step.kind),
-  ).length;
+  const progress = dayStepProgress(plan, index, steps);
   const mistakesCount = day.questionsFor(dayMistakes(plan, index)).length;
   const hasMistakes = mistakesCount > 0;
   const dayLabel = t("dayLabel", { n: index + 1 });
+  const dayDone = !!planDay && isDayDone(plan, planDay);
   const header = (
     <>
-      <PlanDayHeader
-        index={index}
-        dayCount={plan.dayCount}
-        date={planDay ? shownDay(plan, planDay) : plannedDay(plan, index)}
-        requiredDone={requiredDone}
-        requiredTotal={required.length}
-        minutes={planDay?.minutes}
-      />
+      {/* A finished day has its name on the green board (`PlanDayDone`). */}
+      {dayDone ? (
+        <PlanBackButton href="/plan">{t("backToPlan")}</PlanBackButton>
+      ) : (
+        <PlanDayHeader
+          index={index}
+          dayCount={plan.dayCount}
+          date={planDay ? shownDay(plan, planDay) : plannedDay(plan, index)}
+          doneSteps={progress.done}
+          totalSteps={progress.total}
+          minutes={planDay?.minutes}
+        />
+      )}
       <PlanUpdatedNotice
         days={day.updatedDays.filter((d) => d === index)}
         className="mt-4"
@@ -179,23 +181,11 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   );
 
   if (dayStatus(plan, days, index, today) === "locked") {
-    const prevDay = index > 0 ? days[index - 1] : undefined;
     return (
-      <PlanDayPage>
+      <PlanDayPage className="space-y-6">
         {header}
-        <div className="space-y-4 rounded-card border border-line bg-surface p-5">
-          <p className="text-sm text-fg-muted">{t("dayLocked")}</p>
-          {prevDay && isDayDone(plan, prevDay) && (
-            <PlanNextDay
-              nextDay={planDay ?? null}
-              categoryId={plan.categoryId}
-              mistakes={{
-                dayIndex: prevDay.index,
-                count: dayMistakes(plan, prevDay.index).length,
-              }}
-            />
-          )}
-        </div>
+        <p className="text-base text-fg-muted">{t("dayLocked")}</p>
+        {planDay && <PlanTopicList day={planDay} />}
       </PlanDayPage>
     );
   }
@@ -227,8 +217,8 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const flowAfter = (from: number, mistakesLeft: boolean): PlanFlow => {
     const next = flowNextStep(plan, index, steps, from, mistakesLeft);
     return {
-      requiredDone,
-      requiredTotal: required.length,
+      doneSteps: progress.done,
+      totalSteps: progress.total,
       nextLabel: next == null ? null : stepLabel(steps[next]),
       onNext: () => {
         if (next != null) startStep(next, "flow");
@@ -246,6 +236,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
       weak?.stepIndex ?? steps.findIndex((s) => s.kind === "learn");
     return {
       weakTopic: weak && {
+        subjectId: weak.subjectId,
         name: getSubjectName(weak.subjectId, locale),
         mistakes: weak.mistakes,
       },
@@ -331,7 +322,6 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   // extra round (the plan's final part) is the default, skip stays possible.
   const nextStep =
     flowNextStep(plan, index, steps, -1, hasMistakes) ?? extraStep ?? undefined;
-  const dayDone = !!planDay && isDayDone(plan, planDay);
   const extra =
     extraStep == null
       ? null
@@ -343,8 +333,6 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
   const trainerDue =
     user?.trainer?.find((row) => row.categoryId === plan.categoryId)?.dueNow ??
     0;
-  const nextStatus =
-    index + 1 < days.length ? dayStatus(plan, days, index + 1, today) : null;
   const showMistakesBanner = hasMistakes && !dayDone && reviewIndex === -1;
 
   const stepList = (
@@ -371,18 +359,23 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
       {header}
       {dayDone && (
         <PlanDayDone
-          dayIndex={index}
-          categoryId={plan.categoryId}
-          lessons={planDay.lessons}
-          test={plan.tests[String(index)]}
+          plan={plan}
+          days={days}
+          day={planDay}
+          today={today}
+          mistakesCount={mistakesCount}
           extra={extra}
           trainerDue={trainerDue}
-          catchUp={opensByCatchUp(plan, days, index + 1, today)}
-          nextDay={days[index + 1] ?? null}
-          nextStatus={nextStatus}
-          mistakesCount={mistakesCount}
-          streak={planStreak(plan, today)}
-        />
+        >
+          <PlanFoldCard>
+            <PlanFold
+              title={t("daySteps")}
+              count={`${progress.done} / ${progress.total}`}
+            >
+              {stepList}
+            </PlanFold>
+          </PlanFoldCard>
+        </PlanDayDone>
       )}
       {/* Days without a mistakes step (day 1): the round stays reachable here. */}
       {showMistakesBanner && (
@@ -399,18 +392,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           </button>
         </section>
       )}
-      {/* A finished day: the result is the page, its steps are one tap away. */}
-      {dayDone && (
-        <PlanFoldCard>
-          <PlanFold
-            title={t("daySteps")}
-            count={`${requiredDone} / ${required.length}`}
-          >
-            <div className="p-4">{stepList}</div>
-          </PlanFold>
-        </PlanFoldCard>
-      )}
-      {!dayDone && stepList}
+      {!dayDone && <PlanFoldCard>{stepList}</PlanFoldCard>}
     </PlanDayPage>
   );
 }

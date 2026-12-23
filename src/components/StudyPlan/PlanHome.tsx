@@ -10,7 +10,7 @@ import {
   currentDayIndex,
   dayStatus,
   daysBehind,
-  extraRoundDone,
+  openExtraStep,
   isDayDone,
   extraTicketsDone,
   planCoverage,
@@ -24,7 +24,11 @@ import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
 import { useStudyDay } from "@/utills/helpers/hooks/useStudyDay";
 import { usePlanSync } from "@/utills/helpers/hooks/usePlanSync";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { planTopics } from "@/utills/helpers/planTopics";
 import { PlanDayList } from "./PlanDayList";
+import { PlanFinishedDays } from "./PlanFinishedDays";
+import { daysBetween } from "./planDates";
+import { usePlanDateFormat } from "./planLabels";
 import { PlanHero } from "./PlanHero";
 import {
   PlanConfirmSheet,
@@ -36,7 +40,6 @@ import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
 import { PlanFoldCard } from "./PlanFold";
 import { PlanReadiness, useMockStreak } from "./PlanReadiness";
 import { PlanTopics } from "./PlanTopics";
-import { planTopics } from "@/utills/helpers/planTopics";
 import { PlanBehindNotice } from "./PlanBehindNotice";
 
 type PlanHomeProps = {
@@ -47,9 +50,10 @@ type PlanHomeProps = {
   save: PlanSaveState;
 };
 
-/** Plan home: today's day as a hero, the day timeline, a mock-exam card. */
+/** Plan home: the board with today, the road ahead on the left, what is behind (finished days, progress) on the right. */
 export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const t = useTranslations("StudyPlan");
+  const formatDay = usePlanDateFormat();
   const today = useStudyDay();
   const [confirmReset, setConfirmReset] = useState(false);
   const closeReset = useCallback(() => setConfirmReset(false), []);
@@ -69,7 +73,6 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const current = currentDayIndex(plan, days);
   const currentDay = current != null ? days[current] : null;
   const doneCount = days.filter((d) => isDayDone(plan, d)).length;
-  const dateOf = (day: PlanDay) => shownDay(plan, day);
   const behind = daysBehind(plan, days, today);
   const moveBy = daysToMove(plan, days, today);
   const currentOpen =
@@ -78,6 +81,23 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const seen = planCoverage(plan, days);
   const total = preview.totalQuestions;
   const learned = planTopics(plan, days);
+  /** A day ahead: "tomorrow" or its date; nothing when that date passed while the learner was away. */
+  const dateLabel = (day: PlanDay) => {
+    if (day.index === current) return t("tomorrow");
+    const date = shownDay(plan, day);
+    if (date <= today) return null;
+    return daysBetween(today, date) === 1 ? t("tomorrow") : formatDay(date);
+  };
+  const finishedDays = (
+    <PlanFinishedDays
+      days={days.slice(0, current ?? days.length)}
+      dateOf={(day) => shownDay(plan, day)}
+      extraLeftOf={(day) => {
+        const step = openExtraStep(plan, day);
+        return step == null ? 0 : day.steps[step].questionCount;
+      }}
+    />
+  );
 
   return (
     <div className="space-y-6">
@@ -108,14 +128,16 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* min-w-0: a grid column must not grow to the one-line day summaries. */}
         <div className="min-w-0 lg:col-span-2">
-          <PlanDayList
-            days={days}
-            dateOf={dateOf}
-            currentIndex={currentOpen ? current : null}
-            statusOf={(day) => dayStatus(plan, days, day.index, today)}
-            extraDoneOf={(day) => extraRoundDone(plan, day)}
-            examDay={plan.examDay}
-          />
+          {/* An open day is the board above; a day that opens tomorrow is the first row. */}
+          {currentDay ? (
+            <PlanDayList
+              days={days.slice(currentDay.index + (currentOpen ? 1 : 0))}
+              dateLabel={dateLabel}
+              examDay={plan.examDay}
+            />
+          ) : (
+            <PlanFoldCard>{finishedDays}</PlanFoldCard>
+          )}
         </div>
 
         {/* The column stretches to the day list's height so the partner card at its end can stick: the info scrolls
@@ -123,6 +145,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             column follows the day list, so the card sits lower. */}
         <div className="space-y-4">
           <PlanFoldCard>
+            {currentDay && finishedDays}
             <PlanReadiness
               streak={mockStreak}
               seen={seen}

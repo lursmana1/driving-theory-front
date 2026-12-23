@@ -7,12 +7,12 @@ import {
   examCtaPillBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
-import { LineIcon } from "@/components/Icon/LineIcon";
+import { PlanTopicSign } from "./PlanTopicSign";
 
 /** Which lesson to repeat after a failed exam. */
 export type PlanRepeatAdvice = {
   /** The topic most mistakes came from; null when none stands out (then: the day's lessons from the start). */
-  weakTopic: { name: string; mistakes: number } | null;
+  weakTopic: { subjectId: number; name: string; mistakes: number } | null;
   onOpen: () => void;
 };
 
@@ -82,27 +82,16 @@ export function PlanDayTestResult({
 
   return (
     <div className="space-y-4 rounded-panel border border-line bg-surface p-5 text-center shadow-card sm:p-7">
-      <span
-        aria-hidden
-        className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
-          passed
-            ? "bg-success-soft text-success-strong"
-            : "bg-danger-soft text-danger"
-        }`}
-      >
-        <LineIcon
-          name={passed ? "check" : "x"}
-          className="h-7 w-7"
-          strokeWidth={3}
-        />
-      </span>
-      <h2 ref={headingRef} tabIndex={-1} className="space-y-4 outline-none">
-        <span className="block text-3xl font-bold tabular-nums text-fg">
+      <h2 ref={headingRef} tabIndex={-1} className="space-y-2 outline-none">
+        <span className="block text-5xl font-bold tabular-nums text-fg">
           {correct}
-          <span className="text-lg font-medium text-fg-subtle">/{total}</span>
+          <span className="text-2xl font-medium text-fg-subtle">
+            {" "}
+            / {total}
+          </span>
         </span>
         <span
-          className={`block text-sm font-semibold ${passed ? "text-success-strong" : "text-danger"}`}
+          className={`block text-base font-semibold ${passed ? "text-success-strong" : "text-danger"}`}
         >
           {passed ? t("testPassed") : t("testFailed")}
           {" · "}
@@ -115,7 +104,8 @@ export function PlanDayTestResult({
         </p>
       )}
       {!passed && weakTopic && (
-        <p className="rounded-card bg-surface-muted px-3 py-2 text-sm font-medium text-fg">
+        <p className="flex items-center justify-center gap-3 border-y border-line py-3 text-left text-sm font-medium text-fg">
+          <PlanTopicSign subjectId={weakTopic.subjectId} />
           {t("testWeakTopic", {
             topic: weakTopic.name,
             count: weakTopic.mistakes,

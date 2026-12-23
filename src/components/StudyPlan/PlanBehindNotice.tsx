@@ -52,27 +52,29 @@ export function PlanBehindNotice({
   const warmUp = lastOpenMistakes(plan, currentIndex);
 
   return (
-    <section aria-labelledby="plan-behind-title" className="space-y-3">
-      <div className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card">
-        <div className="space-y-1">
-          <h2 id="plan-behind-title" className="text-base font-bold text-fg">
-            {t("backTitle")}
-          </h2>
-          <p className="text-sm text-fg-muted">
-            {t(warmUp ? "backWarmUp" : "backContinue", { n: currentIndex + 1 })}
-          </p>
-        </div>
-        {warmUp && (
-          <Link
-            href={`/plan/day/${warmUp.dayIndex}?step=mistakes`}
-            className={`h-11 w-full gap-2 px-4 text-sm sm:w-auto ${outlinePillBase}`}
-          >
-            <LineIcon name="repeat" className="h-4 w-4" />
-            {t("backFixMistakes", { count: warmUp.count })}
-          </Link>
-        )}
-      </div>
+    <section aria-labelledby="plan-behind-title">
       <PlanFoldCard>
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 id="plan-behind-title" className="text-lg font-bold text-fg">
+              {t("backTitle")}
+            </h2>
+            <p className="text-sm text-fg-muted">
+              {t(warmUp ? "backWarmUp" : "backContinue", {
+                n: currentIndex + 1,
+              })}
+            </p>
+          </div>
+          {warmUp && (
+            <Link
+              href={`/plan/day/${warmUp.dayIndex}?step=mistakes`}
+              className={`h-11 w-full shrink-0 gap-2 px-4 text-sm sm:w-auto ${outlinePillBase}`}
+            >
+              <LineIcon name="repeat" className="h-4 w-4" />
+              {t("backFixMistakes", { count: warmUp.count })}
+            </Link>
+          )}
+        </div>
         <PlanFold
           title={t("planDates")}
           count={t("daysLate", { count: behind })}
