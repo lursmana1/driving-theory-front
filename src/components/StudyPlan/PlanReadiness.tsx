@@ -10,6 +10,7 @@ import {
 import { PLAN_READY_MOCKS_IN_A_ROW } from "@/CONSTS/studyPlan";
 import { subscribeStatsRefresh } from "@/lib/statsRefresh";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import { PlanFold } from "./PlanFold";
 
 type PlanReadinessProps = {
   /** Passed simulations in a row (`useMockStreak`); null for guests / loading. */
@@ -19,7 +20,6 @@ type PlanReadinessProps = {
   total: number;
   daysDone: number;
   dayCount: number;
-  className?: string;
 };
 
 /** Recent full exams of this category, newest first (signed-in users only). */
@@ -86,7 +86,6 @@ export function PlanReadiness({
   total,
   daysDone,
   dayCount,
-  className = "",
 }: PlanReadinessProps) {
   const t = useTranslations("StudyPlan");
   const { user } = useAuth();
@@ -128,18 +127,17 @@ export function PlanReadiness({
         : "bg-line-strong";
 
   return (
-    <section
-      aria-label={t("readinessTitle")}
-      className={`space-y-3 rounded-card border border-line bg-surface p-4 shadow-card ${className}`}
-    >
-      <div className="flex items-center gap-2">
+    <PlanFold
+      title={t("readinessTitle")}
+      light={
         <span
           aria-hidden
           className={`h-3 w-3 shrink-0 rounded-full ${lightClass}`}
         />
-        <p className="text-sm font-semibold text-fg">{t("readinessTitle")}</p>
-      </div>
-      <ol className="space-y-1.5">
+      }
+      count={`${steps.filter((step) => step.done).length} / ${steps.length}`}
+    >
+      <ol className="space-y-2 px-4 pt-4">
         {steps.map((step) => (
           <li key={step.key} className="flex items-start gap-2 text-xs">
             <span
@@ -161,7 +159,7 @@ export function PlanReadiness({
           </li>
         ))}
       </ol>
-      <p className="text-xs leading-relaxed text-fg-subtle">
+      <p className="px-4 pt-3 pb-4 text-xs leading-relaxed text-fg-subtle">
         {light === "ready"
           ? t("readinessReady")
           : light === "almost"
@@ -169,6 +167,6 @@ export function PlanReadiness({
             : t("readinessStarted")}
         {!user && ` ${t("readinessGuest")}`}
       </p>
-    </section>
+    </PlanFold>
   );
 }

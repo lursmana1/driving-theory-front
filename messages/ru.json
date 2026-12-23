@@ -636,9 +636,9 @@
     "requiredUnit": "обязательных билетов",
     "optionalUnit": "дополнительно",
     "readinessTitle": "Готовность к экзамену",
-    "readinessStepDays": "Дни плана: {done} / {total}",
-    "readinessStepCoverage": "Каждый билет просмотрен хотя бы раз: {seen} / {total}",
-    "readinessStepMocks": "Последние {count} симуляции сданы подряд: {done} / {count}",
+    "readinessStepDays": "Дни плана: {done} / {total}",
+    "readinessStepCoverage": "Каждый билет просмотрен хотя бы раз: {seen} / {total}",
+    "readinessStepMocks": "Последние {count} симуляции сданы подряд: {done} / {count}",
     "readinessReady": "Ты готов: сдаёшь симуляции подряд.",
     "readinessAlmost": "Все билеты просмотрены — теперь симуляции подряд.",
     "readinessStarted": "Просмотр билетов — ещё не готовность: зелёный свет загорается, когда сдаёшь симуляции.",
@@ -653,7 +653,7 @@
     "quizRight": "Верно",
     "quizWrong": "Неверно",
     "statusToday": "Сегодня",
-    "lessonTitle": "{subject} · {part}/{parts}",
+    "lessonTitle": "{subject} · {part}/{parts}",
     "resetPlan": "Начать новый план",
     "resetConfirm": "Этот план сохранится в «Прошлых планах». Затем выберешь новый: другой длины или тот же заново. Продолжить?",
     "resetYes": "Да, новый план",
@@ -712,7 +712,8 @@
     "testReview": "Разобрать ошибки",
     "testRetry": "Пройти тест ещё раз",
     "testBack": "Назад ко дню",
-    "weekLabel": "Неделя {n}",
+    "finishedDays": "Пройденные дни",
+    "laterDays": "Остальные дни",
     "startDay": "Начать день {n}",
     "examCountdown": "До экзамена {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} · {date}",
     "dayRule": "Каждый день в 04:00 открывается один новый день, так между новыми уроками всегда есть ночь сна.",

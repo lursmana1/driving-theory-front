@@ -44,12 +44,14 @@ export function PlanRing({ done, total, label }: PlanRingProps) {
       </svg>
       <div
         aria-hidden
-        className="absolute inset-0 flex flex-col items-center justify-center leading-none"
+        className="absolute inset-0 flex items-center justify-center"
       >
-        <span className="text-xl font-bold tabular-nums sm:text-2xl">
-          {done}
-        </span>
-        <span className="mt-0.5 text-2xs text-on-hero/75">/ {total}</span>
+        <p className="flex items-baseline gap-0.5 leading-none">
+          <span className="text-lg font-bold tabular-nums sm:text-xl">
+            {done}
+          </span>
+          <span className="text-xs tabular-nums text-on-hero/75">/{total}</span>
+        </p>
       </div>
     </div>
   );

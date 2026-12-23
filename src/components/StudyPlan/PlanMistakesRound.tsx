@@ -76,8 +76,6 @@ export function PlanMistakesRound({
       <PlanStepHeader
         backLabel={dayLabel}
         onBack={onClose}
-        icon="repeat"
-        eyebrow={dayLabel}
         title={t("dayMistakesTitle")}
         headingRef={headingRef}
       />

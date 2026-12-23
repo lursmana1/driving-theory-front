@@ -42,6 +42,7 @@ import {
   PlanUpdatedNotice,
 } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
+import { PlanFoldCard } from "./PlanFold";
 import { PlanReadiness, useMockStreak } from "./PlanReadiness";
 import { PlanStreakChip } from "./PlanStreakChip";
 import { PlanTopics } from "./PlanTopics";
@@ -124,8 +125,9 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
                     : t("todayHeadline", { count: topics.length })}
             </h2>
             {currentDay && currentOpen && currentDay.kind === "learn" && (
+              // Phones: today's row just below lists the same topics.
               <ul
-                className="flex flex-wrap gap-1.5"
+                className="hidden flex-wrap gap-1.5 sm:flex"
                 aria-label={t("todayTopics")}
               >
                 {topics.slice(0, PLAN_HERO_TOPICS).map((topic) => (
@@ -182,7 +184,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             label={t("coverageOf", { seen, total })}
           />
           {remaining > 0 && (
-            <p className="text-xs text-on-hero/80">
+            <p className="hidden text-xs text-on-hero/80 sm:block">
               {/* Behind: the banner below says where the plan stands. */}
               {pace > 0 &&
                 behind === 0 &&
@@ -240,21 +242,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
         />
       )}
 
-      {/* Phones: the readiness light sits right under the hero, not after 14 days of list. */}
-      <PlanReadiness
-        streak={mockStreak}
-        seen={seen}
-        total={total}
-        daysDone={doneCount}
-        dayCount={days.length}
-        className="lg:hidden"
-      />
-      <PlanTopics
-        finished={learned.finished}
-        total={learned.all.length}
-        className="lg:hidden"
-      />
-
+      {/* Phones: the days come right after the hero; everything about progress follows them. */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* min-w-0: a grid column must not grow to the one-line day summaries. */}
         <div className="min-w-0 lg:col-span-2">
@@ -271,19 +259,19 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             away, the card stays in view for the whole list (owner 12-17: the clicks come from here). On phones the
             column follows the day list, so the card sits lower. */}
         <aside className="space-y-4">
-          <PlanReadiness
-            streak={mockStreak}
-            seen={seen}
-            total={total}
-            daysDone={doneCount}
-            dayCount={days.length}
-            className="hidden lg:block"
-          />
-          <PlanTopics
-            finished={learned.finished}
-            total={learned.all.length}
-            className="hidden lg:block"
-          />
+          <PlanFoldCard>
+            <PlanReadiness
+              streak={mockStreak}
+              seen={seen}
+              total={total}
+              daysDone={doneCount}
+              dayCount={days.length}
+            />
+            <PlanTopics
+              finished={learned.finished}
+              total={learned.all.length}
+            />
+          </PlanFoldCard>
           {preview.optionalQuestions > 0 && (
             <section className="space-y-2 rounded-card border border-accent/40 bg-accent-soft/40 p-4 shadow-card">
               <p className="flex items-center gap-2 text-sm font-semibold text-fg">

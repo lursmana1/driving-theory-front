@@ -104,13 +104,7 @@ export function PlanLessonRunner({
   return (
     <div className="space-y-4">
       {resumedAt != null && <PlanResumeNotice onRestart={restart} />}
-      <LessonStrip cards={cards} items={items} position={position} />
-      <PlanProgressBar
-        value={position}
-        max={items.length}
-        className="h-1.5"
-        label={t("progressLesson", { n: position + 1, total: items.length })}
-      />
+      <LessonProgress cards={cards} items={items} position={position} />
 
       <div
         ref={itemRef}
@@ -162,8 +156,8 @@ export function PlanLessonRunner({
   );
 }
 
-/** The lesson's cards as small chips, the current one highlighted. */
-function LessonStrip({
+/** The progress bar with "card n / total"; from tablets up also the lesson's cards as small chips. */
+function LessonProgress({
   cards,
   items,
   position,
@@ -189,12 +183,9 @@ function LessonStrip({
     }
   }
   return (
-    <div className="flex items-center gap-3">
-      {/* Decorative: the "card n / total" text next to it says the same. */}
-      <div
-        aria-hidden
-        className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1"
-      >
+    <div className="space-y-3">
+      {/* Decorative: the "card n / total" text below says the same. */}
+      <div aria-hidden className="hidden gap-1.5 overflow-x-auto pb-1 sm:flex">
         {cards.map((card, i) => {
           const n = i + 1;
           const state =
@@ -233,11 +224,19 @@ function LessonStrip({
           );
         })}
       </div>
-      {currentCard > 0 && !pastCards && (
-        <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
-          {t("cardOf", { n: currentCard, total: cards.length })}
-        </span>
-      )}
+      <div className="flex items-center gap-3">
+        <PlanProgressBar
+          value={position}
+          max={items.length}
+          className="h-1.5 flex-1"
+          label={t("progressLesson", { n: position + 1, total: items.length })}
+        />
+        {currentCard > 0 && !pastCards && (
+          <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
+            {t("cardOf", { n: currentCard, total: cards.length })}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

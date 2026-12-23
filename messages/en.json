@@ -636,9 +636,9 @@
     "requiredUnit": "required tickets",
     "optionalUnit": "extra",
     "readinessTitle": "Exam readiness",
-    "readinessStepDays": "Plan days: {done} / {total}",
-    "readinessStepCoverage": "Every ticket seen at least once: {seen} / {total}",
-    "readinessStepMocks": "Last {count} simulations passed in a row: {done} / {count}",
+    "readinessStepDays": "Plan days: {done} / {total}",
+    "readinessStepCoverage": "Every ticket seen at least once: {seen} / {total}",
+    "readinessStepMocks": "Last {count} simulations passed in a row: {done} / {count}",
     "readinessReady": "You are ready: you pass simulations in a row.",
     "readinessAlmost": "Every ticket seen. Now simulations, in a row.",
     "readinessStarted": "Seeing tickets is not readiness yet: the green light comes from passing simulations.",
@@ -653,7 +653,7 @@
     "quizRight": "Correct",
     "quizWrong": "Wrong",
     "statusToday": "Today",
-    "lessonTitle": "{subject} · {part}/{parts}",
+    "lessonTitle": "{subject} · {part}/{parts}",
     "resetPlan": "Start a new plan",
     "resetConfirm": "This plan will be kept under “Previous plans”. Then you choose a new one: another length, or the same one from the start. Continue?",
     "resetYes": "Yes, a new plan",
@@ -712,7 +712,8 @@
     "testReview": "Go through the wrong answers",
     "testRetry": "Try the test again",
     "testBack": "Back to the day",
-    "weekLabel": "Week {n}",
+    "finishedDays": "Finished days",
+    "laterDays": "Remaining days",
     "startDay": "Start day {n}",
     "examCountdown": "{days, plural, one {# day} other {# days}} to the exam · {date}",
     "dayRule": "One new day opens every day at 04:00, so there is always a night's sleep between new lessons.",

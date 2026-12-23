@@ -18,6 +18,7 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
+import { PLAN_NEXT_DAYS } from "@/utills/helpers/planDayGroups";
 import { PlanDayList } from "./PlanDayList";
 import { PlanNote, PlanStat, PlanStickyBar } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
@@ -276,16 +277,17 @@ export function PlanPicker({
           <>
             <div className="space-y-4 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
               {/* What the plan requires vs what stays optional: the trade-off behind the length. */}
-              <div className="grid grid-cols-3 gap-2">
-                <PlanStat value={preview.dayCount} label={t("daysUnit")} />
+              <div className="grid auto-cols-fr grid-flow-col gap-2">
                 <PlanStat
                   value={preview.totalQuestions - preview.optionalQuestions}
                   label={t("requiredUnit")}
                 />
-                <PlanStat
-                  value={preview.optionalQuestions}
-                  label={t("optionalUnit")}
-                />
+                {preview.optionalQuestions > 0 && (
+                  <PlanStat
+                    value={preview.optionalQuestions}
+                    label={t("optionalUnit")}
+                  />
+                )}
               </div>
               {preview.mode === "short" && preview.optionalQuestions > 0 && (
                 <PlanNote>
@@ -331,17 +333,18 @@ export function PlanPicker({
 }
 
 /**
- * Placeholder while the preview loads. It holds roughly the preview's height (stats card + one row per day, a heading
- * per week), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
+ * Placeholder while the preview loads. It holds roughly the preview's height (stats card + the next days' rows and the
+ * folded rest, `planDayGroups`), so the "how it works" section below does not jump down when the preview arrives (CLS 0.36 on phones).
  */
 function PlanPreviewSkeleton({ dayCount, label }: { dayCount: number; label: string }) {
-  const weeks = Math.max(1, Math.ceil(dayCount / 7));
+  const rows = Math.min(dayCount, PLAN_NEXT_DAYS);
+  const foldRem = dayCount > PLAN_NEXT_DAYS ? 3.75 : 0;
   return (
     <div role="status" aria-label={label} className="space-y-5">
       <div className="h-44 rounded-panel border border-line bg-surface shadow-card motion-safe:animate-pulse" />
       <div
         className="rounded-card bg-surface-muted/60 motion-safe:animate-pulse"
-        style={{ minHeight: `calc(${dayCount} * 4.25rem + ${weeks} * 1.5rem + ${weeks - 1} * 1.5rem)` }}
+        style={{ minHeight: `${rows * 4.25 + foldRem}rem` }}
       />
     </div>
   );

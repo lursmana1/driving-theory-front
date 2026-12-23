@@ -1,37 +1,25 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getSubjectName } from "@/CONSTS/subjects";
+import { PlanFold } from "./PlanFold";
 
 type PlanTopicsProps = {
   /** Subject ids of the finished topics (`planTopics`). */
   finished: number[];
   total: number;
-  className?: string;
 };
 
 /**
- * What the learner has got through, by name: "3 of 20 topics" says more than a ticket count.
- * Hidden until the first topic is finished: "0 of 32" would only discourage a beginner.
+ * What the learner has got through: "3 / 20 topics" on one line, the names behind a tap (a late plan has 30).
+ * Hidden until the first topic is finished: "0 / 32" would only discourage a beginner.
  */
-export function PlanTopics({
-  finished,
-  total,
-  className = "",
-}: PlanTopicsProps) {
+export function PlanTopics({ finished, total }: PlanTopicsProps) {
   const t = useTranslations("StudyPlan");
   const locale = useLocale();
   if (finished.length === 0) return null;
 
   return (
-    <section
-      className={`space-y-3 rounded-card border border-line bg-surface p-4 shadow-card ${className}`}
-    >
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <h3 className="font-semibold text-fg">{t("topicsTitle")}</h3>
-        <span className="tabular-nums text-fg-muted">
-          {finished.length} / {total}
-        </span>
-      </div>
-      <ul className="flex flex-wrap gap-1.5">
+    <PlanFold title={t("topicsTitle")} count={`${finished.length} / ${total}`}>
+      <ul className="flex flex-wrap gap-1.5 p-4">
         {finished.map((id) => (
           <li
             key={id}
@@ -41,6 +29,6 @@ export function PlanTopics({
           </li>
         ))}
       </ul>
-    </section>
+    </PlanFold>
   );
 }

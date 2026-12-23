@@ -21,7 +21,7 @@ import { PlanConfirmSheet } from "./PlanPrimitives";
 import { PlanDayPage, PlanStepHeader } from "./PlanDayLayout";
 import { PlanStepNext, type PlanFlow } from "./PlanStepNext";
 import { useLessonTitle } from "./planLabels";
-import { STEP_ICON, STEP_LABEL } from "./planSteps";
+import { STEP_LABEL } from "./planSteps";
 
 type PlanStepRunnerProps = {
   step: PlanDayStep;
@@ -150,8 +150,6 @@ export function PlanStepRunner({
       <PlanStepHeader
         backLabel={dayLabel}
         onBack={requestClose}
-        icon={STEP_ICON[step.kind]}
-        eyebrow={lesson ? stepName : dayLabel}
         title={lesson ? lessonTitle(lesson) : stepName}
         headingRef={headingRef}
       />

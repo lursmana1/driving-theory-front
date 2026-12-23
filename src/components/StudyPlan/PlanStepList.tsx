@@ -48,11 +48,12 @@ const NODE_CLASS: Record<RowState, string> = {
   open: "border border-line bg-surface text-fg-muted",
 };
 
+/** Finished and locked rows stay one short line, so the next step is on the first phone screen. */
 const CARD_CLASS: Record<RowState, string> = {
-  done: "border-line bg-surface",
-  next: "border-accent bg-surface shadow-raised",
-  locked: "border-line bg-surface-muted",
-  open: "border-line bg-surface",
+  done: "flex-row items-center border-line bg-surface py-2 pr-2 pl-4",
+  next: "flex-col border-accent bg-surface p-4 shadow-raised sm:flex-row sm:items-center",
+  locked: "flex-row items-center border-line bg-surface-muted px-4 py-2",
+  open: "flex-col border-line bg-surface p-4 sm:flex-row sm:items-center",
 };
 
 /** Screen-reader status after the step's name (none for a plain open row). */
@@ -182,35 +183,30 @@ function PlanStepRow({
         </span>
       </div>
       <div
-        className={`mb-3 flex min-w-0 flex-1 flex-col gap-3 rounded-card border p-4 sm:flex-row sm:items-center ${CARD_CLASS[state]}`}
+        className={`mb-2 flex min-h-11 min-w-0 flex-1 gap-3 rounded-card border ${CARD_CLASS[state]}`}
       >
         <div className="min-w-0 flex-1">
           <p
             className={`text-sm font-semibold ${locked ? "text-fg-muted" : "text-fg"}`}
           >
-            {t(STEP_LABEL[step.kind])}
+            {lesson ? lessonTitle(lesson) : t(STEP_LABEL[step.kind])}
             {status && <span className="sr-only">{` (${status})`}</span>}
+            {/* A plain space, not a margin: a tag that moves to the next line starts at its left edge. */}
+            {badge && " "}
             {badge && (
               <span
-                className={`ml-2 rounded-xs px-2 py-0.5 text-2xs font-medium ${badge.className}`}
+                className={`inline-block whitespace-nowrap rounded-xs px-2 py-0.5 text-2xs font-medium ${badge.className}`}
               >
                 {badge.label}
               </span>
             )}
           </p>
-          {lesson && (
-            <p className="text-sm text-fg-muted">{lessonTitle(lesson)}</p>
-          )}
           <p className="mt-0.5 text-xs text-fg-subtle">
             {stepBody(t, step, mistakesCount, locked)}
             {result}
           </p>
         </div>
-        {locked ? (
-          <p className="shrink-0 text-xs text-fg-subtle" aria-hidden>
-            {t("stepLocked")}
-          </p>
-        ) : (
+        {!locked && (
           <StepAction
             step={step}
             done={done}
@@ -333,6 +329,22 @@ function StepAction({
   const startLabel = resumable
     ? t("stepContinue")
     : t(done ? "stepAgain" : "stepStart");
+  if (done) {
+    return (
+      <button
+        type="button"
+        onClick={onStart}
+        aria-label={startLabel}
+        title={startLabel}
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-fg-subtle transition hover:bg-surface-muted hover:text-fg"
+      >
+        <LineIcon
+          name={resumable ? "arrowRight" : "repeat"}
+          className="h-5 w-5"
+        />
+      </button>
+    );
+  }
   return (
     <button type="button" onClick={onStart} className={className}>
       {startLabel}

@@ -1,4 +1,5 @@
 import type { CityExamQuestion } from "@/lib/types/cityExam";
+import { LineIcon } from "@/components/Icon/LineIcon";
 
 type CityExamQuestionListProps = {
   questions: { id: string; item: CityExamQuestion }[];
@@ -37,12 +38,10 @@ export default function CityExamQuestionList({
                 {item.question}
               </p>
             </div>
-            <span
-              aria-hidden
-              className="mt-1 shrink-0 text-sm text-fg-faint transition-transform duration-200 group-open:rotate-180"
-            >
-              ▼
-            </span>
+            <LineIcon
+              name="chevronDown"
+              className="mt-1 h-5 w-5 text-fg-subtle transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            />
           </summary>
           <div className="pb-6">
             <p className="whitespace-pre-line text-body leading-7 text-fg-muted">

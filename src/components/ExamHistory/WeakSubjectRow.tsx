@@ -11,7 +11,7 @@ import {
   getQuestionPreview,
   getQuestionTicketPath,
 } from "@/utills/helpers/questionLinks";
-import { Icon } from "@/components/Icon/Icon";
+import { LineIcon } from "@/components/Icon/LineIcon";
 
 type WeakSubjectRowProps = {
   item: OverviewWeakSubject;
@@ -128,15 +128,15 @@ export function WeakSubjectRow({
   const body = (
     <div className="space-y-2.5">
       <div className="flex items-start gap-2">
-        {hasQuestions ? (
-          <Icon
-            name="chevronDown"
-            className={`mt-0.5 h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          />
-        ) : null}
         <p className="min-w-0 flex-1 text-sm font-medium leading-snug text-fg sm:text-base">
           {subjectName}
         </p>
+        {hasQuestions && (
+          <LineIcon
+            name="chevronDown"
+            className={`h-5 w-5 text-fg-subtle transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          />
+        )}
       </div>
 
       <StatBadges

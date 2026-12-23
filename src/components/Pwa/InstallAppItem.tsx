@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { LineIcon } from "@/components/Icon/LineIcon";
 import { burgerAccountLink } from "@/layoutComponents/Header/headerStyles";
 import type { InstallGuide } from "@/utills/helpers/hooks/useInstallPrompt";
 
@@ -67,12 +68,13 @@ export function InstallAppItem({ canInstall, guide, onInstall }: InstallAppItemP
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="install-steps"
-        className={`${burgerAccountLink} gap-2`}
+        className={`${burgerAccountLink} w-full gap-2`}
       >
         {t("install")}
-        <span aria-hidden="true" className={`text-sm transition-transform ${open ? "rotate-180" : ""}`}>
-          ▾
-        </span>
+        <LineIcon
+          name="chevronDown"
+          className={`ml-auto h-5 w-5 text-fg-subtle transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <div id="install-steps" className="mt-2 rounded-card border border-line bg-surface-muted p-4">
