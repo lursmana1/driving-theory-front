@@ -43,6 +43,10 @@ import {
 } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
 import { PlanReadiness, useMockStreak } from "./PlanReadiness";
+import { PlanStreakChip } from "./PlanStreakChip";
+import { PlanTopics } from "./PlanTopics";
+import { planTopics } from "@/utills/helpers/planTopics";
+import { planStreak } from "@/utills/helpers/planStreak";
 import { daysBetween, formatPlanDayLong } from "./planDates";
 import { PlanBehindNotice } from "./PlanBehindNotice";
 import { useDayTopics } from "./planLabels";
@@ -95,6 +99,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
       : days.filter((d) => d.kind === "learn" && d.index >= current).length;
   const pace = learnDaysLeft > 0 ? Math.ceil(remaining / learnDaysLeft) : 0;
   const pastHalf = total > 0 && seen / total >= 0.5;
+  const learned = planTopics(plan, days);
   const toExam = plan.examDay ? daysBetween(today, plan.examDay) : null;
   const topics = currentDay ? topicsOf(currentDay) : [];
 
@@ -149,6 +154,10 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             total={days.length}
             label={t("daysDone", { done: doneCount, total: days.length })}
           />
+        </div>
+
+        <div className="mt-4">
+          <PlanStreakChip count={planStreak(plan, today)} tone="light" />
         </div>
 
         {/*
@@ -240,6 +249,11 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
         dayCount={days.length}
         className="lg:hidden"
       />
+      <PlanTopics
+        finished={learned.finished}
+        total={learned.all.length}
+        className="lg:hidden"
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* min-w-0: a grid column must not grow to the one-line day summaries. */}
@@ -263,6 +277,11 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             total={total}
             daysDone={doneCount}
             dayCount={days.length}
+            className="hidden lg:block"
+          />
+          <PlanTopics
+            finished={learned.finished}
+            total={learned.all.length}
             className="hidden lg:block"
           />
           {preview.optionalQuestions > 0 && (

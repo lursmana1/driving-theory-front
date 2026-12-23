@@ -36,6 +36,7 @@ import { PlanStepList } from "./PlanStepList";
 import { PlanStepRunner } from "./PlanStepRunner";
 import { PlanMistakesRound } from "./PlanMistakesRound";
 import { PlanDayDone } from "./PlanDayDone";
+import { planStreak } from "@/utills/helpers/planStreak";
 import { PlanDayPage, PlanDayShell } from "./PlanDayLayout";
 import type { PlanFlow } from "./PlanStepNext";
 import { PlanLoadError, PlanUpdatedNotice } from "./PlanPrimitives";
@@ -347,6 +348,7 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           nextDay={days[index + 1] ?? null}
           nextStatus={nextStatus}
           mistakesCount={mistakesCount}
+          streak={planStreak(plan, today)}
         />
       )}
       {/* Days without a mistakes step (day 1): the round stays reachable here. */}

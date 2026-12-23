@@ -8,6 +8,7 @@ import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { PlanNextDay } from "./PlanNextDay";
+import { PlanStreakChip } from "./PlanStreakChip";
 
 type PlanDayDoneProps = {
   dayIndex: number;
@@ -23,6 +24,8 @@ type PlanDayDoneProps = {
   nextDay: PlanDay | null;
   nextStatus: DayStatus | null;
   mistakesCount: number;
+  /** Study days in a row with plan work (`planStreak`). */
+  streak: number;
 };
 
 /** Top of a finished day: the result, what is optional, and the next day. */
@@ -37,6 +40,7 @@ export function PlanDayDone({
   nextDay,
   nextStatus,
   mistakesCount,
+  streak,
 }: PlanDayDoneProps) {
   const t = useTranslations("StudyPlan");
 
@@ -84,6 +88,7 @@ export function PlanDayDone({
           </p>
         </div>
       </div>
+      <PlanStreakChip count={streak} />
       {extra && (
         <div className="flex flex-col gap-3 rounded-card border border-accent/40 bg-surface p-4 sm:flex-row sm:items-center">
           <p className="flex-1 text-sm text-fg">

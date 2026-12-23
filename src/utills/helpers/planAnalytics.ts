@@ -1,6 +1,6 @@
 /**
  * Anonymous study-plan events for Umami (loaded in production only, see
- * `app/layout.tsx`). No user id, no question ids: counts and funnels only,
+ * `app/layout.tsx`). No account id, no question ids: counts and funnels only,
  * for guests and signed-in users alike. Never throws.
  */
 type UmamiData = Record<string, string | number | boolean>;
@@ -24,7 +24,9 @@ export type PlanEvent =
   /** Behind the plan's dates, the user moved the remaining days later. */
   | "plan_moved"
   /** Unfinished days that started fresh because their content changed. */
-  | "plan_day_reset";
+  | "plan_day_reset"
+  /** Took the calendar reminder for the next day (`day`: the day it is for). */
+  | "plan_calendar";
 
 export function trackPlanEvent(event: PlanEvent, data?: UmamiData) {
   try {

@@ -8,9 +8,8 @@ import { getMetadataBaseUrl, siteMetadata } from "@/lib/site-metadata";
 import { color, darkColor } from "@/styles/tokens";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
-
-/** Our own Umami on the prava.ge server: Umami Cloud's free plan stops counting at 100k events a month. */
-const UMAMI_ORIGIN = "https://stats.prava.ge";
+import { UMAMI_ORIGIN } from "@/CONSTS/analytics";
+import { UmamiScript } from "@/components/analytics/UmamiScript";
 
 /*
  * Fonts live in the repo (src/fonts, OFL; built by subsetting google/fonts' variable fonts to Google's own
@@ -77,7 +76,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = (await getLocale().catch(() => routing.defaultLocale)) as string;
+  const locale = (await getLocale().catch(
+    () => routing.defaultLocale,
+  )) as string;
   if (process.env.NODE_ENV === "production") {
     // analytics: open the connection early, the script itself loads when the page is idle
     preconnect(UMAMI_ORIGIN);
@@ -98,16 +99,7 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         {children}
-        {process.env.NODE_ENV === "production" ? (
-          <Script
-            src={`${UMAMI_ORIGIN}/script.js`}
-            data-website-id="4dd47a7a-3aaf-4d27-91c3-610af014ffc8"
-            // count prava.ge only: a local production build (next start on localhost) must not add visits
-            data-domains="prava.ge"
-            // after the page is idle, so it does not compete with React on slow phones
-            strategy="lazyOnload"
-          />
-        ) : null}
+        {process.env.NODE_ENV === "production" ? <UmamiScript /> : null}
       </body>
     </html>
   );
