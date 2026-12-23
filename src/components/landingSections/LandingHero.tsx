@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LANDING } from "@/CONSTS/landing";
-import { DEFAULT_CATEGORY_ID, getExamRules } from "@/CONSTS/categories";
+import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
 import { getLandingTicket, LANDING_TICKETS } from "@/api/landingDemo";
 import { LandingHeroRoad } from "./LandingHeroRoad";
 import LandingDemoTicket from "./LandingDemoTicket";
@@ -18,7 +18,7 @@ export default async function LandingHero() {
     getTranslations("Home"),
     getLandingTicket(LANDING_TICKETS.hero, locale),
   ]);
-  const rulesB = getExamRules(DEFAULT_CATEGORY_ID);
+  const year = new Date().getFullYear();
 
   return (
     <section className="font-georgian" aria-labelledby="hero-title">
@@ -28,12 +28,9 @@ export default async function LandingHero() {
           <h1 id="hero-title" className={`max-w-md ${LANDING.headingHero}`}>
             {t("heroTitleLine1")}
           </h1>
-          {/* Plain text, not a badge: searches for „…ბილეთები 2026“ need the year on the page. */}
+          {/* The official name under the everyday one of the h1; with the year, as people search for it. */}
           <p className="mt-3 text-sm font-medium text-fg-subtle">
-            {t("heroRulesNote", {
-              pass: rulesB.passScore,
-              total: rulesB.totalQuestions,
-            })}
+            {t("heroOfficialName", { year })}
           </p>
           {/* One size for both; only the tone tells the promise from the details. */}
           <div className="mt-5 max-w-lg space-y-3 text-base leading-relaxed text-fg-muted lg:mt-6 lg:text-lg lg:leading-relaxed">

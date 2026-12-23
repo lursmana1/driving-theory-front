@@ -23,7 +23,7 @@
   },
   "Home": {
     "heroTitleLine1": "Theory tickets",
-    "heroRulesNote": "2026 rules · Category B: {pass}/{total}",
+    "heroOfficialName": "Driving licence theory test {year}",
     "heroLead": "Study with a daily plan and pass the theory test on your first try",
     "heroDescription": "Every ticket with its picture, an AI explanation and audio. Choose how many days you have, and the plan tells you what to study each day.",
     "heroCta1": "Start a study plan",
