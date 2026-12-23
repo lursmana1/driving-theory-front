@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getPlanPreview } from "@/api/studyPlans";
@@ -31,7 +30,6 @@ import { daysBetween } from "./planDates";
 import { usePlanDateFormat } from "./planLabels";
 import { PlanHero } from "./PlanHero";
 import {
-  PlanConfirmSheet,
   PlanLoadError,
   PlanStickyBar,
   PlanUpdatedNotice,
@@ -44,19 +42,16 @@ import { PlanBehindNotice } from "./PlanBehindNotice";
 
 type PlanHomeProps = {
   plan: SavedStudyPlan;
-  onReset: () => void;
   /** Move the remaining days later by this many days (behind the plan). */
   onMove: (behind: number) => void;
   save: PlanSaveState;
 };
 
-/** Plan home: the board with today, the road ahead on the left, what is behind (finished days, progress) on the right. */
-export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
+/** Plan home: the board with today, the road (last finished day, then the days ahead) on the left, progress on the right. */
+export function PlanHome({ plan, onMove, save }: PlanHomeProps) {
   const t = useTranslations("StudyPlan");
   const formatDay = usePlanDateFormat();
   const today = useStudyDay();
-  const [confirmReset, setConfirmReset] = useState(false);
-  const closeReset = useCallback(() => setConfirmReset(false), []);
   const mockStreak = useMockStreak(plan.categoryId);
   const request = usePlanRequest(`${plan.categoryId}:${plan.dayCount}`, () =>
     getPlanPreview(plan.categoryId, { days: plan.dayCount }),
@@ -81,9 +76,9 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const seen = planCoverage(plan, days);
   const total = preview.totalQuestions;
   const learned = planTopics(plan, days);
-  /** A day ahead: "tomorrow" or its date; nothing when that date passed while the learner was away. */
+  /** "Today", "tomorrow" or the date; nothing when that date passed while the learner was away. */
   const dateLabel = (day: PlanDay) => {
-    if (day.index === current) return t("tomorrow");
+    if (day.index === current) return t(currentOpen ? "today" : "tomorrow");
     const date = shownDay(plan, day);
     if (date <= today) return null;
     return daysBetween(today, date) === 1 ? t("tomorrow") : formatDay(date);
@@ -128,13 +123,17 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* min-w-0: a grid column must not grow to the one-line day summaries. */}
         <div className="min-w-0 lg:col-span-2">
-          {/* An open day is the board above; a day that opens tomorrow is the first row. */}
           {currentDay ? (
             <PlanDayList
-              days={days.slice(currentDay.index + (currentOpen ? 1 : 0))}
+              days={days.slice(currentDay.index)}
+              stateOf={(day) =>
+                currentOpen && day.index === current ? "today" : "locked"
+              }
               dateLabel={dateLabel}
               examDay={plan.examDay}
-            />
+            >
+              {finishedDays}
+            </PlanDayList>
           ) : (
             <PlanFoldCard>{finishedDays}</PlanFoldCard>
           )}
@@ -145,7 +144,6 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             column follows the day list, so the card sits lower. */}
         <div className="space-y-4">
           <PlanFoldCard>
-            {currentDay && finishedDays}
             <PlanReadiness
               streak={mockStreak}
               seen={seen}
@@ -171,13 +169,6 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           <section className="space-y-2 px-1 text-xs leading-relaxed text-fg-subtle">
             <p>{t("dayRule")}</p>
             <PlanSaveNotice {...save} />
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="min-h-11 font-medium text-fg-muted underline-offset-2 hover:text-fg hover:underline"
-            >
-              {t("resetPlan")}
-            </button>
           </section>
           <AdSlot slot="plan" className="lg:sticky lg:top-24" />
         </div>
@@ -194,15 +185,6 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           </Link>
         </PlanStickyBar>
       )}
-      <PlanConfirmSheet
-        open={confirmReset}
-        title={t("resetPlan")}
-        body={t("resetConfirm")}
-        stayLabel={t("resetNo")}
-        leaveLabel={t("resetYes")}
-        onStay={closeReset}
-        onLeave={onReset}
-      />
     </div>
   );
 }

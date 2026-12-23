@@ -7,6 +7,7 @@ import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinne
 import { PlanHistoryList } from "./PlanHistoryList";
 import { PlanPicker } from "./PlanPicker";
 import { PlanHome } from "./PlanHome";
+import { PlanNewButton } from "./PlanNewButton";
 import { PlanLoadError } from "./PlanPrimitives";
 
 type StudyPlanPageClientProps = {
@@ -38,7 +39,11 @@ export default function StudyPlanPageClient({
   return (
     <main className="section space-y-5 pt-6 pb-28 font-georgian sm:pt-8 lg:pb-8">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold text-fg sm:text-3xl">{t("title")}</h1>
+        {/* The button's height also while there is none, so the title does not move when the plan arrives. */}
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 className="text-xl font-bold text-fg sm:text-3xl">{t("title")}</h1>
+          {plan && <PlanNewButton onReset={reset} />}
+        </div>
         {/* What the course is: for someone choosing a plan, not every day for someone on it. */}
         {!plan && <p className="text-sm text-fg-muted">{t("subtitle")}</p>}
       </header>
@@ -49,7 +54,7 @@ export default function StudyPlanPageClient({
         // account already has.
         <PlanLoadError onRetry={retry} className="py-10" />
       ) : plan ? (
-        <PlanHome plan={plan} onReset={reset} onMove={movePlan} save={save} />
+        <PlanHome plan={plan} onMove={movePlan} save={save} />
       ) : (
         <>
           <PlanPicker

@@ -7,9 +7,9 @@ const TONE = {
   done: "bg-hero-done",
 } as const;
 
-/** The board's light button; callers add the text colour of their board. */
+/** The board's light button; callers add the text colour of their board. Smaller text on phones: „შეცდომების გასწორება (10)“ has to fit one line. */
 export const boardButtonClass =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-on-hero px-3 text-base font-semibold transition-opacity hover:opacity-90 sm:w-auto sm:px-6";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-on-hero px-3 text-sm font-semibold transition-opacity hover:opacity-90 sm:w-auto sm:px-6 sm:text-base";
 
 type PlanBoardProps = {
   tone: keyof typeof TONE;

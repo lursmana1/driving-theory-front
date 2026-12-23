@@ -48,8 +48,6 @@ export function usePlanDayNav() {
       window.scrollTo({ top: 0 });
       return;
     }
-    // A finished day keeps its steps folded: unfold them, or the row can't take the focus.
-    row.closest("details")?.setAttribute("open", "");
     row.scrollIntoView({ block: "center" });
     row.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
   }, [active]);

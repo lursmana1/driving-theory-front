@@ -30,8 +30,8 @@ export function PlanMoreLink({
         };
   return (
     <Link href={more.href} className={className}>
-      <LineIcon name={more.icon} className="h-4 w-4" />
-      {more.label}
+      <LineIcon name={more.icon} className="h-4 w-4 shrink-0" />
+      <span className="text-center text-balance">{more.label}</span>
     </Link>
   );
 }

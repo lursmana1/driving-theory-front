@@ -42,7 +42,7 @@ import {
   PlanUpdatedNotice,
 } from "./PlanPrimitives";
 import type { PlanRepeatAdvice } from "./PlanDayTestResult";
-import { PlanFold, PlanFoldCard } from "./PlanFold";
+import { PlanFoldCard } from "./PlanFold";
 import { STEP_LABEL } from "./planSteps";
 
 type PlanDayClientProps = {
@@ -367,13 +367,15 @@ export default function PlanDayClient({ index }: PlanDayClientProps) {
           extra={extra}
           trainerDue={trainerDue}
         >
+          {/* Open, not folded: people come back to a finished day to repeat its lessons. */}
           <PlanFoldCard>
-            <PlanFold
-              title={t("daySteps")}
-              count={`${progress.done} / ${progress.total}`}
-            >
-              {stepList}
-            </PlanFold>
+            <div className="flex min-h-12 items-center gap-3 px-4 text-sm">
+              <h2 className="flex-1 font-semibold text-fg">{t("daySteps")}</h2>
+              <span className="tabular-nums text-fg-muted">
+                {`${progress.done} / ${progress.total}`}
+              </span>
+            </div>
+            {stepList}
           </PlanFoldCard>
         </PlanDayDone>
       )}

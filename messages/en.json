@@ -648,8 +648,9 @@
     "testLowTime": "One minute left",
     "quizRight": "Correct",
     "quizWrong": "Wrong",
+    "newPlan": "New plan",
     "resetPlan": "Start a new plan",
-    "resetConfirm": "This plan will be kept under “Previous plans”. Then you choose a new one: another length, or the same one from the start. Continue?",
+    "resetConfirm": "This plan will disappear and its progress will be deleted. Only its result stays under “Previous plans”. Then you choose a new plan. Start?",
     "resetYes": "Yes, a new plan",
     "resetNo": "Cancel",
     "planFinished": "You finished the plan!",
@@ -725,6 +726,7 @@
     "testLeaveStay": "Keep going",
     "testLeaveGo": "Leave",
     "testMistakesLine": "Mistakes: {mistakes} (allowed {allowed})",
+    "today": "Today",
     "tomorrow": "Tomorrow",
     "topicsTitle": "Finished topics",
     "planStreak": "{count, plural, one {# day} other {# days}} in a row on the plan",

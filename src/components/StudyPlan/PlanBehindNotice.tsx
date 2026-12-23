@@ -70,8 +70,10 @@ export function PlanBehindNotice({
               href={`/plan/day/${warmUp.dayIndex}?step=mistakes`}
               className={`h-11 w-full shrink-0 gap-2 px-4 text-sm sm:w-auto ${outlinePillBase}`}
             >
-              <LineIcon name="repeat" className="h-4 w-4" />
-              {t("backFixMistakes", { count: warmUp.count })}
+              <LineIcon name="repeat" className="h-4 w-4 shrink-0" />
+              <span className="text-center text-balance">
+                {t("backFixMistakes", { count: warmUp.count })}
+              </span>
             </Link>
           )}
         </div>

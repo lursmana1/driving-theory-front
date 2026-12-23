@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planDayGroups } from "./planDayGroups";
+import { dayRange, finishedDayGroups, planDayGroups } from "./planDayGroups";
 
 const sizes = (count: number) => {
   const { next, later } = planDayGroups(Array.from({ length: count }));
@@ -23,5 +23,29 @@ describe("planDayGroups", () => {
 
   it("never folds a single day", () => {
     expect(sizes(6)).toEqual([6, 0]);
+  });
+});
+
+describe("finishedDayGroups", () => {
+  it("keeps the last finished day out of the fold", () => {
+    expect(finishedDayGroups([1, 2, 3, 4])).toEqual({
+      earlier: [1, 2, 3],
+      last: [4],
+    });
+  });
+
+  it("never folds a single day", () => {
+    expect(finishedDayGroups([])).toEqual({ earlier: [], last: [] });
+    expect(finishedDayGroups([1])).toEqual({ earlier: [], last: [1] });
+    expect(finishedDayGroups([1, 2])).toEqual({ earlier: [], last: [1, 2] });
+  });
+});
+
+describe("dayRange", () => {
+  it("names the first and the last day, counted from 1", () => {
+    expect(dayRange([{ index: 15 }, { index: 16 }, { index: 17 }])).toBe(
+      "16–18",
+    );
+    expect(dayRange([])).toBe("");
   });
 });

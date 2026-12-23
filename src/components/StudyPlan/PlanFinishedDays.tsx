@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { PlanDay } from "@/lib/types/studyPlan";
+import { dayRange, finishedDayGroups } from "@/utills/helpers/planDayGroups";
 import { PlanDayRow } from "./PlanDayRow";
 import { PlanFold } from "./PlanFold";
 import { usePlanDateFormat } from "./planLabels";
@@ -14,7 +15,7 @@ type PlanFinishedDaysProps = {
   extraLeftOf: (day: PlanDay) => number;
 };
 
-/** What is behind, folded to one line; a row opens its day again. */
+/** What is behind, inside a `PlanFoldCard`: the last finished day in one tap, earlier ones folded above it. A row opens its day. */
 export function PlanFinishedDays({
   days,
   dateOf,
@@ -22,21 +23,30 @@ export function PlanFinishedDays({
 }: PlanFinishedDaysProps) {
   const t = useTranslations("StudyPlan");
   const formatDay = usePlanDateFormat();
-  if (days.length === 0) return null;
+  const { earlier, last } = finishedDayGroups(days);
+  const renderDays = (group: readonly PlanDay[]) => (
+    <ol className="divide-y divide-line">
+      {group.map((day) => (
+        <li key={day.index}>
+          <PlanDayRow
+            day={day}
+            date={formatDay(dateOf(day))}
+            state="done"
+            extraLeft={extraLeftOf(day)}
+          />
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <PlanFold title={t("finishedDays")} count={String(days.length)}>
-      <ol className="divide-y divide-line">
-        {days.map((day) => (
-          <li key={day.index}>
-            <PlanDayRow
-              day={day}
-              date={formatDay(dateOf(day))}
-              done
-              extraLeft={extraLeftOf(day)}
-            />
-          </li>
-        ))}
-      </ol>
-    </PlanFold>
+    <>
+      {earlier.length > 0 && (
+        <PlanFold title={t("finishedDays")} count={dayRange(earlier)}>
+          {renderDays(earlier)}
+        </PlanFold>
+      )}
+      {last.length > 0 && renderDays(last)}
+    </>
   );
 }

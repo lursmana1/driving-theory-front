@@ -14,6 +14,28 @@ const ROW_SIGNS = 4;
 /** Names next to them where the row is wide enough; the signs show the rest. */
 const ROW_NAMES = 2;
 
+/**
+ * Finished, the one to study now, closed until its turn; `preview` = a day of
+ * a plan not started yet (picker), where nothing is closed or done.
+ */
+export type PlanDayState = "done" | "today" | "locked" | "preview";
+
+/** The number says which: the boards' green and blue on a small sign; a closed day has no sign yet. */
+const MARKER_CLASS: Record<PlanDayState, string> = {
+  done: "bg-hero-done text-on-hero",
+  today: "bg-hero text-on-hero",
+  locked: "text-fg-subtle",
+  preview: "text-fg-subtle",
+};
+
+/** Screen-reader status at the end of the row; today is said in its visible label. */
+const STATUS_KEY = {
+  done: "statusDone",
+  today: null,
+  locked: "statusLocked",
+  preview: null,
+} as const satisfies Record<PlanDayState, string | null>;
+
 type PlanRowProps = {
   /** The day's number, or an icon. */
   marker: ReactNode;
@@ -30,7 +52,7 @@ export function PlanRow({ marker, children, end }: PlanRowProps) {
   return (
     <div className="@container">
       <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-        <span className="flex w-8 shrink-0 text-lg font-bold tabular-nums text-fg-subtle">
+        <span className="flex w-8 shrink-0 items-center justify-center">
           {marker}
         </span>
         <div className="flex min-w-0 flex-1 items-center gap-4">{children}</div>
@@ -46,48 +68,57 @@ export function PlanRow({ marker, children, end }: PlanRowProps) {
 
 type PlanDayRowProps = {
   day: PlanDay;
-  /** Date or "tomorrow"; nothing when the planned date has already passed. */
+  /** Date, "today" or "tomorrow"; nothing when the planned date has already passed. */
   date: string | null;
-  /** A finished day: a green tick, and the row opens the day. */
-  done?: boolean;
+  state: PlanDayState;
   /** Tickets of its optional round still waiting (short plans). */
   extraLeft?: number;
 };
 
 /**
  * One day of the plan: its topics as signs, in a wide row with their names.
- * Days ahead are plain text: there is nothing to press yet.
+ * Finished days and today are links; the others are plain text, there is nothing to press yet.
  */
 export function PlanDayRow({
   day,
   date,
-  done = false,
+  state,
   extraLeft = 0,
 }: PlanDayRowProps) {
   const t = useTranslations("StudyPlan");
   const names = useDayTopics()(day);
   const subjects = daySubjects(day);
   const hidden = subjects.length - ROW_SIGNS;
-  const status = t(done ? "statusDone" : "statusLocked");
+  const isToday = state === "today";
+  const locked = state === "locked";
+  const status = STATUS_KEY[state];
 
   const row = (
     <PlanRow
       marker={
         <>
           <span className="sr-only">{t("dayLabel", { n: day.index + 1 })}</span>
-          <span aria-hidden>{day.index + 1}</span>
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-xs text-base font-bold tabular-nums ${MARKER_CLASS[state]}`}
+            aria-hidden
+          >
+            {day.index + 1}
+          </span>
         </>
       }
       end={
-        <span className="flex items-center justify-end gap-2">
+        <span
+          className={`flex items-center justify-end gap-2 ${isToday ? "text-sm font-semibold text-accent" : ""}`}
+        >
           {date}
-          {done && (
+          {state === "done" && (
             <LineIcon
               name="check"
               className="h-4 w-4 text-success"
               strokeWidth={3}
             />
           )}
+          {isToday && <LineIcon name="arrowRight" className="h-4 w-4" />}
         </span>
       }
     >
@@ -97,7 +128,7 @@ export function PlanDayRow({
         <>
           <span className="sr-only">{names.join(", ")}</span>
           <p
-            className="hidden min-w-0 flex-1 text-sm leading-snug text-fg-muted @lg:block"
+            className={`hidden min-w-0 flex-1 text-sm leading-snug @lg:block ${locked ? "text-fg-subtle" : "text-fg-muted"}`}
             aria-hidden
           >
             {names.slice(0, ROW_NAMES).join(" · ")}
@@ -107,7 +138,12 @@ export function PlanDayRow({
             aria-hidden
           >
             {subjects.slice(0, ROW_SIGNS).map((id) => (
-              <PlanTopicSign key={id} subjectId={id} size="row" />
+              <PlanTopicSign
+                key={id}
+                subjectId={id}
+                size="row"
+                faded={locked}
+              />
             ))}
             {hidden > 0 && (
               <span className="text-xs text-fg-subtle">+{hidden}</span>
@@ -120,15 +156,15 @@ export function PlanDayRow({
           {t("extraChip", { count: extraLeft })}
         </span>
       )}
-      <span className="sr-only">{` (${status})`}</span>
+      {status && <span className="sr-only">{` (${t(status)})`}</span>}
     </PlanRow>
   );
 
-  if (!done) return row;
+  if (state !== "done" && !isToday) return row;
   return (
     <Link
       href={`/plan/day/${day.index}`}
-      className="block transition-colors hover:bg-surface-muted focus-visible:-outline-offset-2"
+      className={`block transition-colors focus-visible:-outline-offset-2 ${isToday ? "bg-accent-soft" : "hover:bg-surface-muted"}`}
     >
       {row}
     </Link>

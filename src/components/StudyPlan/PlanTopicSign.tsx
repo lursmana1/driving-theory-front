@@ -18,18 +18,24 @@ const SIZE = {
   },
 } as const;
 
-type PlanTopicSignProps = { subjectId: number; size?: keyof typeof SIZE };
+type PlanTopicSignProps = {
+  subjectId: number;
+  size?: keyof typeof SIZE;
+  /** A topic of a day that is still closed. */
+  faded?: boolean;
+};
 
 /** The road sign that stands for a topic (`subjectSign`); a book when none fits. The topic's name is always next to it or read out. */
 export function PlanTopicSign({
   subjectId,
   size = "plate",
+  faded = false,
 }: PlanTopicSignProps) {
   const sign = subjectSign(subjectId);
   const { box, picture, icon, px } = SIZE[size];
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-xs ${box}`}
+      className={`flex shrink-0 items-center justify-center rounded-xs ${box} ${faded ? "opacity-50 grayscale" : ""}`}
       aria-hidden
     >
       {sign ? (
