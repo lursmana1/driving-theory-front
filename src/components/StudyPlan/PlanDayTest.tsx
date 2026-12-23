@@ -30,7 +30,7 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { PlanDayTestResult } from "./PlanDayTestResult";
+import { PlanDayTestResult, type PlanRepeatAdvice } from "./PlanDayTestResult";
 import { PlanProgressBar, PlanStat } from "./PlanPrimitives";
 
 type PlanDayTestProps = {
@@ -43,8 +43,8 @@ type PlanDayTestProps = {
   onRunningChange?: (running: boolean) => void;
   /** Opens the day's mistakes round (after a failed try). */
   onFixMistakes: () => void;
-  /** Back to the day's first lesson (after a bad try). */
-  onRepeatLessons: () => void;
+  /** The lesson to repeat after a failed try, from the tickets missed in it. */
+  repeatFor: (wrong: ExamQuestion[]) => PlanRepeatAdvice;
 };
 
 /** New order for every try, so answers aren't remembered by position. */
@@ -76,7 +76,7 @@ export function PlanDayTest({
   onBack,
   onRunningChange,
   onFixMistakes,
-  onRepeatLessons,
+  repeatFor,
 }: PlanDayTestProps) {
   const t = useTranslations("StudyPlan");
   const { recordAnswer } = usePracticeAnswers();
@@ -273,7 +273,9 @@ export function PlanDayTest({
         onReview={() => setPhase("review")}
         onRetry={start}
         onFixMistakes={onFixMistakes}
-        onRepeatLessons={onRepeatLessons}
+        repeat={repeatFor(
+          questions.filter((q) => answers[String(q.id)] !== q.correct_answer),
+        )}
         onBack={onBack}
       />
     );

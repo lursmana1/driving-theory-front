@@ -49,9 +49,6 @@ export const PLAN_IMAGE_CLASS = "max-h-48 sm:max-h-64";
 /** Day test clock turns red in the last minute. */
 export const PLAN_TEST_LOW_TIME_SECONDS = 60;
 
-/** "New day in hh:mm" countdown refresh. */
-export const PLAN_COUNTDOWN_TICK_MS = 30_000;
-
 /**
  * The mixed day exam (today's tickets, yesterday's extras, a few older ones)
  * is graded with this share of the exam's mistake ratio (getExamRules).
@@ -75,9 +72,6 @@ export const PLAN_STEP_PARAM = "planStep";
  * green once this many full simulations in a row were passed.
  */
 export const PLAN_READY_MOCKS_IN_A_ROW = 3;
-
-/** Topics shown as chips in the plan hero before "+N". */
-export const PLAN_HERO_TOPICS = 3;
 
 /** Day test picture: a fixed height, so photos of any shape take the same space. */
 export const PLAN_TEST_IMAGE_SLOT = "h-40 sm:h-44";

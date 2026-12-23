@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/contexts/UserContext";
 import {
@@ -11,6 +11,7 @@ import { PLAN_READY_MOCKS_IN_A_ROW } from "@/CONSTS/studyPlan";
 import { subscribeStatsRefresh } from "@/lib/statsRefresh";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { PlanFold } from "./PlanFold";
+import { PlanProgressBar } from "./PlanPrimitives";
 
 type PlanReadinessProps = {
   /** Passed simulations in a row (`useMockStreak`); null for guests / loading. */
@@ -20,6 +21,8 @@ type PlanReadinessProps = {
   total: number;
   daysDone: number;
   dayCount: number;
+  /** More detail at the end of the fold (extra tickets, finished topics). */
+  children?: ReactNode;
 };
 
 /** Recent full exams of this category, newest first (signed-in users only). */
@@ -75,7 +78,14 @@ export function useMockStreak(categoryId: number): number | null {
 
 type Light = "started" | "almost" | "ready";
 
+const LIGHT_TEXT = {
+  started: "readinessStarted",
+  almost: "readinessAlmost",
+  ready: "readinessReady",
+} as const satisfies Record<Light, string>;
+
 /**
+ * All progress numbers behind one row ("Progress · 12%"), so the plan home stays a road and one button.
  * Readiness light, the Fahren-Lernen model: yellow once every ticket was
  * seen, green once a few full simulations in a row were passed. Coverage
  * and readiness are two different things and the card says so.
@@ -86,10 +96,12 @@ export function PlanReadiness({
   total,
   daysDone,
   dayCount,
+  children,
 }: PlanReadinessProps) {
   const t = useTranslations("StudyPlan");
   const { user } = useAuth();
   const covered = total > 0 && seen >= total;
+  const percent = total > 0 ? Math.floor((seen / total) * 100) : 0;
   const mocksDone = Math.min(streak ?? 0, PLAN_READY_MOCKS_IN_A_ROW);
   const light: Light =
     mocksDone >= PLAN_READY_MOCKS_IN_A_ROW
@@ -128,45 +140,50 @@ export function PlanReadiness({
 
   return (
     <PlanFold
-      title={t("readinessTitle")}
+      title={t("progressTitle")}
       light={
         <span
           aria-hidden
           className={`h-3 w-3 shrink-0 rounded-full ${lightClass}`}
         />
       }
-      count={`${steps.filter((step) => step.done).length} / ${steps.length}`}
+      count={`${percent}%`}
     >
-      <ol className="space-y-2 px-4 pt-4">
-        {steps.map((step) => (
-          <li key={step.key} className="flex items-start gap-2 text-xs">
-            <span
-              aria-hidden
-              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                step.done
-                  ? "bg-success text-on-accent"
-                  : "border border-line text-transparent"
-              }`}
-            >
-              <LineIcon name="check" className="h-3 w-3" strokeWidth={3} />
-            </span>
-            <span className={step.done ? "text-fg" : "text-fg-muted"}>
-              {step.text}
-              {step.done && (
-                <span className="sr-only"> ({t("statusDone")})</span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="px-4 pt-3 pb-4 text-xs leading-relaxed text-fg-subtle">
-        {light === "ready"
-          ? t("readinessReady")
-          : light === "almost"
-            ? t("readinessAlmost")
-            : t("readinessStarted")}
-        {!user && ` ${t("readinessGuest")}`}
-      </p>
+      <div className="space-y-4 p-4">
+        <PlanProgressBar
+          value={seen}
+          max={total}
+          className="h-2"
+          label={t("coverageOf", { seen, total })}
+        />
+        <ol className="space-y-2">
+          {steps.map((step) => (
+            <li key={step.key} className="flex items-start gap-2 text-xs">
+              <span
+                aria-hidden
+                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                  step.done
+                    ? "bg-success text-on-accent"
+                    : "border border-line text-transparent"
+                }`}
+              >
+                <LineIcon name="check" className="h-3 w-3" strokeWidth={3} />
+              </span>
+              <span className={step.done ? "text-fg" : "text-fg-muted"}>
+                {step.text}
+                {step.done && (
+                  <span className="sr-only"> ({t("statusDone")})</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-xs leading-relaxed text-fg-subtle">
+          {t(LIGHT_TEXT[light])}
+          {!user && ` ${t("readinessGuest")}`}
+        </p>
+        {children}
+      </div>
     </PlanFold>
   );
 }

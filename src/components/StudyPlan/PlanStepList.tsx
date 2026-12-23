@@ -1,9 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type {
   DayTestResult,
+  LessonCard,
   PlanDayStep,
   PlanLesson,
   SavedStudyPlan,
@@ -18,7 +19,8 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon, type LineIconName } from "@/components/Icon/LineIcon";
-import { useLessonTitle } from "./planLabels";
+import { getSubjectName } from "@/CONSTS/subjects";
+import { PlanLessonPreview } from "./PlanLessonPreview";
 import { STEP_ICON, STEP_LABEL } from "./planSteps";
 
 type PlanStepListProps = {
@@ -26,6 +28,8 @@ type PlanStepListProps = {
   dayIndex: number;
   steps: PlanDayStep[];
   lessonById: ReadonlyMap<string, PlanLesson>;
+  /** Cards of the day's card lessons: the row shows what the lesson teaches. */
+  cardsByLesson: ReadonlyMap<string, LessonCard[]>;
   /** The day flow's next step (filled node + button). */
   nextStep: number | undefined;
   /** Steps open in order (`isStepOpen`); a locked row has no button. */
@@ -82,6 +86,7 @@ export function PlanStepList({
   dayIndex,
   steps,
   lessonById,
+  cardsByLesson,
   nextStep,
   isOpen,
   mistakesCount,
@@ -99,6 +104,7 @@ export function PlanStepList({
           dayIndex={dayIndex}
           categoryId={plan.categoryId}
           lesson={step.lessonId ? lessonById.get(step.lessonId) : undefined}
+          cards={step.lessonId ? cardsByLesson.get(step.lessonId) : undefined}
           test={step.kind === "test" ? plan.tests[String(dayIndex)] : undefined}
           state={rowState(
             isStepComplete(plan, dayIndex, i, step.kind),
@@ -122,6 +128,7 @@ type PlanStepRowProps = {
   dayIndex: number;
   categoryId: number;
   lesson?: PlanLesson;
+  cards?: LessonCard[];
   /** The day exam's best try (test row only). */
   test?: DayTestResult;
   state: RowState;
@@ -139,6 +146,7 @@ function PlanStepRow({
   dayIndex,
   categoryId,
   lesson,
+  cards,
   test,
   state,
   isLast,
@@ -148,7 +156,7 @@ function PlanStepRow({
   onMistakes,
 }: PlanStepRowProps) {
   const t = useTranslations("StudyPlan");
-  const lessonTitle = useLessonTitle();
+  const locale = useLocale();
   const done = state === "done";
   const locked = state === "locked";
   const icon = STATE_ICON[state] ?? STEP_ICON[step.kind];
@@ -189,7 +197,9 @@ function PlanStepRow({
           <p
             className={`text-sm font-semibold ${locked ? "text-fg-muted" : "text-fg"}`}
           >
-            {lesson ? lessonTitle(lesson) : t(STEP_LABEL[step.kind])}
+            {lesson
+              ? getSubjectName(lesson.subjectId, locale)
+              : t(STEP_LABEL[step.kind])}
             {status && <span className="sr-only">{` (${status})`}</span>}
             {/* A plain space, not a margin: a tag that moves to the next line starts at its left edge. */}
             {badge && " "}
@@ -201,10 +211,13 @@ function PlanStepRow({
               </span>
             )}
           </p>
-          <p className="mt-0.5 text-xs text-fg-subtle">
-            {stepBody(t, step, mistakesCount, locked)}
-            {result}
-          </p>
+          {cards && <PlanLessonPreview cards={cards} />}
+          {!cards && (
+            <p className="mt-0.5 text-xs text-fg-subtle">
+              {stepBody(t, step, mistakesCount, locked)}
+              {result}
+            </p>
+          )}
         </div>
         {!locked && (
           <StepAction
@@ -261,12 +274,7 @@ function stepBody(
     case "extra":
       return t("extraBody", { count: step.questionCount });
     default:
-      return step.cardCount
-        ? t("stepCardsQuestions", {
-            cards: step.cardCount,
-            count: step.questionCount,
-          })
-        : t("stepQuestions", { count: step.questionCount });
+      return t("stepQuestions", { count: step.questionCount });
   }
 }
 

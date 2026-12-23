@@ -18,6 +18,8 @@ type PlanDayListProps = {
   currentIndex?: number | null;
   /** Whether the day's extra round is done (`null`: the day has none). */
   extraDoneOf?: (day: PlanDay) => boolean | null;
+  /** The booked exam (`YYYY-MM-DD`), shown at the end of the road. */
+  examDay?: string | null;
 };
 
 function nodeClass(status: DayStatus | undefined, current: boolean): string {
@@ -31,6 +33,7 @@ function nodeClass(status: DayStatus | undefined, current: boolean): string {
  * The plan as a timeline: one node per day on a vertical line. Done days are
  * green, today is accent, locked days are muted. Only the next days are
  * unfolded (`planDayGroups`), so today is the first row at any point of the plan.
+ * The road ends at the exam.
  */
 export function PlanDayList({
   days,
@@ -38,6 +41,7 @@ export function PlanDayList({
   statusOf,
   currentIndex,
   extraDoneOf,
+  examDay,
 }: PlanDayListProps) {
   const t = useTranslations("StudyPlan");
   const formatDay = usePlanDateFormat();
@@ -99,9 +103,12 @@ export function PlanDayList({
                   {status === "locked" && (
                     <span className="sr-only"> ({t("statusLocked")})</span>
                   )}
-                  <span className="ml-2 text-xs font-normal text-fg-subtle">
-                    {formatDay(dateOf ? dateOf(day) : day.date)}
-                  </span>
+                  {/* The current row says "today": after missed days its planned date is in the past. */}
+                  {!current && (
+                    <span className="ml-2 text-xs font-normal text-fg-subtle">
+                      {formatDay(dateOf ? dateOf(day) : day.date)}
+                    </span>
+                  )}
                 </p>
                 {current && (
                   <span className="shrink-0 text-xs font-semibold text-accent">
@@ -116,50 +123,17 @@ export function PlanDayList({
               {day.kind === "review" ? (
                 <p className="mt-1 text-xs text-fg-muted">{t("reviewDay")}</p>
               ) : (
-                <>
-                  {/* Phones: plain text, one line per day; today's topics in full. */}
-                  <p
-                    className={`mt-1 text-xs text-fg-muted sm:hidden ${current ? "leading-relaxed" : "truncate"}`}
-                  >
-                    {topics.join(" · ")}
-                    {" · "}
-                    {t("stepQuestions", { count: day.newQuestions })}
-                    {extra &&
-                      ` · ${t("extraChip", { count: extra.questionCount })}`}
-                    {extraDone && " ✓"}
-                  </p>
-                  <div className="mt-1.5 hidden flex-wrap gap-1 sm:flex">
-                    {topics.map((topic) => (
-                      <span
-                        key={topic}
-                        className={`rounded-xs px-2 py-0.5 text-2xs text-fg-muted ${current ? "bg-surface" : "bg-surface-sunken"}`}
-                      >
-                        {topic}
-                      </span>
-                    ))}
-                    <span className="px-1 py-0.5 text-2xs text-fg-subtle">
-                      {t("stepQuestions", { count: day.newQuestions })}
-                    </span>
-                    {extra && (
-                      <span
-                        className={`inline-flex items-center gap-0.5 rounded-xs px-2 py-0.5 text-2xs ${
-                          extraDone
-                            ? "bg-success-soft text-success-strong"
-                            : "border border-dashed border-line text-fg-subtle"
-                        }`}
-                      >
-                        {extraDone && (
-                          <LineIcon
-                            name="check"
-                            className="h-3 w-3"
-                            strokeWidth={3}
-                          />
-                        )}
-                        {t("extraChip", { count: extra.questionCount })}
-                      </span>
-                    )}
-                  </div>
-                </>
+                // One line per day; today's topics in full.
+                <p
+                  className={`mt-1 text-xs text-fg-muted sm:text-sm ${current ? "leading-relaxed" : "truncate"}`}
+                >
+                  {topics.join(" · ")}
+                  {" · "}
+                  {t("stepQuestions", { count: day.newQuestions })}
+                  {extra &&
+                    ` · ${t("extraChip", { count: extra.questionCount })}`}
+                  {extraDone && " ✓"}
+                </p>
               )}
             </div>
           </div>
@@ -194,6 +168,21 @@ export function PlanDayList({
       {finished.length > 0 && renderFold(t("finishedDays"), finished)}
       {next.length > 0 && renderDays(next)}
       {later.length > 0 && renderFold(t("laterDays"), later)}
+      {/* Where the road leads. */}
+      <div className="flex items-center gap-3 px-4 py-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent"
+          aria-hidden
+        >
+          <LineIcon name="flag" className="h-5 w-5" />
+        </span>
+        <p className="text-sm font-semibold text-fg">
+          {t("roadExam")}
+          <span className="ml-2 text-xs font-normal text-fg-subtle">
+            {examDay ? formatDay(examDay) : t("roadExamAfter")}
+          </span>
+        </p>
+      </div>
     </PlanFoldCard>
   );
 }

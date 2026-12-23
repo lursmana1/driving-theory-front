@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type {
   DayTestResult,
@@ -20,7 +20,8 @@ import { PlanDayTest } from "./PlanDayTest";
 import { PlanConfirmSheet } from "./PlanPrimitives";
 import { PlanDayPage, PlanStepHeader } from "./PlanDayLayout";
 import { PlanStepNext, type PlanFlow } from "./PlanStepNext";
-import { useLessonTitle } from "./planLabels";
+import type { PlanRepeatAdvice } from "./PlanDayTestResult";
+import { getSubjectName } from "@/CONSTS/subjects";
 import { STEP_LABEL } from "./planSteps";
 
 type PlanStepRunnerProps = {
@@ -41,7 +42,8 @@ type PlanStepRunnerProps = {
   onAnswered: (questionId: number, correct: boolean) => void;
   onTestResult: (result: DayTestResult, wrongIds: number[]) => void;
   onFixMistakes: () => void;
-  onRepeatLessons: () => void;
+  /** The lesson to repeat after a failed day exam, from the tickets missed in it. */
+  repeatFor: (wrong: ExamQuestion[]) => PlanRepeatAdvice;
   onClose: () => void;
 };
 
@@ -64,11 +66,11 @@ export function PlanStepRunner({
   onAnswered,
   onTestResult,
   onFixMistakes,
-  onRepeatLessons,
+  repeatFor,
   onClose,
 }: PlanStepRunnerProps) {
   const t = useTranslations("StudyPlan");
-  const lessonTitle = useLessonTitle();
+  const locale = useLocale();
   const [finished, setFinished] = useState(false);
   /** A running day test: Back and the step's back button ask first. */
   const [testRunning, setTestRunning] = useState(false);
@@ -107,7 +109,7 @@ export function PlanStepRunner({
           onBack={onClose}
           onRunningChange={setTestRunning}
           onFixMistakes={onFixMistakes}
-          onRepeatLessons={onRepeatLessons}
+          repeatFor={repeatFor}
         />
       );
     }
@@ -150,7 +152,7 @@ export function PlanStepRunner({
       <PlanStepHeader
         backLabel={dayLabel}
         onBack={requestClose}
-        title={lesson ? lessonTitle(lesson) : stepName}
+        title={lesson ? getSubjectName(lesson.subjectId, locale) : stepName}
         headingRef={headingRef}
       />
       {renderBody()}

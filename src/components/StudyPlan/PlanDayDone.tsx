@@ -4,7 +4,11 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { DayTestResult, PlanDay } from "@/lib/types/studyPlan";
 import type { DayStatus } from "@/utills/helpers/studyPlanProgress";
-import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
+import {
+  examCtaPillBase,
+  outlinePillBase,
+} from "@/layoutComponents/Header/headerStyles";
+import { useDayTopics } from "./planLabels";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { PlanNextDay } from "./PlanNextDay";
@@ -13,7 +17,7 @@ import { PlanStreakChip } from "./PlanStreakChip";
 type PlanDayDoneProps = {
   dayIndex: number;
   categoryId: number;
-  newQuestions: number;
+  lessons: PlanDay["lessons"];
   test?: DayTestResult;
   /** The day's optional extra round, while it is not done. */
   extra: { count: number; onStart: () => void } | null;
@@ -28,11 +32,11 @@ type PlanDayDoneProps = {
   streak: number;
 };
 
-/** Top of a finished day: the result, what is optional, and the next day. */
+/** Top of a finished day: what was learned, what comes next, then whatever is optional. */
 export function PlanDayDone({
   dayIndex,
   categoryId,
-  newQuestions,
+  lessons,
   test,
   extra,
   trainerDue,
@@ -43,6 +47,7 @@ export function PlanDayDone({
   streak,
 }: PlanDayDoneProps) {
   const t = useTranslations("StudyPlan");
+  const topics = useDayTopics()({ lessons });
 
   /** Today: start the next day now; otherwise when it opens (or nothing at the plan's end). */
   const renderNextDay = () => {
@@ -70,56 +75,65 @@ export function PlanDayDone({
   };
 
   return (
-    <section className="space-y-4 rounded-panel border border-success bg-success-soft p-5 sm:p-6">
-      <div className="flex items-center gap-4">
-        <span
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-warning shadow-card"
-          aria-hidden
-        >
-          <LineIcon name="trophy" className="h-7 w-7" />
-        </span>
-        <div>
-          <p className="text-lg font-bold text-fg">
-            {t("dayFinishedTitle", { n: dayIndex + 1 })}
+    <>
+      <section className="space-y-4 rounded-panel border border-success bg-success-soft p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <span
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-warning shadow-card"
+            aria-hidden
+          >
+            <LineIcon name="trophy" className="h-7 w-7" />
+          </span>
+          <div>
+            <p className="text-lg font-bold text-fg">
+              {t("dayFinishedTitle", { n: dayIndex + 1 })}
+            </p>
+            {test && (
+              <p className="text-sm text-fg-muted">
+                {t("stepTest")}: {test.correct}/{test.total}
+              </p>
+            )}
+          </div>
+        </div>
+        {topics.length > 0 && (
+          <p className="text-sm leading-relaxed text-fg">
+            <span className="font-semibold">{t("learnedToday")}: </span>
+            {topics.join(" · ")}
           </p>
+        )}
+        <PlanStreakChip count={streak} />
+        {catchUp && (
+          <p className="text-sm text-fg-muted">{t("catchUpNextDay")}</p>
+        )}
+        {renderNextDay()}
+        {extra && (
+          <div className="flex flex-col gap-3 rounded-card border border-accent/40 bg-surface p-4 sm:flex-row sm:items-center">
+            <p className="flex-1 text-sm text-fg">
+              {t("extraNudge", { count: extra.count })}
+            </p>
+            <button
+              type="button"
+              onClick={extra.onStart}
+              className={`h-11 shrink-0 px-5 text-sm ${outlinePillBase}`}
+            >
+              {t("stepStart")}
+            </button>
+          </div>
+        )}
+        {/* Older mistakes live in the trainer: suggested here, never a step of the day. */}
+        {trainerDue > 0 && (
           <p className="text-sm text-fg-muted">
-            {t("dayFinishedBody", { questions: newQuestions })}
-            {test && ` · ${t("stepTest")}: ${test.correct}/${test.total}`}
+            {t("trainerNudge", { count: trainerDue })}{" "}
+            <Link
+              href={`/practice?category=${categoryId}`}
+              className="font-medium text-accent hover:underline"
+            >
+              {t("reviewOpen")} →
+            </Link>
           </p>
-        </div>
-      </div>
-      <PlanStreakChip count={streak} />
-      {extra && (
-        <div className="flex flex-col gap-3 rounded-card border border-accent/40 bg-surface p-4 sm:flex-row sm:items-center">
-          <p className="flex-1 text-sm text-fg">
-            {t("extraNudge", { count: extra.count })}
-          </p>
-          <button
-            type="button"
-            onClick={extra.onStart}
-            className={`h-11 shrink-0 px-5 text-sm ${examCtaPillBase}`}
-          >
-            {t("stepStart")}
-          </button>
-        </div>
-      )}
-      {/* Older mistakes live in the trainer: suggested here, never a step of the day. */}
-      {trainerDue > 0 && (
-        <p className="text-sm text-fg-muted">
-          {t("trainerNudge", { count: trainerDue })}{" "}
-          <Link
-            href={`/practice?category=${categoryId}`}
-            className="font-medium text-accent hover:underline"
-          >
-            {t("reviewOpen")} →
-          </Link>
-        </p>
-      )}
-      {catchUp && (
-        <p className="text-sm text-fg-muted">{t("catchUpNextDay")}</p>
-      )}
-      {renderNextDay()}
+        )}
+      </section>
       <AdSlot slot="plan" />
-    </section>
+    </>
   );
 }

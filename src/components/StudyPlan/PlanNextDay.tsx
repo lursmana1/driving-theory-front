@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PlanDay } from "@/lib/types/studyPlan";
-import { PLAN_COUNTDOWN_TICK_MS } from "@/CONSTS/studyPlan";
-import { msToNextStudyDay } from "@/utills/helpers/studyPlanProgress";
 import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { useDayTopics } from "./planLabels";
@@ -20,15 +17,16 @@ type PlanNextDayProps = {
   tone?: "light" | "plain";
 };
 
-function formatLeft(ms: number): string {
-  const minutes = Math.max(0, Math.ceil(ms / 60_000));
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}
+const TONE = {
+  light: {
+    text: "text-on-hero/85",
+    button:
+      "inline-flex items-center justify-center rounded-control bg-on-hero/15 font-semibold transition hover:bg-on-hero/25",
+  },
+  plain: { text: "text-fg-muted", button: outlinePillBase },
+} as const;
 
-/**
- * "Done for today" block: countdown to the next day (hh:mm), tomorrow's
- * topics, and what to do meanwhile (that day's mistakes, a full mock).
- */
+/** Done for today: what tomorrow brings, and one optional thing for whoever wants more (open mistakes, else a mock exam). */
 export function PlanNextDay({
   nextDay,
   categoryId,
@@ -37,59 +35,40 @@ export function PlanNextDay({
 }: PlanNextDayProps) {
   const t = useTranslations("StudyPlan");
   const topicsOf = useDayTopics();
-  const [now, setNow] = useState(() => Date.now());
+  const { text, button } = TONE[tone];
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), PLAN_COUNTDOWN_TICK_MS);
-    return () => clearInterval(timer);
-  }, []);
-
-  const light = tone === "light";
-  const muted = light ? "text-on-hero/80" : "text-fg-subtle";
-  const topics = nextDay
-    ? nextDay.kind === "review"
-      ? [t("reviewDay")]
-      : topicsOf(nextDay)
-    : [];
-  const pill = light
-    ? "inline-flex h-11 items-center justify-center gap-2 rounded-control bg-on-hero/15 px-4 text-sm font-semibold transition hover:bg-on-hero/25"
-    : `h-11 gap-2 px-4 ${outlinePillBase}`;
+  const topics = nextDay?.kind === "review" ? [t("reviewDay")] : [];
+  if (nextDay?.kind === "learn") topics.push(...topicsOf(nextDay));
+  const more =
+    mistakes && mistakes.count > 0
+      ? {
+          href: `/plan/day/${mistakes.dayIndex}?step=mistakes`,
+          icon: "repeat" as const,
+          label: t("meanwhileMistakes", { count: mistakes.count }),
+        }
+      : {
+          href: `/exam?category=${categoryId}`,
+          icon: "timer" as const,
+          label: t("meanwhileExam"),
+        };
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
-        <div>
-          <p
-            className={`text-2xs font-semibold uppercase tracking-wider ${muted}`}
-          >
-            {t("nextDayIn")}
-          </p>
-          <p className="font-mono text-3xl font-bold tabular-nums">
-            {formatLeft(msToNextStudyDay(now))}
-          </p>
-        </div>
-        {topics.length > 0 && (
-          <p className={`pb-1 text-sm ${muted}`}>
-            {t("tomorrow")}: {topics.join(" · ")} ·{" "}
-            {t("tomorrowLength", { minutes: nextDay?.minutes ?? 0 })}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {mistakes && mistakes.count > 0 && (
-          <Link
-            href={`/plan/day/${mistakes.dayIndex}?step=mistakes`}
-            className={pill}
-          >
-            <LineIcon name="repeat" className="h-4 w-4" />
-            {t("meanwhileMistakes", { count: mistakes.count })}
-          </Link>
-        )}
-        <Link href={`/exam?category=${categoryId}`} className={pill}>
-          <LineIcon name="timer" className="h-4 w-4" />
-          {t("meanwhileExam")}
-        </Link>
-      </div>
+      {nextDay && (
+        <p className={`text-sm leading-relaxed ${text}`}>
+          <span className="font-semibold">{t("tomorrow")}: </span>
+          {topics.join(" · ")}
+          {" · "}
+          {t("tomorrowLength", { minutes: nextDay.minutes })}
+        </p>
+      )}
+      <Link
+        href={more.href}
+        className={`h-11 w-full gap-2 px-4 text-sm sm:w-auto ${button}`}
+      >
+        <LineIcon name={more.icon} className="h-4 w-4" />
+        {more.label}
+      </Link>
     </div>
   );
 }

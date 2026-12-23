@@ -9,6 +9,13 @@ import {
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 
+/** Which lesson to repeat after a failed exam. */
+export type PlanRepeatAdvice = {
+  /** The topic most mistakes came from; null when none stands out (then: the day's lessons from the start). */
+  weakTopic: { name: string; mistakes: number } | null;
+  onOpen: () => void;
+};
+
 type PlanDayTestResultProps = {
   correct: number;
   total: number;
@@ -19,7 +26,7 @@ type PlanDayTestResultProps = {
   onReview: () => void;
   onRetry: () => void;
   onFixMistakes: () => void;
-  onRepeatLessons: () => void;
+  repeat: PlanRepeatAdvice;
   onBack: () => void;
 };
 
@@ -34,7 +41,7 @@ export function PlanDayTestResult({
   onReview,
   onRetry,
   onFixMistakes,
-  onRepeatLessons,
+  repeat,
   onBack,
 }: PlanDayTestResultProps) {
   const t = useTranslations("StudyPlan");
@@ -46,6 +53,7 @@ export function PlanDayTestResult({
   const mistakes = total - correct;
   const passed = mistakes <= allowed;
   const tooMany = mistakes > total * PLAN_TEST_REPEAT_LESSONS_SHARE;
+  const { weakTopic } = repeat;
 
   /** Passed: on to the day. Failed: the lessons or the mistakes first, then another try. */
   const actions = (): Action[] => {
@@ -59,12 +67,18 @@ export function PlanDayTestResult({
     }
     const fix = { label: t("fixDayMistakes"), onClick: onFixMistakes };
     const retry = { label: t("testRetry"), onClick: onRetry };
-    return tooMany
-      ? [{ label: t("repeatLessons"), onClick: onRepeatLessons }, fix, retry]
-      : [fix, retry];
+    const lesson = {
+      label: t(weakTopic ? "repeatLesson" : "repeatLessons"),
+      onClick: repeat.onOpen,
+    };
+    if (tooMany) return [lesson, fix, retry];
+    return weakTopic ? [fix, lesson, retry] : [fix, retry];
   };
 
-  const advice = tooMany ? t("testFailedRepeat") : t("testFailedFix");
+  const advice = () => {
+    if (!tooMany) return t("testFailedFix");
+    return t(weakTopic ? "testFailedTopic" : "testFailedRepeat");
+  };
 
   return (
     <div className="space-y-4 rounded-panel border border-line bg-surface p-5 text-center shadow-card sm:p-7">
@@ -97,7 +111,15 @@ export function PlanDayTestResult({
       </h2>
       {!passed && (
         <p className="text-sm text-fg-muted">
-          {t("testNeeded", { need: total - allowed, total })} {advice}
+          {t("testNeeded", { need: total - allowed, total })} {advice()}
+        </p>
+      )}
+      {!passed && weakTopic && (
+        <p className="rounded-card bg-surface-muted px-3 py-2 text-sm font-medium text-fg">
+          {t("testWeakTopic", {
+            topic: weakTopic.name,
+            count: weakTopic.mistakes,
+          })}
         </p>
       )}
       <div className="flex flex-col flex-wrap justify-center gap-2 pt-1 sm:flex-row">

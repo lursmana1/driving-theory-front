@@ -29,7 +29,6 @@ import { PlanHero } from "./PlanHero";
 import {
   PlanConfirmSheet,
   PlanLoadError,
-  PlanProgressBar,
   PlanStickyBar,
   PlanUpdatedNotice,
 } from "./PlanPrimitives";
@@ -89,16 +88,14 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
         currentOpen={currentOpen}
         today={today}
         doneCount={doneCount}
-        seen={seen}
-        total={total}
-        isBehind={behind > 0}
       />
 
       <PlanUpdatedNotice days={updatedDays} />
 
-      {behind > 0 && (
+      {behind > 0 && current != null && (
         <PlanBehindNotice
           plan={plan}
+          currentIndex={current}
           dayCount={days.length}
           behind={behind}
           moveBy={moveBy}
@@ -117,6 +114,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
             currentIndex={currentOpen ? current : null}
             statusOf={(day) => dayStatus(plan, days, day.index, today)}
             extraDoneOf={(day) => extraRoundDone(plan, day)}
+            examDay={plan.examDay}
           />
         </div>
 
@@ -131,37 +129,23 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
               total={total}
               daysDone={doneCount}
               dayCount={days.length}
-            />
-            <PlanTopics
-              finished={learned.finished}
-              total={learned.all.length}
-            />
-          </PlanFoldCard>
-          {preview.optionalQuestions > 0 && (
-            <section className="space-y-2 rounded-card border border-accent/40 bg-accent-soft/40 p-4 shadow-card">
-              <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-                <LineIcon name="star" className="h-4 w-4 text-accent" />
-                {t("extraSectionTitle")}
-              </p>
-              <PlanProgressBar
-                value={extraDone}
-                max={preview.optionalQuestions}
-                className="h-1.5"
-                label={t("extraProgressBody", {
-                  done: extraDone,
-                  total: preview.optionalQuestions,
-                })}
+            >
+              {preview.optionalQuestions > 0 && (
+                <p className="text-xs text-fg-subtle">
+                  {t("extraProgressBody", {
+                    done: extraDone,
+                    total: preview.optionalQuestions,
+                  })}
+                </p>
+              )}
+              <PlanTopics
+                finished={learned.finished}
+                total={learned.all.length}
               />
-              <p className="text-xs text-fg-muted">
-                {t("extraProgressBody", {
-                  done: extraDone,
-                  total: preview.optionalQuestions,
-                })}
-              </p>
-            </section>
-          )}
+            </PlanReadiness>
+          </PlanFoldCard>
 
-          <section className="space-y-2 rounded-card border border-line bg-surface-muted p-4 text-xs text-fg-subtle">
+          <section className="space-y-2 px-1 text-xs leading-relaxed text-fg-subtle">
             <p>{t("dayRule")}</p>
             <PlanSaveNotice {...save} />
             <button
