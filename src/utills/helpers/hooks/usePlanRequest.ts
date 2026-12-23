@@ -8,6 +8,8 @@ type Result<T> = { key: string; data: T | null; error: unknown };
  * One GET for the study plan screens, re-run whenever `key` changes. While
  * the result for the current key hasn't arrived, `loading` is true (no
  * synchronous setState in the effect). `key: null` skips the request.
+ * `latest` is the last answer, also while the next key loads: show it to
+ * keep the page from jumping, act only on `data`.
  */
 export function usePlanRequest<T>(
   key: string | null,
@@ -36,6 +38,7 @@ export function usePlanRequest<T>(
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return {
     data: current?.data ?? null,
+    latest: result?.data ?? null,
     error: current?.error ?? null,
     loading: fullKey != null && !current,
     retry,

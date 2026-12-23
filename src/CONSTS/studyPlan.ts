@@ -37,6 +37,9 @@ export const SUBJECT_SIGN_GROUP: Record<number, number> = {
 /** Auto-next delay after a day-test answer (no feedback is shown). */
 export const PLAN_TEST_NEXT_DELAY_MS = 350;
 
+/** The day test ends by itself this long after its last open question is answered: time to see (or fix) the pick. */
+export const PLAN_TEST_FINISH_DELAY_MS = 1000;
+
 /** Day test clock: one minute per question, like teoria and the real pace. */
 export const PLAN_TEST_SECONDS_PER_QUESTION = 60;
 

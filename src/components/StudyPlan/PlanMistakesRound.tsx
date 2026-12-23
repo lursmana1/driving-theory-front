@@ -52,7 +52,7 @@ export function PlanMistakesRound({
           <button
             type="button"
             onClick={onClose}
-            className={`h-11 px-6 text-sm ${examCtaPillBase}`}
+            className={`h-11 w-full px-6 text-sm sm:w-auto ${examCtaPillBase}`}
           >
             {t("backToDay")}
           </button>

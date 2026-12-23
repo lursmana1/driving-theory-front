@@ -5,16 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PlanDay } from "@/lib/types/studyPlan";
 import { PLAN_COUNTDOWN_TICK_MS } from "@/CONSTS/studyPlan";
-import {
-  msToNextStudyDay,
-  studyDayOf,
-} from "@/utills/helpers/studyPlanProgress";
-import { addPlanDays } from "@/utills/helpers/studyDays";
-import {
-  downloadTextFile,
-  planDayReminderIcs,
-} from "@/utills/helpers/planCalendar";
-import { trackPlanEvent } from "@/utills/helpers/planAnalytics";
+import { msToNextStudyDay } from "@/utills/helpers/studyPlanProgress";
 import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { useDayTopics } from "./planLabels";
@@ -53,27 +44,6 @@ export function PlanNextDay({
     return () => clearInterval(timer);
   }, []);
 
-  const addToCalendar = () => {
-    if (!nextDay) return;
-    const n = nextDay.index + 1;
-    trackPlanEvent("plan_calendar", { day: n });
-    downloadTextFile(
-      `prava-day-${n}.ics`,
-      planDayReminderIcs({
-        studyDay: addPlanDays(studyDayOf(), 1),
-        title: t("calendarEventTitle", { n }),
-        description: t("calendarEventBody", {
-          n,
-          topics: topics.join(", "),
-          minutes: nextDay.minutes,
-        }),
-        url: `${window.location.origin}/plan/day/${nextDay.index}`,
-        minutes: nextDay.minutes,
-      }),
-      "text/calendar",
-    );
-  };
-
   const light = tone === "light";
   const muted = light ? "text-on-hero/80" : "text-fg-subtle";
   const topics = nextDay
@@ -105,7 +75,7 @@ export function PlanNextDay({
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {mistakes && mistakes.count > 0 && (
           <Link
             href={`/plan/day/${mistakes.dayIndex}?step=mistakes`}
@@ -119,12 +89,6 @@ export function PlanNextDay({
           <LineIcon name="timer" className="h-4 w-4" />
           {t("meanwhileExam")}
         </Link>
-        {nextDay && (
-          <button type="button" onClick={addToCalendar} className={pill}>
-            <LineIcon name="calendar" className="h-4 w-4" />
-            {t("addToCalendar")}
-          </button>
-        )}
       </div>
     </div>
   );

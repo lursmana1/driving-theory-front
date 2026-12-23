@@ -14,7 +14,11 @@ import {
   type PlanStepTracking,
 } from "@/utills/helpers/hooks/usePlanStepProgress";
 import { LessonCard } from "./LessonCard";
-import { PlanProgressBar, PlanResumeNotice } from "./PlanPrimitives";
+import {
+  PlanNextButton,
+  PlanProgressBar,
+  PlanResumeNotice,
+} from "./PlanPrimitives";
 
 type LessonItem =
   | { kind: "card"; card: LessonCardData; cardNumber: number }
@@ -128,7 +132,7 @@ export function PlanLessonRunner({
             <button
               type="button"
               onClick={next}
-              className={`mt-4 inline-flex h-11 items-center gap-2 px-5 text-sm ${examCtaPillBase}`}
+              className={`mt-4 inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-sm sm:w-auto ${examCtaPillBase}`}
             >
               {t("cardToTickets")}
               <LineIcon name="arrowRight" className="h-4 w-4" />
@@ -268,18 +272,7 @@ function QuestionStep({
           revealExplanation
         />
       </div>
-      {selected && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onNext}
-            className={`inline-flex h-12 items-center gap-2 px-7 text-base shadow-raised ${examCtaPillBase}`}
-          >
-            {nextLabel}
-            <LineIcon name="arrowRight" className="h-5 w-5" />
-          </button>
-        </div>
-      )}
+      {selected && <PlanNextButton label={nextLabel} onClick={onNext} />}
     </>
   );
 }

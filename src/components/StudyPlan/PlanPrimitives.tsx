@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   examCtaPillBase,
-  examCtaSmallBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
@@ -65,12 +64,18 @@ export function PlanConfirmSheet({
   onLeave,
 }: PlanConfirmSheetProps) {
   const stayRef = useRef<HTMLButtonElement>(null);
+  const leaveRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     stayRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onStay();
+      if (e.key !== "Tab") return;
+      // Modal: Tab moves between its two buttons, never to the page behind.
+      e.preventDefault();
+      const onStayButton = document.activeElement === stayRef.current;
+      (onStayButton ? leaveRef : stayRef).current?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -108,6 +113,7 @@ export function PlanConfirmSheet({
             {stayLabel}
           </button>
           <button
+            ref={leaveRef}
             type="button"
             onClick={onLeave}
             className={`h-12 px-6 text-danger sm:h-11 ${outlinePillBase}`}
@@ -129,7 +135,7 @@ export function PlanStat({
   label: string;
 }) {
   return (
-    <div className="rounded-card bg-surface-muted px-3 py-3 text-center">
+    <div className="rounded-card bg-surface-muted px-1 py-3 text-center sm:px-3">
       <p className="text-2xl font-bold tabular-nums text-fg">{value}</p>
       <p className="text-2xs text-fg-subtle">{label}</p>
     </div>
@@ -197,12 +203,39 @@ export function PlanProgressBar({
 /**
  * Phone-only action bar pinned to the bottom (safe-area aware), so the day's
  * primary action stays reachable while the list scrolls. Pages that show it
- * add bottom padding (`pb-28`) so nothing hides behind it.
+ * add bottom padding (`pb-28`) so nothing hides behind it. Not on a phone held
+ * sideways (`short:`): there it would cover a third of the screen, so those
+ * pages show the action in place.
  */
 export function PlanStickyBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar shadow-overlay backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar shadow-overlay backdrop-blur lg:hidden short:hidden">
       <div className="mx-auto max-w-xl">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * "Next" of a lesson or a round. Below `lg` it sticks to the bottom of the screen: a card's text or an answered ticket
+ * is taller than a phone, and the learner taps it 20–40 times a day. In place on a phone held sideways (`short:`).
+ */
+export function PlanNextButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <div className="sticky bottom-0 z-30 flex justify-end bg-canvas/95 pt-3 pb-safe-bar lg:static lg:bg-transparent lg:p-0 short:static short:bg-transparent">
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex h-12 w-full items-center justify-center gap-2 px-7 text-base shadow-raised sm:w-auto ${examCtaPillBase}`}
+      >
+        {label}
+        <LineIcon name="arrowRight" className="h-5 w-5" />
+      </button>
     </div>
   );
 }
@@ -222,7 +255,7 @@ export function PlanLoadError({
       <button
         type="button"
         onClick={onRetry}
-        className={`h-10 px-5 text-sm ${examCtaSmallBase}`}
+        className={`h-11 w-full px-5 text-sm sm:w-auto ${examCtaPillBase}`}
       >
         {t("retry")}
       </button>

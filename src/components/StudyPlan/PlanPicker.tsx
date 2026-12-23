@@ -14,7 +14,6 @@ import {
 import type { PlanLengthError, StudyPlanPreview } from "@/lib/types/studyPlan";
 import {
   examCtaPillBase,
-  examCtaSmallBase,
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
@@ -77,7 +76,9 @@ export function PlanPicker({
     length == null ? null : `${categoryId}:${length.days}`,
     () => getPlanPreview(categoryId, length ?? { days }),
   );
-  const preview = request.data;
+  // The old plan stays on screen until the new one arrives, or the page would jump on every tap.
+  const preview = request.latest;
+  const upToDate = request.data != null;
   const rangeError = request.error ? lengthError(request.error) : null;
 
   return (
@@ -249,8 +250,11 @@ export function PlanPicker({
       </section>
 
       {/* min-w-0: the preview's one-line day summaries must not widen the grid column. */}
-      <section className="min-w-0 space-y-5 lg:col-span-3">
-        {request.loading && <PlanPreviewSkeleton dayCount={days} label={t("loading")} />}
+      <section
+        className="min-w-0 space-y-5 lg:col-span-3"
+        aria-busy={request.loading}
+      >
+        {request.loading && !preview && <PlanPreviewSkeleton dayCount={days} label={t("loading")} />}
 
         {request.error != null && (
           <div className="space-y-3 rounded-card border border-line bg-surface p-5 text-center">
@@ -265,7 +269,7 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={request.retry}
-                className={`h-10 px-5 text-sm ${examCtaSmallBase}`}
+                className={`h-11 w-full px-5 text-sm sm:w-auto ${examCtaPillBase}`}
               >
                 {t("retry")}
               </button>
@@ -305,7 +309,8 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={() => onStart(preview)}
-                className={`hidden h-12 w-full items-center justify-center gap-2 text-base shadow-raised lg:inline-flex ${examCtaPillBase}`}
+                disabled={!upToDate}
+                className={`hidden h-12 w-full items-center justify-center gap-2 text-base shadow-raised disabled:delay-300 lg:inline-flex short:inline-flex ${examCtaPillBase}`}
               >
                 {t("startPlan")}
                 <LineIcon name="arrowRight" className="h-5 w-5" />
@@ -319,7 +324,8 @@ export function PlanPicker({
               <button
                 type="button"
                 onClick={() => onStart(preview)}
-                className={`inline-flex h-12 w-full items-center justify-center gap-2 text-base shadow-raised ${examCtaPillBase}`}
+                disabled={!upToDate}
+                className={`inline-flex h-12 w-full items-center justify-center gap-2 text-base shadow-raised disabled:delay-300 ${examCtaPillBase}`}
               >
                 {t("startPlan")}
                 <LineIcon name="arrowRight" className="h-5 w-5" />

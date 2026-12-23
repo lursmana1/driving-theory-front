@@ -87,7 +87,7 @@ export function PlanBehindNotice({
             <button
               type="button"
               onClick={onMove}
-              className={`mt-auto h-11 self-start px-5 text-sm ${outlinePillBase}`}
+              className={`mt-auto h-11 px-5 text-sm sm:self-start ${outlinePillBase}`}
             >
               {t("behindMoveButton")}
             </button>

@@ -50,7 +50,7 @@ export function PlanDayDone({
       return (
         <Link
           href={`/plan/day/${dayIndex + 1}`}
-          className={`inline-flex h-11 items-center justify-center gap-2 px-6 text-sm ${examCtaPillBase}`}
+          className={`inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-center text-sm sm:w-auto sm:px-6 ${examCtaPillBase}`}
         >
           {t("openNextDay")}
           <LineIcon name="arrowRight" className="h-4 w-4" />

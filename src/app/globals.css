@@ -94,6 +94,9 @@
   --night-500: #435060;
 }
 
+/* A phone held sideways: a bar pinned to the bottom would cover a third of the screen. */
+@custom-variant short (@media (max-height: 30rem));
+
 @theme {
   /* ---- Surfaces ---- */
   --color-canvas: var(--neutral-0); /* page background */

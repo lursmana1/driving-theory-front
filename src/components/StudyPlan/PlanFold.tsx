@@ -25,7 +25,7 @@ export function PlanFold({ title, light, count, children }: PlanFoldProps) {
     <details className="group/fold">
       {/* border-line also while closed: set only on open, transition-colors fades it in from the text colour (a flash). */}
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-line bg-surface-muted px-4 text-sm transition-colors group-open/fold:border-b hover:bg-surface-sunken focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <h3 className="min-w-0 flex-1 font-semibold text-fg">{title}</h3>
+        <span className="min-w-0 flex-1 font-semibold text-fg">{title}</span>
         {light}
         <span className="shrink-0 tabular-nums text-fg-muted">{count}</span>
         <LineIcon

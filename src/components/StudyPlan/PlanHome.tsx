@@ -1,20 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getPlanPreview } from "@/api/studyPlans";
-import { getCategoryById } from "@/CONSTS/categories";
-import {
-  PLAN_HERO_TOPICS,
-  STUDY_PLAN_SHIFT_MAX_DAYS,
-} from "@/CONSTS/studyPlan";
+import { STUDY_PLAN_SHIFT_MAX_DAYS } from "@/CONSTS/studyPlan";
 import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
 import {
   currentDayIndex,
   dayStatus,
   daysBehind,
-  dayMistakes,
   extraRoundDone,
   isDayDone,
   extraTicketsDone,
@@ -22,10 +17,7 @@ import {
   daysToMove,
   shownDay,
 } from "@/utills/helpers/studyPlanProgress";
-import {
-  examCtaPillBase,
-  outlinePillBase,
-} from "@/layoutComponents/Header/headerStyles";
+import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
 import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
@@ -33,9 +25,9 @@ import { useStudyDay } from "@/utills/helpers/hooks/useStudyDay";
 import { usePlanSync } from "@/utills/helpers/hooks/usePlanSync";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { PlanDayList } from "./PlanDayList";
-import { PlanRing } from "./PlanRing";
-import { PlanNextDay } from "./PlanNextDay";
+import { PlanHero } from "./PlanHero";
 import {
+  PlanConfirmSheet,
   PlanLoadError,
   PlanProgressBar,
   PlanStickyBar,
@@ -44,13 +36,9 @@ import {
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
 import { PlanFoldCard } from "./PlanFold";
 import { PlanReadiness, useMockStreak } from "./PlanReadiness";
-import { PlanStreakChip } from "./PlanStreakChip";
 import { PlanTopics } from "./PlanTopics";
 import { planTopics } from "@/utills/helpers/planTopics";
-import { planStreak } from "@/utills/helpers/planStreak";
-import { daysBetween, formatPlanDayLong } from "./planDates";
 import { PlanBehindNotice } from "./PlanBehindNotice";
-import { useDayTopics } from "./planLabels";
 
 type PlanHomeProps = {
   plan: SavedStudyPlan;
@@ -63,10 +51,9 @@ type PlanHomeProps = {
 /** Plan home: today's day as a hero, the day timeline, a mock-exam card. */
 export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const t = useTranslations("StudyPlan");
-  const locale = useLocale();
   const today = useStudyDay();
-  const topicsOf = useDayTopics();
   const [confirmReset, setConfirmReset] = useState(false);
+  const closeReset = useCallback(() => setConfirmReset(false), []);
   const mockStreak = useMockStreak(plan.categoryId);
   const request = usePlanRequest(`${plan.categoryId}:${plan.dayCount}`, () =>
     getPlanPreview(plan.categoryId, { days: plan.dayCount }),
@@ -88,146 +75,24 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
   const moveBy = daysToMove(plan, days, today);
   const currentOpen =
     current != null && dayStatus(plan, days, current, today) === "open";
-  const categoryName = getCategoryById(plan.categoryId)?.name ?? "";
   const extraDone = extraTicketsDone(plan, days);
   const seen = planCoverage(plan, days);
   const total = preview.totalQuestions;
-  const remaining = Math.max(0, total - seen);
-  // Learn days from today on: the pace that still covers everything.
-  const learnDaysLeft =
-    current == null
-      ? 0
-      : days.filter((d) => d.kind === "learn" && d.index >= current).length;
-  const pace = learnDaysLeft > 0 ? Math.ceil(remaining / learnDaysLeft) : 0;
-  const pastHalf = total > 0 && seen / total >= 0.5;
   const learned = planTopics(plan, days);
-  const toExam = plan.examDay ? daysBetween(today, plan.examDay) : null;
-  const topics = currentDay ? topicsOf(currentDay) : [];
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-panel bg-linear-to-br from-hero to-hero-strong p-5 text-on-hero shadow-raised sm:p-7">
-        <div className="flex items-start justify-between gap-5">
-          <div className="min-w-0 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-on-hero/75">
-              {categoryName && `${categoryName} · `}
-              {current != null
-                ? t("dayOfTotal", { n: current + 1, total: days.length })
-                : t("statusDone")}
-            </p>
-            <h2 className="text-xl font-bold leading-snug sm:text-2xl">
-              {currentDay == null
-                ? t("planFinished")
-                : !currentOpen
-                  ? t("doneForToday")
-                  : currentDay.kind === "review"
-                    ? t("reviewDay")
-                    : t("todayHeadline", { count: topics.length })}
-            </h2>
-            {currentDay && currentOpen && currentDay.kind === "learn" && (
-              // Phones: today's row just below lists the same topics.
-              <ul
-                className="hidden flex-wrap gap-1.5 sm:flex"
-                aria-label={t("todayTopics")}
-              >
-                {topics.slice(0, PLAN_HERO_TOPICS).map((topic) => (
-                  <li
-                    key={topic}
-                    className="rounded-xs bg-on-hero/15 px-2.5 py-1 text-xs font-medium"
-                  >
-                    {topic}
-                  </li>
-                ))}
-                {topics.length > PLAN_HERO_TOPICS && (
-                  <li className="rounded-xs bg-on-hero/15 px-2.5 py-1 text-xs font-medium">
-                    +{topics.length - PLAN_HERO_TOPICS}
-                  </li>
-                )}
-                {currentDay.newQuestions > 0 && (
-                  <li className="px-1 py-1 text-xs text-on-hero/80">
-                    {t("stepQuestions", { count: currentDay.newQuestions })}
-                  </li>
-                )}
-              </ul>
-            )}
-          </div>
-          <PlanRing
-            done={doneCount}
-            total={days.length}
-            label={t("daysDone", { done: doneCount, total: days.length })}
-          />
-        </div>
-
-        <div className="mt-4">
-          <PlanStreakChip count={planStreak(plan, today)} tone="light" />
-        </div>
-
-        {/*
-         * Ticket coverage: what the plan has shown so far; the extra rounds fill
-         * the rest. Before the half-way point the done count leads, after it the
-         * remaining count (small-area rule), and a pace line keeps it attainable.
-         */}
-        <div className="mt-5 space-y-1.5">
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-semibold">{t("coverageLabel")}</span>
-            <span className="tabular-nums text-on-hero/85">
-              {pastHalf
-                ? t("coverageRemaining", { count: remaining })
-                : t("coverageOf", { seen, total })}
-            </span>
-          </div>
-          <PlanProgressBar
-            value={seen}
-            max={total}
-            tone="light"
-            className="h-2"
-            label={t("coverageOf", { seen, total })}
-          />
-          {remaining > 0 && (
-            <p className="hidden text-xs text-on-hero/80 sm:block">
-              {/* Behind: the banner below says where the plan stands. */}
-              {pace > 0 &&
-                behind === 0 &&
-                `${t("coveragePace", { count: pace })} `}
-              {t("coverageHint")}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {currentDay == null ? null : currentOpen ? (
-            <Link
-              href={`/plan/day/${currentDay.index}`}
-              className="hidden h-12 items-center justify-center gap-2 rounded-control bg-surface px-7 text-base font-semibold text-fg shadow-card transition hover:bg-surface-muted lg:inline-flex"
-            >
-              {t("startDay", { n: currentDay.index + 1 })}
-              <LineIcon name="arrowRight" className="h-5 w-5" />
-            </Link>
-          ) : (
-            <PlanNextDay
-              nextDay={currentDay}
-              categoryId={plan.categoryId}
-              mistakes={
-                currentDay.index > 0
-                  ? {
-                      dayIndex: currentDay.index - 1,
-                      count: dayMistakes(plan, currentDay.index - 1).length,
-                    }
-                  : undefined
-              }
-              tone="light"
-            />
-          )}
-          {plan.examDay && toExam != null && toExam >= 0 && (
-            <p className="text-sm text-on-hero/85">
-              {t("examCountdown", {
-                days: toExam,
-                date: formatPlanDayLong(plan.examDay, locale),
-              })}
-            </p>
-          )}
-        </div>
-      </section>
+      <PlanHero
+        plan={plan}
+        days={days}
+        currentDay={currentDay}
+        currentOpen={currentOpen}
+        today={today}
+        doneCount={doneCount}
+        seen={seen}
+        total={total}
+        isBehind={behind > 0}
+      />
 
       <PlanUpdatedNotice days={updatedDays} />
 
@@ -258,7 +123,7 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
         {/* The column stretches to the day list's height so the partner card at its end can stick: the info scrolls
             away, the card stays in view for the whole list (owner 12-17: the clicks come from here). On phones the
             column follows the day list, so the card sits lower. */}
-        <aside className="space-y-4">
+        <div className="space-y-4">
           <PlanFoldCard>
             <PlanReadiness
               streak={mockStreak}
@@ -299,38 +164,16 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           <section className="space-y-2 rounded-card border border-line bg-surface-muted p-4 text-xs text-fg-subtle">
             <p>{t("dayRule")}</p>
             <PlanSaveNotice {...save} />
-            {confirmReset ? (
-              <div className="space-y-2 pt-1">
-                <p className="text-sm text-fg">{t("resetConfirm")}</p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    className={`h-11 px-4 text-danger ${outlinePillBase}`}
-                  >
-                    {t("resetYes")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset(false)}
-                    className={`h-11 px-4 ${outlinePillBase}`}
-                  >
-                    {t("resetNo")}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmReset(true)}
-                className="font-medium text-fg-muted underline-offset-2 hover:text-fg hover:underline"
-              >
-                {t("resetPlan")}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="min-h-11 font-medium text-fg-muted underline-offset-2 hover:text-fg hover:underline"
+            >
+              {t("resetPlan")}
+            </button>
           </section>
           <AdSlot slot="plan" className="lg:sticky lg:top-24" />
-        </aside>
+        </div>
       </div>
 
       {currentDay && currentOpen && (
@@ -344,6 +187,15 @@ export function PlanHome({ plan, onReset, onMove, save }: PlanHomeProps) {
           </Link>
         </PlanStickyBar>
       )}
+      <PlanConfirmSheet
+        open={confirmReset}
+        title={t("resetPlan")}
+        body={t("resetConfirm")}
+        stayLabel={t("resetNo")}
+        leaveLabel={t("resetYes")}
+        onStay={closeReset}
+        onLeave={onReset}
+      />
     </div>
   );
 }
