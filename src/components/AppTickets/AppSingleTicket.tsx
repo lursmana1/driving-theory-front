@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { AppPagerScreen } from "@/components/AppParts/AppPagerScreen";
 import { useTicketByNumber } from "@/utills/helpers/hooks/useTicketByNumber";
 import { AppTicket } from "./AppTicket";
 import { AppTicketsMessage } from "./AppTicketsMessage";
-import { AppTicketsScreen } from "./AppTicketsScreen";
 
 type AppSingleTicketProps = {
   questionId: string;
@@ -14,6 +15,7 @@ type AppSingleTicketProps = {
 
 /** One ticket found by its number or opened from the profile. Key it by the number. */
 export function AppSingleTicket({ questionId, onLeave }: AppSingleTicketProps) {
+  const topicsLabel = useTranslations("Tickets")("subjects");
   const { ticket, status, retry } = useTicketByNumber(questionId);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -38,8 +40,12 @@ export function AppSingleTicket({ questionId, onLeave }: AppSingleTicketProps) {
   };
 
   return (
-    <AppTicketsScreen title={`#${questionId}`} onLeave={onLeave}>
+    <AppPagerScreen
+      title={`#${questionId}`}
+      backLabel={topicsLabel}
+      onLeave={onLeave}
+    >
       {renderBody()}
-    </AppTicketsScreen>
+    </AppPagerScreen>
   );
 }

@@ -2,6 +2,13 @@
 
 import { useCallback, useRef } from "react";
 
+/** This page's address with another query (none: `{}`). */
+export function pageUrl(query: Record<string, string>): URL {
+  const url = new URL(window.location.href);
+  url.search = new URLSearchParams(query).toString();
+  return url;
+}
+
 /**
  * A screen that opens over its page and lives in the address, so that the phone's Back (Android button, iOS swipe)
  * closes it instead of leaving the page, and a refresh reopens it. Native `history` calls: Next keeps

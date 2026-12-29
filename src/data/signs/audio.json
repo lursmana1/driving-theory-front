@@ -1,0 +1,1312 @@
+{
+ "1-1": {
+  "en": "card_6bab6a630e",
+  "ka": "card_391f8e72b9",
+  "ru": "card_d78cc2f1ee"
+ },
+ "1-2": {
+  "en": "card_706232c206",
+  "ka": "card_2c552d0c4a",
+  "ru": "card_b98d250cc6"
+ },
+ "1-3-1": {
+  "en": "card_ec2903120c",
+  "ka": "card_11634c042f",
+  "ru": "card_47ac196ed0"
+ },
+ "1-3-2": {
+  "en": "card_119a16ae21",
+  "ka": "card_b3417ae544",
+  "ru": "card_03662e375a"
+ },
+ "1-4-1--1-4-6": {
+  "en": "card_d1fd4c8be9",
+  "ka": "card_8bb7bb77f9",
+  "ru": "card_de8ced1b1b"
+ },
+ "1-5": {
+  "en": "card_9c38481bf5",
+  "ka": "card_214ab8dd42",
+  "ru": "card_7e2b2c598d"
+ },
+ "1-6": {
+  "en": "card_f77645d20b",
+  "ka": "card_d875e38aa2",
+  "ru": "card_341616e774"
+ },
+ "1-7-1": {
+  "en": "card_a7cd591098",
+  "ka": "card_036a81156b",
+  "ru": "card_53592b65d5"
+ },
+ "1-7-2--1-7-7": {
+  "en": "card_9cda6676be",
+  "ka": "card_e69c615632",
+  "ru": "card_6943791cea"
+ },
+ "1-8": {
+  "en": "card_12a7035b0d",
+  "ka": "card_3585825600",
+  "ru": "card_be25240339"
+ },
+ "1-9": {
+  "en": "card_37f36cd279",
+  "ka": "card_9923aeaf2e",
+  "ru": "card_57dd3fe15e"
+ },
+ "1-10": {
+  "en": "card_69d24e5654",
+  "ka": "card_5c03f27082",
+  "ru": "card_b22209410c"
+ },
+ "1-11": {
+  "en": "card_59e73ff24e",
+  "ka": "card_2f33cd93ac",
+  "ru": "card_74bf58d42f"
+ },
+ "1-12-1": {
+  "en": "card_12cf20bbf9",
+  "ka": "card_07070a934e",
+  "ru": "card_265e2c6974"
+ },
+ "1-12-2": {
+  "en": "card_b0637da011",
+  "ka": "card_28cd83dbd3",
+  "ru": "card_9c6d04c79c"
+ },
+ "1-13-1": {
+  "en": "card_600355ed5b",
+  "ka": "card_695815fa10",
+  "ru": "card_580029d019"
+ },
+ "1-13-2": {
+  "en": "card_6aa3f85723",
+  "ka": "card_f20e61e10c",
+  "ru": "card_fd0517720c"
+ },
+ "1-14": {
+  "en": "card_de21ebfb1f",
+  "ka": "card_7cfa053bda",
+  "ru": "card_4c61036089"
+ },
+ "1-15": {
+  "en": "card_60c5a2bcc6",
+  "ka": "card_5de7d0717d",
+  "ru": "card_af6d3060cf"
+ },
+ "1-16": {
+  "en": "card_71cf145a87",
+  "ka": "card_eac872e625",
+  "ru": "card_5dd654f63c"
+ },
+ "1-17": {
+  "en": "card_a799af3777",
+  "ka": "card_d5b5ae890c",
+  "ru": "card_6dba1cc99d"
+ },
+ "1-18": {
+  "en": "card_5854c06a0e",
+  "ka": "card_fcb5636a6e",
+  "ru": "card_c6347c2d7c"
+ },
+ "1-19": {
+  "en": "card_52df8d352c",
+  "ka": "card_6a616a051e",
+  "ru": "card_1e6626d4ec"
+ },
+ "1-20": {
+  "en": "card_ab96329eb0",
+  "ka": "card_29517fbf60",
+  "ru": "card_dece9005cc"
+ },
+ "1-21-1": {
+  "en": "card_bfb648ef22",
+  "ka": "card_d76a5c4513",
+  "ru": "card_b212970ad5"
+ },
+ "1-21-2": {
+  "en": "card_d3769c17bd",
+  "ka": "card_20fb1d4a55",
+  "ru": "card_d6c457fdf4"
+ },
+ "1-21-3": {
+  "en": "card_01377449a7",
+  "ka": "card_577f922cd3",
+  "ru": "card_5d0bce0104"
+ },
+ "1-22": {
+  "en": "card_aebebc77e7",
+  "ka": "card_c835a11fde",
+  "ru": "card_216c9a505e"
+ },
+ "1-23": {
+  "en": "card_3669badc81",
+  "ka": "card_4370c19c5c",
+  "ru": "card_2f4e695e08"
+ },
+ "1-24": {
+  "en": "card_5fc252687c",
+  "ka": "card_3f3cebd6e4",
+  "ru": "card_527e029a4d"
+ },
+ "1-25": {
+  "en": "card_d25a85c337",
+  "ka": "card_212268bcd2",
+  "ru": "card_b8cac0abdc"
+ },
+ "1-26": {
+  "en": "card_84bc666982",
+  "ka": "card_a5576e72fe",
+  "ru": "card_c27d8dad62"
+ },
+ "1-27": {
+  "en": "card_f4c8b7bec8",
+  "ka": "card_2c8830b572",
+  "ru": "card_43a2cbad9a"
+ },
+ "1-28": {
+  "en": "card_5681d8cc25",
+  "ka": "card_1178bf2a40",
+  "ru": "card_12dcda58c6"
+ },
+ "1-29": {
+  "en": "card_60b07e9085",
+  "ka": "card_7c6c8b22c9",
+  "ru": "card_81ad5b0a29"
+ },
+ "1-30": {
+  "en": "card_0e9583da67",
+  "ka": "card_4e4ee28d39",
+  "ru": "card_936f04e6f2"
+ },
+ "1-31": {
+  "en": "card_470b9cfea9",
+  "ka": "card_38a7ea6c3a",
+  "ru": "card_e5e07f352f"
+ },
+ "1-32": {
+  "en": "card_b39b5d2b12",
+  "ka": "card_4795a693a3",
+  "ru": "card_67c549ab4c"
+ },
+ "1-33": {
+  "en": "card_e9d4ebbe82",
+  "ka": "card_0686304d53",
+  "ru": "card_7988a93e80"
+ },
+ "1-34": {
+  "en": "card_895564c0bc",
+  "ka": "card_da530d75b6",
+  "ru": "card_e557515316"
+ },
+ "1-35-1--1-35-6": {
+  "en": "card_1429632926",
+  "ka": "card_92f2c1e684",
+  "ru": "card_dc6a8ba216"
+ },
+ "1-36-1--1-36-2": {
+  "en": "card_f61859a42f",
+  "ka": "card_4d5ae36202",
+  "ru": "card_d4cba36436"
+ },
+ "2-1": {
+  "en": "card_abe3013d4b",
+  "ka": "card_06413551d1",
+  "ru": "card_24d4fb88d2"
+ },
+ "2-2": {
+  "en": "card_217a5f6f17",
+  "ka": "card_afa920a939",
+  "ru": "card_c08db2e80e"
+ },
+ "2-3": {
+  "en": "card_df64605fc1",
+  "ka": "card_291765ce46",
+  "ru": "card_0e1655da73"
+ },
+ "2-4": {
+  "en": "card_dc52a624de",
+  "ka": "card_345a437fea",
+  "ru": "card_effe39e1a6"
+ },
+ "2-5": {
+  "en": "card_86261ea56d",
+  "ka": "card_70ac5a1458",
+  "ru": "card_e2fc406dfc"
+ },
+ "2-6": {
+  "en": "card_0f449f130d",
+  "ka": "card_5051016772",
+  "ru": "card_8bbc993987"
+ },
+ "3-1": {
+  "en": "card_fbf8c4ddd4",
+  "ka": "card_5bc8cef9ec",
+  "ru": "card_4f891ff313"
+ },
+ "3-2": {
+  "en": "card_34618d6f5c",
+  "ka": "card_12c6539ee1",
+  "ru": "card_d7ea5306c4"
+ },
+ "3-3": {
+  "en": "card_430384a9d6",
+  "ka": "card_24bde86f05",
+  "ru": "card_7568410e92"
+ },
+ "3-4": {
+  "en": "card_f53b4391c6",
+  "ka": "card_42f66ee07b",
+  "ru": "card_47d0593606"
+ },
+ "3-5": {
+  "en": "card_d1169dcaa7",
+  "ka": "card_124c79d40f",
+  "ru": "card_e57f41b765"
+ },
+ "3-6": {
+  "en": "card_c56f7312fe",
+  "ka": "card_b8c7e6ace0",
+  "ru": "card_a26bf88a7a"
+ },
+ "3-7": {
+  "en": "card_a9dea8c7cc",
+  "ka": "card_819b1e64e5",
+  "ru": "card_f4449382fc"
+ },
+ "3-8": {
+  "en": "card_18769b244f",
+  "ka": "card_615646968a",
+  "ru": "card_e9c139ef4e"
+ },
+ "3-9": {
+  "en": "card_581300c48e",
+  "ka": "card_f1f6cd656e",
+  "ru": "card_d44ddbb089"
+ },
+ "3-10": {
+  "en": "card_08ad964ce5",
+  "ka": "card_c31a37ccf2",
+  "ru": "card_9c58dcdf10"
+ },
+ "3-11": {
+  "en": "card_1e45d6b8fe",
+  "ka": "card_49c7936b3c",
+  "ru": "card_4fff456760"
+ },
+ "3-12": {
+  "en": "card_9899f69c02",
+  "ka": "card_6b7e8734ed",
+  "ru": "card_e2d994bc5c"
+ },
+ "3-13": {
+  "en": "card_2a081367ff",
+  "ka": "card_2c8952a032",
+  "ru": "card_a246d9de56"
+ },
+ "3-14": {
+  "en": "card_ff4026a756",
+  "ka": "card_c4cf1e9e9c",
+  "ru": "card_eacc963279"
+ },
+ "3-15": {
+  "en": "card_1da587b154",
+  "ka": "card_a929d338ef",
+  "ru": "card_f4167c9a33"
+ },
+ "3-16": {
+  "en": "card_0f4db22a32",
+  "ka": "card_f218064424",
+  "ru": "card_6b85036e8a"
+ },
+ "3-17-1": {
+  "en": "card_ce0b52bc67",
+  "ka": "card_b41ea9c6b2",
+  "ru": "card_a1c81c1b40"
+ },
+ "3-17-2": {
+  "en": "card_25b0d1cc05",
+  "ka": "card_54c27de795",
+  "ru": "card_2b56090c7b"
+ },
+ "3-17-3": {
+  "en": "card_d931627882",
+  "ka": "card_2dc94378b0",
+  "ru": "card_548bf6fd00"
+ },
+ "3-18-1": {
+  "en": "card_82a19c0613",
+  "ka": "card_b117c91798",
+  "ru": "card_8e7fb22735"
+ },
+ "3-18-2": {
+  "en": "card_f2144a5ff9",
+  "ka": "card_ee2128d51a",
+  "ru": "card_b2c754229b"
+ },
+ "3-19": {
+  "en": "card_90a5ea6c04",
+  "ka": "card_f174bc3e50",
+  "ru": "card_28b9e28656"
+ },
+ "3-20": {
+  "en": "card_269882a6a8",
+  "ka": "card_8221ed5605",
+  "ru": "card_5d838540df"
+ },
+ "3-21": {
+  "en": "card_429be77019",
+  "ka": "card_9c16c61c3e",
+  "ru": "card_3c6b081cb7"
+ },
+ "3-22": {
+  "en": "card_e224088f15",
+  "ka": "card_d261ba2e58",
+  "ru": "card_8384ca6aad"
+ },
+ "3-23": {
+  "en": "card_2e87d0743d",
+  "ka": "card_d468584c23",
+  "ru": "card_b9eef6bf38"
+ },
+ "3-24": {
+  "en": "card_f3f708c2f9",
+  "ka": "card_bb8065f988",
+  "ru": "card_2b74581f2d"
+ },
+ "3-25": {
+  "en": "card_e9bbf91b0c",
+  "ka": "card_1f73fa55d9",
+  "ru": "card_fa939e2a3a"
+ },
+ "3-26": {
+  "en": "card_38365bf0dd",
+  "ka": "card_92a6455e10",
+  "ru": "card_ce77bac827"
+ },
+ "3-27": {
+  "en": "card_61c103b971",
+  "ka": "card_a56453fb97",
+  "ru": "card_c00818bcbe"
+ },
+ "3-28": {
+  "en": "card_73254ecc3d",
+  "ka": "card_1977b0348b",
+  "ru": "card_7cd086fdef"
+ },
+ "3-29": {
+  "en": "card_a144181186",
+  "ka": "card_89d16bebb1",
+  "ru": "card_b51e3ed3ad"
+ },
+ "3-30": {
+  "en": "card_e013fe6c4c",
+  "ka": "card_e242924615",
+  "ru": "card_bc777339ca"
+ },
+ "3-31": {
+  "en": "card_844b44920b",
+  "ka": "card_0740e3d6eb",
+  "ru": "card_324a932c25"
+ },
+ "3-32": {
+  "en": "card_e57a727971",
+  "ka": "card_6f58e93d60",
+  "ru": "card_92e2fa76a9"
+ },
+ "3-33": {
+  "en": "card_9c99a6f627",
+  "ka": "card_3816741ba4",
+  "ru": "card_59c8269c23"
+ },
+ "4-1-1": {
+  "en": "card_3134a01328",
+  "ka": "card_fe9d2a3bba",
+  "ru": "card_681c764909"
+ },
+ "4-1-2": {
+  "en": "card_58856aca39",
+  "ka": "card_abdabfc0b9",
+  "ru": "card_0dbbc5174c"
+ },
+ "4-1-3": {
+  "en": "card_038e83a961",
+  "ka": "card_25281f7626",
+  "ru": "card_5d9ff73286"
+ },
+ "4-1-4": {
+  "en": "card_fe3986a0a7",
+  "ka": "card_861ae34165",
+  "ru": "card_a040a592ba"
+ },
+ "4-1-5": {
+  "en": "card_99c527a091",
+  "ka": "card_a801cbbf62",
+  "ru": "card_e3b2741a88"
+ },
+ "4-1-6": {
+  "en": "card_366bbba7a3",
+  "ka": "card_84db824fea",
+  "ru": "card_d7b24535aa"
+ },
+ "4-2-1": {
+  "en": "card_c8498df8fc",
+  "ka": "card_bacda2f9f8",
+  "ru": "card_dabc36e291"
+ },
+ "4-2-2": {
+  "en": "card_8d31b7128b",
+  "ka": "card_4ce8de7aee",
+  "ru": "card_a87a78f831"
+ },
+ "4-2-3": {
+  "en": "card_f23ccdae70",
+  "ka": "card_f396f224bf",
+  "ru": "card_ddc8a1f864"
+ },
+ "4-3": {
+  "en": "card_800c6fdc91",
+  "ka": "card_74ee1582ed",
+  "ru": "card_74a5cf1c84"
+ },
+ "4-4": {
+  "en": "card_f80cb3f2bf",
+  "ka": "card_d6d326ac5c",
+  "ru": "card_2133565b8a"
+ },
+ "4-5": {
+  "en": "card_7d245499cb",
+  "ka": "card_f871edaf17",
+  "ru": "card_f5051783c1"
+ },
+ "4-6": {
+  "en": "card_3b3c8b917f",
+  "ka": "card_ee67cd7ee0",
+  "ru": "card_e52793c680"
+ },
+ "4-7": {
+  "en": "card_1981c0b0b0",
+  "ka": "card_3b63956f4c",
+  "ru": "card_f82183e0f5"
+ },
+ "4-9-1--4-9-3": {
+  "en": "card_fce2dc67ba",
+  "ka": "card_c30216cd9b",
+  "ru": "card_d7aacfbc14"
+ },
+ "4-8": {
+  "en": "card_d7d6440b9a",
+  "ka": "card_aa2753a585",
+  "ru": "card_04aadbdc21"
+ },
+ "5-1": {
+  "en": "card_ef000bb992",
+  "ka": "card_60ccc74de8",
+  "ru": "card_f085a1432b"
+ },
+ "5-2": {
+  "en": "card_6d7831e510",
+  "ka": "card_6221911098",
+  "ru": "card_b9f36b17dd"
+ },
+ "5-3": {
+  "en": "card_6904012520",
+  "ka": "card_d4ee30ffa6",
+  "ru": "card_9e439cc079"
+ },
+ "5-4": {
+  "en": "card_237e5bd8c5",
+  "ka": "card_59b0788f0d",
+  "ru": "card_733b41c28f"
+ },
+ "5-5": {
+  "en": "card_f7cfc5d78e",
+  "ka": "card_e92d759b60",
+  "ru": "card_974d0b3157"
+ },
+ "5-6": {
+  "en": "card_c634b0c744",
+  "ka": "card_bf7eccb8d2",
+  "ru": "card_639d2fc245"
+ },
+ "5-7-1": {
+  "en": "card_98a1cb6106",
+  "ka": "card_f67d2016f3",
+  "ru": "card_bbf691e0ec"
+ },
+ "5-7-2": {
+  "en": "card_98a1cb6106",
+  "ka": "card_f67d2016f3",
+  "ru": "card_bbf691e0ec"
+ },
+ "5-8": {
+  "en": "card_e1a0074bea",
+  "ka": "card_3224a86103",
+  "ru": "card_c5d72af78e"
+ },
+ "5-9": {
+  "en": "card_0efb49b36f",
+  "ka": "card_d0785a7a35",
+  "ru": "card_feaee9449c"
+ },
+ "5-10": {
+  "en": "card_902ace1234",
+  "ka": "card_c5d78247e6",
+  "ru": "card_312c3e4d67"
+ },
+ "5-11": {
+  "en": "card_49ef0b1fc2",
+  "ka": "card_d3953b6a50",
+  "ru": "card_d633ca1440"
+ },
+ "5-12": {
+  "en": "card_a491560988",
+  "ka": "card_9d96b9e2e1",
+  "ru": "card_d162b06958"
+ },
+ "5-13-1": {
+  "en": "card_3f437c7151",
+  "ka": "card_f5c8a54363",
+  "ru": "card_1ac2b5caf5"
+ },
+ "5-13-2": {
+  "en": "card_3f437c7151",
+  "ka": "card_f5c8a54363",
+  "ru": "card_1ac2b5caf5"
+ },
+ "5-14": {
+  "en": "card_d7478456d0",
+  "ka": "card_f8b5c6fe9f",
+  "ru": "card_62cee30e0d"
+ },
+ "5-15-1": {
+  "en": "card_48a47d70b9",
+  "ka": "card_354988296b",
+  "ru": "card_ad1a75e381"
+ },
+ "5-15-2": {
+  "en": "card_7d6d177487",
+  "ka": "card_060a9bce99",
+  "ru": "card_065b17c92f"
+ },
+ "5-15-3": {
+  "en": "card_f35e300510",
+  "ka": "card_19e03eb6a9",
+  "ru": "card_ed319d2818"
+ },
+ "5-15-4": {
+  "en": "card_84a5537f83",
+  "ka": "card_17e7564f10",
+  "ru": "card_9ee57aea60"
+ },
+ "5-15-5": {
+  "en": "card_a7378e3e8b",
+  "ka": "card_2ec2986626",
+  "ru": "card_60b043bd9d"
+ },
+ "5-15-6": {
+  "en": "card_2f7f747691",
+  "ka": "card_ee0e3e588f",
+  "ru": "card_3747678fb2"
+ },
+ "5-15-7": {
+  "en": "card_8498a78466",
+  "ka": "card_5a9f255bdd",
+  "ru": "card_bc4857035d"
+ },
+ "5-15-8": {
+  "en": "card_fec8638175",
+  "ka": "card_769d8a5143",
+  "ru": "card_9f00e316fd"
+ },
+ "5-16": {
+  "en": "card_ca8f8c86b4",
+  "ka": "card_d8de4ff013",
+  "ru": "card_09c7d378cd"
+ },
+ "5-17": {
+  "en": "card_5b7189d526",
+  "ka": "card_7d5b6155a6",
+  "ru": "card_ae68dd3b98"
+ },
+ "5-18": {
+  "en": "card_4ca8282975",
+  "ka": "card_25517bef1c",
+  "ru": "card_89eebe18d5"
+ },
+ "5-19-1": {
+  "en": "card_0f1b397b33",
+  "ka": "card_df401856ee",
+  "ru": "card_28a5fbc0fb"
+ },
+ "5-19-2": {
+  "en": "card_586a441373",
+  "ka": "card_df401856ee",
+  "ru": "card_8c07eeead6"
+ },
+ "5-20": {
+  "en": "card_d2cef3305f",
+  "ka": "card_39ba6873a9",
+  "ru": "card_8cd791b403"
+ },
+ "5-21": {
+  "en": "card_616966d522",
+  "ka": "card_b299ce4b07",
+  "ru": "card_cf4888da0b"
+ },
+ "5-22": {
+  "en": "card_bf2948f4d2",
+  "ka": "card_4ad04cd588",
+  "ru": "card_9f01c56982"
+ },
+ "5-23-1": {
+  "en": "card_8c5029bf9a",
+  "ka": "card_48858c1e6c",
+  "ru": "card_95a6e4bd10"
+ },
+ "5-23-2": {
+  "en": "card_4f719dfbb7",
+  "ka": "card_ddad282342",
+  "ru": "card_a56ff263c1"
+ },
+ "5-24-1": {
+  "en": "card_77b21e5412",
+  "ka": "card_89b3a013c5",
+  "ru": "card_0128c82b8e"
+ },
+ "5-24-2": {
+  "en": "card_9f7b25ca8d",
+  "ka": "card_630ed2dd87",
+  "ru": "card_a72b402fe9"
+ },
+ "5-25": {
+  "en": "card_751ec7e2ed",
+  "ka": "card_daa94d7ef2",
+  "ru": "card_cdb0ad30c8"
+ },
+ "5-26": {
+  "en": "card_0dcecf8e17",
+  "ka": "card_b59af46c99",
+  "ru": "card_61536386a3"
+ },
+ "5-27": {
+  "en": "card_c3d1020f26",
+  "ka": "card_3465e892b9",
+  "ru": "card_67835f6596"
+ },
+ "5-28": {
+  "en": "card_c6b60a07c4",
+  "ka": "card_6aa94a1853",
+  "ru": "card_bd6ba4acd3"
+ },
+ "5-29": {
+  "en": "card_c3d1020f26",
+  "ka": "card_3465e892b9",
+  "ru": "card_67835f6596"
+ },
+ "5-30": {
+  "en": "card_713d545b85",
+  "ka": "card_91f3cb373f",
+  "ru": "card_4b9c0c46a0"
+ },
+ "5-31": {
+  "en": "card_c3d1020f26",
+  "ka": "card_3465e892b9",
+  "ru": "card_67835f6596"
+ },
+ "5-32": {
+  "en": "card_193565c9f4",
+  "ka": "card_67e5c10825",
+  "ru": "card_a91ba53a68"
+ },
+ "5-33": {
+  "en": "card_89860e23e3",
+  "ka": "card_3acff38107",
+  "ru": "card_21dd7746d5"
+ },
+ "5-34": {
+  "en": "card_7c75bfb8f5",
+  "ka": "card_767146a522",
+  "ru": "card_0bf72e1001"
+ },
+ "5-35": {
+  "en": "card_3b3f9457a7",
+  "ka": "card_9e82976031",
+  "ru": "card_ba27705693"
+ },
+ "5-36": {
+  "en": "card_e4b1f56dbc",
+  "ka": "card_0dd5b116c7",
+  "ru": "card_a7010119f8"
+ },
+ "6-1": {
+  "en": "card_7b4a4f22a0",
+  "ka": "card_23624aaef4",
+  "ru": "card_9d184d6d30"
+ },
+ "6-2": {
+  "en": "card_11b4d328bc",
+  "ka": "card_1c9f100377",
+  "ru": "card_8c17070bc6"
+ },
+ "6-3": {
+  "en": "card_ab90a60a63",
+  "ka": "card_ec121a86ac",
+  "ru": "card_12287066d3"
+ },
+ "6-4": {
+  "en": "card_5d0452d3dc",
+  "ka": "card_81754b6a79",
+  "ru": "card_62995b67f0"
+ },
+ "6-5": {
+  "en": "card_8257804761",
+  "ka": "card_ba0f6a14b9",
+  "ru": "card_1f786255a4"
+ },
+ "6-6": {
+  "en": "card_8b2ab00ac3",
+  "ka": "card_2336e1d2e4",
+  "ru": "card_4740149a62"
+ },
+ "6-7": {
+  "en": "card_7a8c841485",
+  "ka": "card_312be3e8b3",
+  "ru": "card_cbcd5f0ccf"
+ },
+ "6-8": {
+  "en": "card_660b4c1ede",
+  "ka": "card_cc7d704ee8",
+  "ru": "card_bcf44e067e"
+ },
+ "6-9": {
+  "en": "card_b25071b90f",
+  "ka": "card_6970dc4f8d",
+  "ru": "card_7d09165ded"
+ },
+ "6-10": {
+  "en": "card_dc96b3988d",
+  "ka": "card_0a240880be",
+  "ru": "card_1a5d92b5e7"
+ },
+ "6-11": {
+  "en": "card_2c5be3d2ef",
+  "ka": "card_8e1150fb08",
+  "ru": "card_518eb3f7b1"
+ },
+ "6-12": {
+  "en": "card_ebf811858b",
+  "ka": "card_07a3eab284",
+  "ru": "card_bc45a4b1aa"
+ },
+ "6-13": {
+  "en": "card_e90f5d8f8d",
+  "ka": "card_ab622b2a57",
+  "ru": "card_649fe877bc"
+ },
+ "6-14": {
+  "en": "card_20615f1bb5",
+  "ka": "card_55462920ea",
+  "ru": "card_555ae38d18"
+ },
+ "6-15": {
+  "en": "card_a90c3a53aa",
+  "ka": "card_3e73252ed6",
+  "ru": "card_bfad93ba18"
+ },
+ "6-16": {
+  "en": "card_83abd8fcb6",
+  "ka": "card_995ba11c3f",
+  "ru": "card_29f3244487"
+ },
+ "6-17": {
+  "en": "card_bcb0258373",
+  "ka": "card_e363fc32cd",
+  "ru": "card_7e84edc411"
+ },
+ "7-1": {
+  "en": "card_66299e7c44",
+  "ka": "card_0886413d2f",
+  "ru": "card_cf4e794ee6"
+ },
+ "7-2": {
+  "en": "card_2de7133ce4",
+  "ka": "card_e1a13f675b",
+  "ru": "card_2fa5f590db"
+ },
+ "7-3-1": {
+  "en": "card_6250c169aa",
+  "ka": "card_ed311b0d9d",
+  "ru": "card_c0bcb50fc7"
+ },
+ "7-3-2": {
+  "en": "card_1b21e13489",
+  "ka": "card_3af47f5ecd",
+  "ru": "card_f87c70e5c1"
+ },
+ "7-4": {
+  "en": "card_bee7732f06",
+  "ka": "card_a9a357b096",
+  "ru": "card_556e62af6f"
+ },
+ "7-5": {
+  "en": "card_833ed731fb",
+  "ka": "card_bd517e4a5c",
+  "ru": "card_d46c225168"
+ },
+ "7-6": {
+  "en": "card_52659b705e",
+  "ka": "card_7400db7cc7",
+  "ru": "card_bd9bb07c59"
+ },
+ "7-7": {
+  "en": "card_b163718d55",
+  "ka": "card_3aa335811e",
+  "ru": "card_0ea0a35bde"
+ },
+ "7-8-1": {
+  "en": "card_8eda43a496",
+  "ka": "card_c99966187a",
+  "ru": "card_0f13463ab1"
+ },
+ "7-8-2": {
+  "en": "card_cf0e522911",
+  "ka": "card_c99966187a",
+  "ru": "card_9777553471"
+ },
+ "7-8-3": {
+  "en": "card_cf0e522911",
+  "ka": "card_c99966187a",
+  "ru": "card_9777553471"
+ },
+ "7-9-3": {
+  "en": "card_271cea5f11",
+  "ka": "card_31bd22428b",
+  "ru": "card_3b0eba776b"
+ },
+ "7-9-1": {
+  "en": "card_3ecc07e552",
+  "ka": "card_c15414b2df",
+  "ru": "card_7a353febb1"
+ },
+ "7-9-2": {
+  "en": "card_0f2425fd34",
+  "ka": "card_c15414b2df",
+  "ru": "card_fcddcedd5d"
+ },
+ "7-10-2": {
+  "en": "card_b89b8bf40f",
+  "ka": "card_9bb4612369",
+  "ru": "card_516c5038e1"
+ },
+ "7-10-1": {
+  "en": "card_313503939d",
+  "ka": "card_cde84e75a9",
+  "ru": "card_328e926a5a"
+ },
+ "7-12": {
+  "en": "card_d781a76dd6",
+  "ka": "card_55bd0c1977",
+  "ru": "card_382c68580a"
+ },
+ "7-11": {
+  "en": "card_55b18f7741",
+  "ka": "card_efea493f0b",
+  "ru": "card_6dce173156"
+ },
+ "7-13": {
+  "en": "card_b77a3ddc37",
+  "ka": "card_e34ca1fa76",
+  "ru": "card_7eb90cae68"
+ },
+ "7-14-1": {
+  "en": "card_ce07a1d031",
+  "ka": "card_cd13ab9f5b",
+  "ru": "card_41c9bc514c"
+ },
+ "7-14-2": {
+  "en": "card_775a8d964a",
+  "ka": "card_9c9bfc5318",
+  "ru": "card_acf3d05248"
+ },
+ "7-15-1--7-15-3": {
+  "en": "card_4a3f41679c",
+  "ka": "card_5de53fc3c7",
+  "ru": "card_436a5e3135"
+ },
+ "7-16": {
+  "en": "card_2b8119a698",
+  "ka": "card_5652e4cf1e",
+  "ru": "card_d66a140ca6"
+ },
+ "7-18-1--7-18-3": {
+  "en": "card_6e0a535906",
+  "ka": "card_9744edf95d",
+  "ru": "card_51ef1cccac"
+ },
+ "7-17": {
+  "en": "card_349d3d820a",
+  "ka": "card_15d433a065",
+  "ru": "card_d58acb45ec"
+ },
+ "7-19-1": {
+  "en": "card_6010538eb2",
+  "ka": "card_1dff14b2e1",
+  "ru": "card_2d8612e7cd"
+ },
+ "7-19-2": {
+  "en": "card_6010538eb2",
+  "ka": "card_1dff14b2e1",
+  "ru": "card_2d8612e7cd"
+ },
+ "8-1-1--8-1-4": {
+  "en": "card_41d24c117a",
+  "ka": "card_ba5dc80233",
+  "ru": "card_689893cb05"
+ },
+ "8-2-1--8-2-6": {
+  "en": "card_1773c01dac",
+  "ka": "card_5d4cdddbb6",
+  "ru": "card_4407603de4"
+ },
+ "8-3-1--8-3-3": {
+  "en": "card_781a6453c9",
+  "ka": "card_802e35c99b",
+  "ru": "card_f634fdad9d"
+ },
+ "8-4-1": {
+  "en": "card_353af07796",
+  "ka": "card_382912fd29",
+  "ru": "card_dbc5cf175e"
+ },
+ "8-4-2": {
+  "en": "card_effdec63c6",
+  "ka": "card_db1f28e186",
+  "ru": "card_efdb2ad595"
+ },
+ "8-4-3": {
+  "en": "card_2b4d66aef5",
+  "ka": "card_2d8e758bbb",
+  "ru": "card_8816e4e4d6"
+ },
+ "8-4-4": {
+  "en": "card_acbddf0a8c",
+  "ka": "card_bb06ab7841",
+  "ru": "card_f328c942f7"
+ },
+ "8-4-5": {
+  "en": "card_acbddf0a8c",
+  "ka": "card_bb06ab7841",
+  "ru": "card_f328c942f7"
+ },
+ "8-4-6": {
+  "en": "card_acbddf0a8c",
+  "ka": "card_bb06ab7841",
+  "ru": "card_f328c942f7"
+ },
+ "8-4-7": {
+  "en": "card_acbddf0a8c",
+  "ka": "card_bb06ab7841",
+  "ru": "card_f328c942f7"
+ },
+ "8-4-8": {
+  "en": "card_b013976fdf",
+  "ka": "card_41bd870d0e",
+  "ru": "card_3854e2f617"
+ },
+ "8-5-1": {
+  "en": "card_61c68d0a1c",
+  "ka": "card_3539b686e3",
+  "ru": "card_b989d839a8"
+ },
+ "8-5-2": {
+  "en": "card_668bdd0b73",
+  "ka": "card_30730b4d6d",
+  "ru": "card_c1e668c836"
+ },
+ "8-5-3": {
+  "en": "card_36ffc276d5",
+  "ka": "card_86ae70d777",
+  "ru": "card_50aa3d31ee"
+ },
+ "8-5-4": {
+  "en": "card_0ae949fbf8",
+  "ka": "card_ce94fcb872",
+  "ru": "card_a5b414daf9"
+ },
+ "8-5-5": {
+  "en": "card_254225ae94",
+  "ka": "card_e6f83505ec",
+  "ru": "card_bfc6daaf19"
+ },
+ "8-5-6": {
+  "en": "card_254225ae94",
+  "ka": "card_e6f83505ec",
+  "ru": "card_bfc6daaf19"
+ },
+ "8-5-7": {
+  "en": "card_254225ae94",
+  "ka": "card_e6f83505ec",
+  "ru": "card_bfc6daaf19"
+ },
+ "8-6-1": {
+  "en": "card_1cf8c56cbd",
+  "ka": "card_9b7544d5cc",
+  "ru": "card_84404b36b4"
+ },
+ "8-6-2": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-3": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-4": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-5": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-6": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-7": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-8": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-6-9": {
+  "en": "card_d7eaa46491",
+  "ka": "card_eb6a1450ce",
+  "ru": "card_555d396e13"
+ },
+ "8-7": {
+  "en": "card_1ca53c93ce",
+  "ka": "card_a6260cf6df",
+  "ru": "card_03b800032c"
+ },
+ "8-8": {
+  "en": "card_c20739c1a5",
+  "ka": "card_5ff49f03f8",
+  "ru": "card_1e74bb6646"
+ },
+ "8-9": {
+  "en": "card_3b09dd27e9",
+  "ka": "card_58b75c2b9d",
+  "ru": "card_575337cad2"
+ },
+ "8-10": {
+  "en": "card_c437a1db55",
+  "ka": "card_b6ac8d8e38",
+  "ru": "card_68919d909c"
+ },
+ "8-11": {
+  "en": "card_d23cd32cdc",
+  "ka": "card_b1ce5576ab",
+  "ru": "card_37bebc9160"
+ },
+ "8-12": {
+  "en": "card_e20bbad942",
+  "ka": "card_17f7849029",
+  "ru": "card_335a9feffb"
+ },
+ "8-13": {
+  "en": "card_aad2febdd6",
+  "ka": "card_20ebcee438",
+  "ru": "card_55f0eebc88"
+ },
+ "8-14": {
+  "en": "card_2b4aaefa0f",
+  "ka": "card_57f545d115",
+  "ru": "card_597be8f086"
+ },
+ "8-15": {
+  "en": "card_3e4c3f3f0d",
+  "ka": "card_a137ae867c",
+  "ru": "card_27a872d489"
+ },
+ "8-16": {
+  "en": "card_afaab2c3c8",
+  "ka": "card_cca9380d92",
+  "ru": "card_7117753bcc"
+ },
+ "8-17": {
+  "en": "card_a076c56763",
+  "ka": "card_71d0e88cff",
+  "ru": "card_52e70a475e"
+ },
+ "8-18": {
+  "en": "card_29ed2e10dc",
+  "ka": "card_0dae5ed8eb",
+  "ru": "card_e05fb752ae"
+ },
+ "8-19": {
+  "en": "card_af1d503205",
+  "ka": "card_29d727f48e",
+  "ru": "card_eea5c4c12b"
+ },
+ "8-20-1--8-20-2": {
+  "en": "card_b3dcb598b8",
+  "ka": "card_b8f690aa9c",
+  "ru": "card_08e158a904"
+ },
+ "8-21-1": {
+  "en": "card_3dc46e86f9",
+  "ka": "card_b9d68bf918",
+  "ru": "card_ae5834ce49"
+ },
+ "8-21-2": {
+  "en": "card_ccca099c09",
+  "ka": "card_a29fc223e6",
+  "ru": "card_a0e3d98300"
+ },
+ "8-21-3": {
+  "en": "card_a6bdc644f8",
+  "ka": "card_0e335e69f3",
+  "ru": "card_02d2541853"
+ },
+ "8-22-1--8-22-3": {
+  "en": "card_cc1b4b2ff1",
+  "ka": "card_21a1a40195",
+  "ru": "card_055ee3a7f0"
+ },
+ "marking-1-1": {
+  "en": "card_a962dd066a",
+  "ka": "card_f632e401e4",
+  "ru": "card_4119d11a65"
+ },
+ "marking-1-2": {
+  "en": "card_db939c509f",
+  "ka": "card_0ded675ae3",
+  "ru": "card_ce8a682657"
+ },
+ "marking-1-3": {
+  "en": "card_b9e83daae3",
+  "ka": "card_903095288e",
+  "ru": "card_5700fb092e"
+ },
+ "marking-1-4": {
+  "en": "card_5b4bf330e3",
+  "ka": "card_421861da0c",
+  "ru": "card_8da4d283a3"
+ },
+ "marking-1-5": {
+  "en": "card_59a96378f8",
+  "ka": "card_bcb1b26ddb",
+  "ru": "card_37d848b45c"
+ },
+ "marking-1-6": {
+  "en": "card_7542274e29",
+  "ka": "card_ee02fdf318",
+  "ru": "card_f6b01c8b86"
+ },
+ "marking-1-7": {
+  "en": "card_c3f4d56e76",
+  "ka": "card_93d52ab19b",
+  "ru": "card_2c84d76537"
+ },
+ "marking-1-8": {
+  "en": "card_a17201d4aa",
+  "ka": "card_48fde92ec4",
+  "ru": "card_358536e062"
+ },
+ "marking-1-9": {
+  "en": "card_88facb5738",
+  "ka": "card_f1b768ba8a",
+  "ru": "card_7dba109a47"
+ },
+ "marking-1-10": {
+  "en": "card_e65b28d1c5",
+  "ka": "card_682de11568",
+  "ru": "card_e02697af39"
+ },
+ "marking-1-11": {
+  "en": "card_f539b22f4d",
+  "ka": "card_39193df922",
+  "ru": "card_ebabfc1fab"
+ },
+ "marking-1-12": {
+  "en": "card_cb06c9f7b7",
+  "ka": "card_2be43f7ee8",
+  "ru": "card_dbfc75b9bc"
+ },
+ "marking-1-13": {
+  "en": "card_63125403fe",
+  "ka": "card_bafd70d023",
+  "ru": "card_accd5c7604"
+ },
+ "marking-1-14-1": {
+  "en": "card_5eb502e0d6",
+  "ka": "card_5ff0fafb94",
+  "ru": "card_0cb5486f42"
+ },
+ "marking-1-14-2": {
+  "en": "card_8a762c66d3",
+  "ka": "card_5ff0fafb94",
+  "ru": "card_eac9d74392"
+ },
+ "marking-1-14-3": {
+  "en": "card_fe9aa14bdf",
+  "ka": "card_2b9e72cfb7",
+  "ru": "card_a03fe7fc70"
+ },
+ "marking-1-15": {
+  "en": "card_41e96aad31",
+  "ka": "card_9d6250ecbd",
+  "ru": "card_6376e10cc9"
+ },
+ "marking-1-16-1--1-16-3": {
+  "en": "card_64816da89d",
+  "ka": "card_87b71f6109",
+  "ru": "card_14753e2c76"
+ },
+ "marking-1-17": {
+  "en": "card_570422ac9b",
+  "ka": "card_5bc194756e",
+  "ru": "card_c03c026d00"
+ },
+ "marking-1-18": {
+  "en": "card_6e8e13753c",
+  "ka": "card_c4c5431cfd",
+  "ru": "card_1e078f8041"
+ },
+ "marking-1-19": {
+  "en": "card_3588383677",
+  "ka": "card_4be875490e",
+  "ru": "card_057d7c7d85"
+ },
+ "marking-1-20": {
+  "en": "card_3efe36c5c0",
+  "ka": "card_fbee4022e7",
+  "ru": "card_652716e2b2"
+ },
+ "marking-1-21": {
+  "en": "card_55f12913ab",
+  "ka": "card_0909fdbc9e",
+  "ru": "card_e2bd64c4dc"
+ },
+ "marking-1-22": {
+  "en": "card_ce07a1d031",
+  "ka": "card_cd13ab9f5b",
+  "ru": "card_41c9bc514c"
+ },
+ "marking-1-23": {
+  "en": "card_8fd5fe1877",
+  "ka": "card_df4c7116c4",
+  "ru": "card_10152c5d15"
+ }
+}

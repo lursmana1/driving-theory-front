@@ -2,35 +2,33 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import {
-  AppBackButton,
-  AppScreen,
-  AppScreenTop,
-} from "@/components/AppParts/AppScreen";
+import { AppBackButton, AppScreen, AppScreenTop } from "./AppScreen";
 
-type AppTicketsScreenProps = {
-  /** The topic, or the number of a single ticket. */
+type AppPagerScreenProps = {
+  /** What is gone through: a topic, a group of signs, the number of a single ticket. */
   title: string;
   /** How far in the list; left out for a single ticket. */
   place?: { number: number; total: number };
+  /** Where ← leads, for screen readers. */
+  backLabel: string;
   onLeave: () => void;
-  /** The ticket and the row under it. */
+  /** The ticket or the sign and the row under it. */
   children: ReactNode;
 };
 
-/** The frame of the app's tickets, over the whole screen: back to the topics, what is open, how far. */
-export function AppTicketsScreen({
+/** The frame of what is gone through one by one, over the whole screen: back to the list, what is open, how far. */
+export function AppPagerScreen({
   title,
   place,
+  backLabel,
   onLeave,
   children,
-}: AppTicketsScreenProps) {
+}: AppPagerScreenProps) {
   const t = useTranslations("AppTickets");
-  const topicsLabel = useTranslations("Tickets")("subjects");
   return (
     <AppScreen title={title} fullScreen>
       <AppScreenTop>
-        <AppBackButton label={topicsLabel} onClick={onLeave} />
+        <AppBackButton label={backLabel} onClick={onLeave} />
         <p
           aria-hidden
           className="-ml-2 line-clamp-2 min-w-0 flex-1 text-body leading-tight font-bold"

@@ -6,13 +6,7 @@ import {
   ticketListQuery,
   type TicketFilter,
 } from "@/utills/helpers/ticketDeck";
-import { useAddressEntry } from "./useAddressEntry";
-
-function urlWith(query: Record<string, string>): URL {
-  const url = new URL(window.location.href);
-  url.search = new URLSearchParams(query).toString();
-  return url;
-}
+import { pageUrl, useAddressEntry } from "./useAddressEntry";
 
 /** What is open on the app's tickets screen lives in its address: the topics, the tickets of one, or a single ticket. */
 export function useTicketsAddress() {
@@ -22,10 +16,10 @@ export function useTicketsAddress() {
   return {
     link,
     openTickets: (filter: TicketFilter) =>
-      entry.open(urlWith(ticketListQuery(filter))),
-    openTicket: (questionId: string) => entry.open(urlWith({ questionId })),
-    close: () => entry.close(urlWith({})),
+      entry.open(pageUrl(ticketListQuery(filter))),
+    openTicket: (questionId: string) => entry.open(pageUrl({ questionId })),
+    close: () => entry.close(pageUrl({})),
     /** A category in the link gives way to the learner's own. */
-    dropCategory: () => window.history.replaceState(null, "", urlWith({})),
+    dropCategory: () => window.history.replaceState(null, "", pageUrl({})),
   };
 }

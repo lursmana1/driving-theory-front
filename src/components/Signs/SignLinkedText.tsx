@@ -11,16 +11,18 @@ import { useMediaQuery } from "@/utills/helpers/hooks/useMediaQuery";
 import Popover from "@/components/ui/Popover";
 
 
-type SignLinkedTextProps = {
+export type SignLinkedTextProps = {
   text: string;
   /** "stage" on the dark ticket card, "light" on white panels */
   tone?: "stage" | "light";
   /** the sign this text belongs to — not linked to itself */
   exceptSlug?: string;
+  /** Opens the sign right here instead of on its page. */
+  onOpenSign?: (groupId: number, slug: string) => void;
 };
 
 /** Text where sign numbers ("საგზაო ნიშანი 2.3") open a small card with the sign. */
-export default function SignLinkedText({ text, tone = "light", exceptSlug }: SignLinkedTextProps) {
+export default function SignLinkedText({ text, tone = "light", exceptSlug, onOpenSign }: SignLinkedTextProps) {
   const t = useTranslations("SignsPage");
   const locale = useLocale();
   const [lookup, setLookup] = useState<SignLookup | null>(null);
@@ -50,6 +52,30 @@ export default function SignLinkedText({ text, tone = "light", exceptSlug }: Sig
       ? "text-stage-highlight decoration-stage-highlight/60"
       : "text-accent decoration-accent/50";
 
+  const openClass = "text-sm font-semibold text-accent hover:text-accent-strong";
+  const renderOpen = (group: number, slug: string) => {
+    if (onOpenSign) {
+      return (
+        <button type="button" onClick={() => onOpenSign(group, slug)} className={`min-h-11 ${openClass}`}>
+          {t("openSign")} →
+        </button>
+      );
+    }
+    if (exceptSlug) {
+      return (
+        // on a signs page: a plain link, so a sign of the same group opens via `hashchange`
+        <a href={`${getPathname({ href: signGroupHref(group), locale })}#${slug}`} className={openClass}>
+          {t("openSign")} →
+        </a>
+      );
+    }
+    return (
+      <Link href={`${signGroupHref(group)}#${slug}`} target="_blank" className={openClass}>
+        {t("openSign")} →
+      </Link>
+    );
+  };
+
   return (
     <>
       {parts.map((part, i) => {
@@ -71,23 +97,7 @@ export default function SignLinkedText({ text, tone = "light", exceptSlug }: Sig
                 <img src={image} alt={name || label} width={224} height={112} className="h-28 w-full object-contain" />
                 <p className="font-mono text-2xs font-semibold text-fg-subtle">{label}</p>
                 {name ? <p className="text-sm font-medium leading-5 text-fg">{name}</p> : null}
-                {exceptSlug ? (
-                  // on a signs page: a plain link, so a sign of the same group opens via `hashchange`
-                  <a
-                    href={`${getPathname({ href: signGroupHref(group), locale })}#${slug}`}
-                    className="text-sm font-semibold text-accent hover:text-accent-strong"
-                  >
-                    {t("openSign")} →
-                  </a>
-                ) : (
-                  <Link
-                    href={`${signGroupHref(group)}#${slug}`}
-                    target="_blank"
-                    className="text-sm font-semibold text-accent hover:text-accent-strong"
-                  >
-                    {t("openSign")} →
-                  </Link>
-                )}
+                {renderOpen(group, slug)}
               </div>
             }
           >

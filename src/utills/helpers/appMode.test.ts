@@ -33,15 +33,25 @@ describe("appPathFor", () => {
     );
   });
 
+  it("opens the signs, the group and the sign a link asks for", () => {
+    expect(appPathFor("/signs", "")).toBe("/app/signs");
+    expect(appPathFor("/signs/category/service", "")).toBe(
+      "/app/signs?group=6",
+    );
+    expect(appPathFor("/signs/category/prohibitory", "", "#3-27")).toBe(
+      "/app/signs?group=3&sign=3-27",
+    );
+  });
+
   it("leaves every other page as it is", () => {
     for (const path of [
       "/app",
       "/app/tickets",
       "/app/exam",
       "/app/plan",
+      "/app/signs",
       "/exam",
       "/tickets",
-      "/signs",
     ]) {
       expect(appPathFor(path, "")).toBeNull();
     }

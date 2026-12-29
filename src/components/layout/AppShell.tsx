@@ -9,6 +9,7 @@ import {
   APP_EXAM_HREF,
   APP_PLAN_HREF,
   APP_QUERY,
+  APP_SIGNS_HREF,
   APP_TICKETS_HREF,
   appPathFor,
 } from "@/utills/helpers/appMode";
@@ -40,6 +41,7 @@ const NO_HEADER_PREFIXES = [
   APP_TICKETS_HREF,
   APP_EXAM_HREF,
   APP_PLAN_HREF,
+  APP_SIGNS_HREF,
 ];
 
 function usesAntd(pathname: string): boolean {
@@ -73,7 +75,8 @@ export function AppShell({
   // The app has its own version of some pages; links all over the site still lead to the website's.
   useEffect(() => {
     if (!isApp) return;
-    const appPath = appPathFor(pathname, window.location.search);
+    const { search, hash } = window.location;
+    const appPath = appPathFor(pathname, search, hash);
     if (appPath) router.replace(appPath);
   }, [isApp, pathname, router]);
 

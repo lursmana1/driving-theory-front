@@ -1,4 +1,5 @@
 import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
+import { signsLinkOfPage, signsQuery } from "./signsLink";
 
 /**
  * The site opened as an installed app (Google Play or "Add to Home Screen") on a phone or tablet.
@@ -18,11 +19,19 @@ export const APP_EXAM_HREF = "/app/exam";
 /** The app's study plan: choosing one, the day, its steps (`?day=`, `?step=`), all in one screen. */
 export const APP_PLAN_HREF = "/app/plan";
 
+/** The app's signs: the groups, one group, one sign, the search, all in one screen (`signsLink.ts`). */
+export const APP_SIGNS_HREF = "/app/signs";
+
 /**
- * The app's own screen for a website address (locale-less pathname + `location.search`); null when the app shows the
- * same page as the website. The plain tickets link opens the list of topics in the learner's own category.
+ * The app's own screen for a website address (locale-less pathname, `location.search`, `location.hash`); null when
+ * the app shows the same page as the website. The plain tickets link opens the list of topics in the learner's own
+ * category.
  */
-export function appPathFor(pathname: string, search: string): string | null {
+export function appPathFor(
+  pathname: string,
+  search: string,
+  hash = "",
+): string | null {
   if (pathname === "/") return APP_HOME_HREF;
   if (pathname === "/subjectpicker") return APP_EXAM_HREF;
   if (pathname === "/plan") return APP_PLAN_HREF;
@@ -30,6 +39,11 @@ export function appPathFor(pathname: string, search: string): string | null {
   if (planDay) {
     const step = new URLSearchParams(search).get("step");
     return `${APP_PLAN_HREF}?day=${planDay}${step ? `&step=${step}` : ""}`;
+  }
+  const signsLink = signsLinkOfPage(pathname, hash);
+  if (signsLink) {
+    const query = new URLSearchParams(signsQuery(signsLink)).toString();
+    return query ? `${APP_SIGNS_HREF}?${query}` : APP_SIGNS_HREF;
   }
   const categoryId = pathname.match(/^\/tickets\/(\d+)$/)?.[1];
   if (!categoryId) return null;
