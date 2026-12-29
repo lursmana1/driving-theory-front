@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ge.prava.app.dev",
+      "sha256_cert_fingerprints": [
+        "5C:9E:5B:20:A4:82:32:56:B9:07:62:75:0F:12:FF:01:4F:85:F7:B2:31:89:4E:39:05:09:0A:EB:C2:4D:1E:B9"
+      ]
+    }
+  }
+]

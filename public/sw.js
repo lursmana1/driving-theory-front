@@ -10,6 +10,7 @@
  *   in the background once a copy is older than a day.
  * - API (api.prava.ge), RSC requests, audio and other origins: not touched.
  * - Cache writes never block a response, so pages keep streaming.
+ * - Study reminders: shows the push our server sends, a tap opens its page.
  *
  * Bump VERSION when this file's caching rules change.
  */
@@ -79,6 +80,33 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheThenRefresh(event, IMAGES));
   }
 });
+
+/** A reminder from our server: `{ title, body, path }`. The same tag replaces yesterday's instead of piling up. */
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  const { title, body, path } = event.data.json();
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      tag: "study-reminder",
+      data: { path },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(showPage(event.notification.data?.path ?? "/"));
+});
+
+/** Goes to a window that already shows the page, else opens a new one: another open page may be an exam in progress. */
+async function showPage(path) {
+  const { href } = new URL(path, self.location.origin);
+  const windows = await self.clients.matchAll({ type: "window" });
+  const open = windows.find((client) => client.url === href);
+  return open ? open.focus() : self.clients.openWindow(href);
+}
 
 async function fetchPage(event) {
   const preloaded = await event.preloadResponse;
