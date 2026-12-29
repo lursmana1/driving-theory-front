@@ -11,12 +11,14 @@ import {
   authErrorKey,
   type AuthErrorKey,
 } from "@/utills/helpers/authErrorKey";
+import { useProfileHref } from "@/utills/helpers/hooks/useProfileHref";
 import AuthFormError from "./AuthFormError";
 
 export default function RegisterForm() {
   const t = useTranslations("Auth");
   const [form] = Form.useForm();
   const router = useRouter();
+  const profileHref = useProfileHref();
   const { refresh } = useAuth();
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -38,7 +40,7 @@ export default function RegisterForm() {
         password: values.password,
       });
       await refresh();
-      router.push("/profile");
+      router.push(profileHref);
     } catch (err) {
       setErrorKey(authErrorKey(err, "register"));
     } finally {
@@ -60,7 +62,7 @@ export default function RegisterForm() {
     >
       <AuthFormError message={errorKey ? t(errorKey) : null} />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 installed:mb-0 installed:gap-y-0">
         <Form.Item
           name="name"
           label={t("name")}

@@ -6,3 +6,10 @@ export const routing = defineRouting({
   localePrefix: "as-needed",
   localeDetection: false,
 });
+
+/** Each language in its own words. */
+export const LOCALE_NAMES = {
+  ka: "ქართული",
+  en: "English",
+  ru: "Русский",
+} satisfies Record<(typeof routing.locales)[number], string>;

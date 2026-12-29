@@ -37,7 +37,7 @@ export default function StudyPlanPageClient({
   const save = { mode, offline, saveFailed };
 
   return (
-    <main className="section space-y-5 pt-6 pb-28 font-georgian installed:animate-app-page sm:pt-8 lg:pb-8">
+    <main className="section space-y-5 pt-6 pb-28 font-georgian sm:pt-8 lg:pb-8">
       <header className="space-y-1">
         {/* The button's height also while there is none, so the title does not move when the plan arrives. */}
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">

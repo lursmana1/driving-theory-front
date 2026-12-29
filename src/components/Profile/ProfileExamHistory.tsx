@@ -13,6 +13,7 @@ import {
 } from "@/CONSTS/pagination";
 import Pagination from "@/components/Pagination/Pagination";
 import { ExamHistoryRow } from "@/components/Profile/ExamHistoryRow";
+import { useScrollToHash } from "@/utills/helpers/hooks/useScrollToHash";
 
 type ProfileExamHistoryProps = {
   page: number;
@@ -32,6 +33,7 @@ export function ProfileExamHistory({
   const locale = useLocale();
   const t = useTranslations("Profile");
   const tExam = useTranslations("Exam");
+  useScrollToHash("exams");
 
   const historyLabels = {
     colCategory: t("colCategory"),
@@ -44,7 +46,10 @@ export function ProfileExamHistory({
   };
 
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+    <section
+      id="exams"
+      className="scroll-mt-16 overflow-hidden rounded-card border border-line bg-surface shadow-card"
+    >
       <div className="flex flex-col gap-3 border-b border-line-subtle px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <h2 className="text-base font-bold text-fg sm:text-lg">
           {t("recentTitle")}

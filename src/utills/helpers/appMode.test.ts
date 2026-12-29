@@ -43,6 +43,11 @@ describe("appPathFor", () => {
     );
   });
 
+  it("opens the app's profile, but a part of the website's one stays", () => {
+    expect(appPathFor("/profile", "?category=3")).toBe("/app/profile");
+    expect(appPathFor("/profile", "", "#exams")).toBeNull();
+  });
+
   it("leaves every other page as it is", () => {
     for (const path of [
       "/app",
@@ -50,6 +55,8 @@ describe("appPathFor", () => {
       "/app/exam",
       "/app/plan",
       "/app/signs",
+      "/app/profile",
+      "/privacy",
       "/exam",
       "/tickets",
     ]) {

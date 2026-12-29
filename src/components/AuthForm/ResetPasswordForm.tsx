@@ -11,6 +11,7 @@ import {
   authErrorKey,
   type AuthErrorKey,
 } from "@/utills/helpers/authErrorKey";
+import { useProfileHref } from "@/utills/helpers/hooks/useProfileHref";
 import AuthFormError from "./AuthFormError";
 import { AuthCard } from "./AuthPageShell";
 
@@ -35,6 +36,7 @@ type Values = { password: string; confirmPassword: string };
 export default function ResetPasswordForm({ token }: { token: string | null }) {
   const t = useTranslations("Auth");
   const router = useRouter();
+  const profileHref = useProfileHref();
   const { refresh } = useAuth();
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +70,7 @@ export default function ResetPasswordForm({ token }: { token: string | null }) {
     try {
       await resetPassword(validToken, password);
       await refresh();
-      router.replace("/profile");
+      router.replace(profileHref);
     } catch (err) {
       setErrorKey(authErrorKey(err, "reset"));
       setSubmitting(false);

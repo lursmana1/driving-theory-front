@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { getMetadataBaseUrl, siteMetadata } from "@/lib/site-metadata";
 import { color, darkColor } from "@/styles/tokens";
+import { APP_START_SCRIPT } from "@/utills/helpers/appLanguage";
 import { NO_TRANSLATE_IN_APP_SCRIPT } from "@/utills/helpers/appMode";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
@@ -99,6 +100,7 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{ __html: NO_TRANSLATE_IN_APP_SCRIPT }}
         />
+        <script dangerouslySetInnerHTML={{ __html: APP_START_SCRIPT }} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${notoSansGeorgian.variable} antialiased`}

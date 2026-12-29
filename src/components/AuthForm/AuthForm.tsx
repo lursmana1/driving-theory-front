@@ -6,6 +6,8 @@ import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/UserContext";
 import { getAuthConfig } from "@/api/auth";
 import { type AuthErrorKey } from "@/utills/helpers/authErrorKey";
+import { useProfileHref } from "@/utills/helpers/hooks/useProfileHref";
+import { AUTH_CARD_CLASS, AUTH_TITLE_CLASS } from "./authStyles";
 import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 import AuthFormError from "./AuthFormError";
@@ -48,15 +50,16 @@ export default function AuthForm({
 }: AuthFormProps) {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const profileHref = useProfileHref();
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [googleAuthUrl, setGoogleAuthUrl] = useState(fallbackGoogleLoginUrl);
   const t = useTranslations("Auth");
 
   useEffect(() => {
     if (!authLoading && user) {
-      router.replace("/profile");
+      router.replace(profileHref);
     }
-  }, [authLoading, user, router]);
+  }, [authLoading, user, router, profileHref]);
 
   useEffect(() => {
     if (oauthErrorKey) stripAuthErrorFromUrl();
@@ -83,9 +86,9 @@ export default function AuthForm({
   const googleReady = googleAuthUrl !== "#";
 
   return (
-    <div className="mx-auto flex max-w-md flex-col py-2 sm:min-h-[60vh] sm:justify-center sm:py-12">
-      <div className="rounded-card border border-line bg-surface p-8 shadow-overlay sm:p-10">
-        <h1 className="font-georgian text-2xl font-bold text-fg">
+    <div className="mx-auto flex max-w-md flex-col py-2 sm:min-h-[60vh] sm:justify-center sm:py-12 installed:min-h-0 installed:justify-start installed:py-0">
+      <div className={AUTH_CARD_CLASS}>
+        <h1 className={AUTH_TITLE_CLASS}>
           {mode === "login" ? t("login") : t("register")}
         </h1>
 
@@ -101,7 +104,7 @@ export default function AuthForm({
           onClick={(event) => {
             if (!googleReady) event.preventDefault();
           }}
-          className="mt-6 flex w-full items-center justify-center gap-3 rounded-control border border-line bg-surface py-3.5 font-medium text-fg-muted shadow-card transition hover:border-line-strong hover:bg-surface-muted aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          className="mt-6 flex w-full items-center justify-center gap-3 rounded-control installed:mt-3 border border-line bg-surface py-3.5 font-medium text-fg-muted shadow-card transition hover:border-line-strong hover:bg-surface-muted aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >
           <Icon name="google" className="h-5 w-5" />
           {t("continueWithGoogle")}
@@ -112,7 +115,7 @@ export default function AuthForm({
             <div className="w-full border-t border-line" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-surface px-3 text-fg-subtle">{t("or")}</span>
+            <span className="bg-surface px-3 text-fg-subtle installed:bg-canvas">{t("or")}</span>
           </div>
         </div>
 
@@ -131,8 +134,8 @@ export default function AuthForm({
           </p>
         </div>
 
-        {/* Why an account: below the form, so the fields are the first thing on a phone. */}
-        <div className="mt-6 rounded-card bg-surface-muted p-4">
+        {/* Why an account: below the form, so the fields are the first thing on a phone. The app's profile has said it. */}
+        <div className="mt-6 rounded-card bg-surface-muted p-4 installed:hidden">
           <p className="text-sm font-medium text-fg-muted">{t("benefitsIntro")}</p>
           <ul className="mt-2 space-y-1.5 text-sm text-fg-muted">
             {BENEFIT_KEYS.map((key) => (

@@ -4,14 +4,13 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/UserContext";
 import { profileInitials } from "@/components/Profile/profileUtils";
+import { userDisplayName } from "@/utills/helpers/account";
 
 export function ProfileHeader() {
   const { user, loading: authLoading } = useAuth();
   const t = useTranslations("Profile");
 
-  const displayName = user
-    ? [user.name, user.surname].filter(Boolean).join(" ") || user.email
-    : "";
+  const displayName = user ? userDisplayName(user) : "";
   const initials = user
     ? profileInitials(displayName) || user.email[0]?.toUpperCase()
     : "";
