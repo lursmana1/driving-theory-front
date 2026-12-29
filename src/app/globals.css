@@ -318,8 +318,12 @@
   :root {
     --app-tab-bar: 0px;
   }
-  :root:has([data-app-tab-bar]) {
+  :root:has([data-app-tab-bar]):not(:has([data-app-full-screen])) {
     --app-tab-bar: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :root:has([data-app-full-screen]) [data-app-tab-bar] {
+    display: none;
   }
 
   body {

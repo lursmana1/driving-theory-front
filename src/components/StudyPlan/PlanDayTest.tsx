@@ -1,33 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ExamQuestion } from "@/lib/types/exam";
-import { getExamRules } from "@/CONSTS/categories";
 import {
-  PLAN_TEST_FINISH_DELAY_MS,
   PLAN_TEST_IMAGE_SLOT,
   PLAN_TEST_LOW_TIME_SECONDS,
-  PLAN_TEST_NEXT_DELAY_MS,
-  PLAN_TEST_SECONDS_PER_QUESTION,
 } from "@/CONSTS/studyPlan";
 import type { DayTestResult } from "@/lib/types/studyPlan";
-import { nextOpenIndex } from "@/utills/helpers/examQuestionStates";
 import { getAnswers } from "@/utills/helpers/getAnswers";
 import { formatExamDuration } from "@/utills/helpers/formatExamDuration";
-import { usePracticeAnswers } from "@/utills/helpers/hooks/usePracticeAnswers";
 import useAnswerKeyboard from "@/utills/helpers/hooks/useAnswerKeyboard";
 import useArrowNavigation from "@/utills/helpers/hooks/useArrowNavigation";
 import { useCenterCurrentItem } from "@/utills/helpers/hooks/useCenterCurrentItem";
-import { dayTestAllowedMistakes } from "@/utills/helpers/studyPlanProgress";
-import { getExamReviewItems } from "@/utills/helpers/examReview";
+import type { PlanRepeatAdvice } from "@/utills/helpers/hooks/usePlanDayRun";
+import { usePlanDayTest } from "@/utills/helpers/hooks/usePlanDayTest";
 import QuestionImage from "@/components/QuestionImage/QuestionImage";
 import ExamAnswerButtons from "@/components/ExamQuiz/ExamAnswerButtons";
 import ExamReview from "@/components/ExamQuiz/ExamReview";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { PlanDayTestResult, type PlanRepeatAdvice } from "./PlanDayTestResult";
+import { PlanDayTestResult } from "./PlanDayTestResult";
 import { PlanProgressBar, PlanStat } from "./PlanPrimitives";
 
 type PlanDayTestProps = {
@@ -44,31 +38,14 @@ type PlanDayTestProps = {
   repeatFor: (wrong: ExamQuestion[]) => PlanRepeatAdvice;
 };
 
-/** New order for every try, so answers aren't remembered by position. */
-function shuffled<T>(list: readonly T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-type Phase = "intro" | "running" | "result" | "review";
-
 /**
- * Day test "like the exam": a timer (1 min per question), free navigation
- * (dots, back/next, change an answer), no explanations until the end. The
- * answers are saved and graded when the test is finished: by itself after the
- * last open question or when time is up (open questions then count as
- * mistakes), or by the button once every question is answered. Allowed
- * mistakes: the category's exam ratio (dayTestAllowedMistakes). Only a passed
- * try closes the day; a failed one sends the user to the day's mistakes, and
- * every try comes in a new order.
+ * The website's look of the day test (`usePlanDayTest` has its rules): what waits, the running test with question
+ * dots, the result. Only a passed try closes the day; a failed one sends the user to the day's mistakes, and every
+ * try comes in a new order.
  */
 export function PlanDayTest({
   categoryId,
-  questions: initialQuestions,
+  questions: dayQuestions,
   onResult,
   onBack,
   onRunningChange,
@@ -76,141 +53,40 @@ export function PlanDayTest({
   repeatFor,
 }: PlanDayTestProps) {
   const t = useTranslations("StudyPlan");
-  const { recordAnswer } = usePracticeAnswers();
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [questions, setQuestions] = useState(initialQuestions);
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [deadline, setDeadline] = useState(0);
-  const [now, setNow] = useState(0);
-  /** Pending step after an answer: the next open question, or the end of the test. */
-  const autoNextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-
-  const total = questions.length;
-  const allowed = dayTestAllowedMistakes(total, getExamRules(categoryId));
-  const question = questions[index];
-  const answeredCount = Object.keys(answers).length;
-  const allAnswered = answeredCount === total;
-
-  const correct = useMemo(
-    () =>
-      questions.filter((q) => answers[String(q.id)] === q.correct_answer)
-        .length,
-    [questions, answers],
-  );
-  const mistakes = total - correct;
-  const passed = mistakes <= allowed;
-  /** Answered wrong (unanswered ones have nothing to walk through). */
-  const reviewItems = useMemo(
-    () => getExamReviewItems(questions, answers, {}),
-    [questions, answers],
-  );
-
-  const finish = useCallback(() => {
-    if (phase !== "running") return;
-    clearTimeout(autoNextTimer.current);
-    for (const q of questions) {
-      const picked = answers[String(q.id)];
-      if (picked) void recordAnswer(Number(q.id), picked);
-    }
-    const wrongIds = questions
-      .filter((q) => answers[String(q.id)] !== q.correct_answer)
-      .map((q) => Number(q.id));
-    onResult({ correct, total, passed }, wrongIds);
-    setPhase("result");
-    window.scrollTo({ top: 0 });
-  }, [
+  const {
     phase,
     questions,
+    index,
+    question,
     answers,
-    recordAnswer,
-    onResult,
-    correct,
+    answeredCount,
+    allAnswered,
     total,
-    passed,
-  ]);
+    allowed,
+    correct,
+    wrongQuestions,
+    reviewItems,
+    minutes,
+    secondsLeft,
+    start,
+    finish,
+    pick,
+    goTo,
+    prev,
+    next,
+    openReview,
+    closeReview,
+  } = usePlanDayTest({
+    categoryId,
+    questions: dayQuestions,
+    onResult,
+    onRunningChange,
+  });
 
-  const start = () => {
-    clearTimeout(autoNextTimer.current);
-    const at = Date.now();
-    // Every try (also after leaving and coming back) gets a new order.
-    setQuestions(shuffled(initialQuestions));
-    setAnswers({});
-    setIndex(0);
-    setNow(at);
-    setDeadline(at + total * PLAN_TEST_SECONDS_PER_QUESTION * 1000);
-    setPhase("running");
-  };
-
-  useEffect(() => {
-    onRunningChange?.(phase === "running");
-  }, [phase, onRunningChange]);
-  useEffect(() => () => onRunningChange?.(false), [onRunningChange]);
-
-  // Latest `finish` for the timers (they run outside render).
-  const finishRef = useRef(finish);
-  useEffect(() => {
-    finishRef.current = finish;
-  }, [finish]);
-
-  // Clock: one tick a second while running; time up finishes the test.
-  useEffect(() => {
-    if (phase !== "running") return;
-    const timer = setInterval(() => {
-      const at = Date.now();
-      setNow(at);
-      if (at >= deadline) finishRef.current();
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [phase, deadline]);
-  const secondsLeft = Math.ceil((deadline - now) / 1000);
-
-  const goTo = useCallback(
-    (i: number) => {
-      // Moving by hand cancels the pending step, so going back to check an answer doesn't end the test.
-      clearTimeout(autoNextTimer.current);
-      setIndex(Math.min(total - 1, Math.max(0, i)));
-    },
-    [total],
-  );
-  const prev = useCallback(() => goTo(index - 1), [goTo, index]);
-  const next = useCallback(() => goTo(index + 1), [goTo, index]);
   // Only while answering; the review has its own arrows.
   useArrowNavigation(
     phase === "running" ? prev : undefined,
     phase === "running" ? next : undefined,
-  );
-
-  // Pending auto-next must not fire after unmount.
-  useEffect(() => () => clearTimeout(autoNextTimer.current), []);
-
-  const pick = useCallback(
-    (key: string) => {
-      if (!question) return;
-      const id = String(question.id);
-      const first = !answers[id];
-      const nextAnswers = { ...answers, [id]: key };
-      setAnswers(nextAnswers);
-      // First answer moves on to the next unanswered question; a changed
-      // answer stays put.
-      if (!first) return;
-      clearTimeout(autoNextTimer.current);
-      const nextOpen = nextOpenIndex(questions, nextAnswers, index);
-      if (nextOpen === null) {
-        autoNextTimer.current = setTimeout(
-          () => finishRef.current(),
-          PLAN_TEST_FINISH_DELAY_MS,
-        );
-        return;
-      }
-      autoNextTimer.current = setTimeout(
-        () => setIndex(nextOpen),
-        PLAN_TEST_NEXT_DELAY_MS,
-      );
-    },
-    [question, answers, index, questions],
   );
 
   const answerOptions = useMemo(
@@ -234,10 +110,7 @@ export function PlanDayTest({
       <div className="space-y-5 rounded-panel border border-line bg-surface p-5 text-center shadow-card sm:p-7">
         <div className="grid grid-cols-3 gap-2">
           <PlanStat value={total} label={t("questionsUnit")} />
-          <PlanStat
-            value={Math.ceil((total * PLAN_TEST_SECONDS_PER_QUESTION) / 60)}
-            label={t("testMinutes")}
-          />
+          <PlanStat value={minutes} label={t("testMinutes")} />
           <PlanStat value={allowed} label={t("testMistakesUnit")} />
         </div>
         <p className="text-sm text-fg-muted">{t("testIntro")}</p>
@@ -255,7 +128,7 @@ export function PlanDayTest({
   if (phase === "review") {
     return (
       <div className="flex flex-col overflow-hidden rounded-card shadow-card">
-        <ExamReview items={reviewItems} onDone={() => setPhase("result")} />
+        <ExamReview items={reviewItems} onDone={closeReview} />
       </div>
     );
   }
@@ -267,12 +140,10 @@ export function PlanDayTest({
         total={total}
         allowed={allowed}
         reviewCount={reviewItems.length}
-        onReview={() => setPhase("review")}
+        onReview={openReview}
         onRetry={start}
         onFixMistakes={onFixMistakes}
-        repeat={repeatFor(
-          questions.filter((q) => answers[String(q.id)] !== q.correct_answer),
-        )}
+        repeat={repeatFor(wrongQuestions)}
         onBack={onBack}
       />
     );

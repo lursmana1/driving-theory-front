@@ -15,6 +15,9 @@ export const APP_TICKETS_HREF = "/app/tickets";
 /** The app's own start of an exam. The exam itself is at `/exam` for both, in the app's look here (`AppExamPage`). */
 export const APP_EXAM_HREF = "/app/exam";
 
+/** The app's study plan: choosing one, the day, its steps (`?day=`, `?step=`), all in one screen. */
+export const APP_PLAN_HREF = "/app/plan";
+
 /**
  * The app's own screen for a website address (locale-less pathname + `location.search`); null when the app shows the
  * same page as the website. The plain tickets link means "go on", so it keeps the learner's last choice.
@@ -22,6 +25,12 @@ export const APP_EXAM_HREF = "/app/exam";
 export function appPathFor(pathname: string, search: string): string | null {
   if (pathname === "/") return APP_HOME_HREF;
   if (pathname === "/subjectpicker") return APP_EXAM_HREF;
+  if (pathname === "/plan") return APP_PLAN_HREF;
+  const planDay = pathname.match(/^\/plan\/day\/(\d+)$/)?.[1];
+  if (planDay) {
+    const step = new URLSearchParams(search).get("step");
+    return `${APP_PLAN_HREF}?day=${planDay}${step ? `&step=${step}` : ""}`;
+  }
   const categoryId = pathname.match(/^\/tickets\/(\d+)$/)?.[1];
   if (!categoryId) return null;
 

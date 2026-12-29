@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { LineIcon } from "@/components/Icon/LineIcon";
+import { AppRow } from "@/components/AppParts/AppRow";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { getLocalizedSubjects } from "@/CONSTS/subjects";
 import type { ExamTopics } from "@/utills/helpers/examTopics";
@@ -44,19 +44,14 @@ export function AppExamTopicsRow({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openSheet}
-        aria-haspopup="dialog"
-        className="mt-2 flex min-h-13 w-full items-center gap-2 px-4 text-body active:bg-surface-sunken"
-      >
-        <span className="text-fg-muted">{tTickets("subjects")}</span>
-        <span className="ml-auto font-semibold">{value}</span>
-        <LineIcon
-          name="chevronDown"
-          className="h-4.5 w-4.5 -rotate-90 text-fg-muted"
+      <div className="mt-2">
+        <AppRow
+          label={tTickets("subjects")}
+          value={value}
+          onClick={openSheet}
+          opensSheet
         />
-      </button>
+      </div>
       <BottomSheet
         open={sheet.open}
         onClose={closeSheet}

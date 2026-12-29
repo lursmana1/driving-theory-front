@@ -2,23 +2,15 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import type { ExamQuestion } from "@/lib/types/exam";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
+import type { PlanOpenMistakes } from "@/utills/helpers/hooks/usePlanDayRun";
 import { PlanQuizRunner } from "./PlanQuizRunner";
 import { PlanDayPage, PlanStepHeader } from "./PlanDayLayout";
-import { PlanStepNext, type PlanFlow } from "./PlanStepNext";
+import { PlanStepNext } from "./PlanStepNext";
 
-type PlanMistakesRoundProps = {
-  /** The day's open mistakes when the round opens. */
-  mistakeIds: readonly number[];
-  questionsFor: (ids: readonly number[]) => ExamQuestion[];
+type PlanMistakesRoundProps = PlanOpenMistakes & {
   dayLabel: string;
   headingRef: React.Ref<HTMLHeadingElement>;
-  flow: PlanFlow;
-  /** A right answer takes the question off the day's list. */
-  onAnswered: (questionId: number, correct: boolean) => void;
-  /** The round was played to the end (the day's mistakes step counts done). */
-  onDone: () => void;
   onClose: () => void;
 };
 

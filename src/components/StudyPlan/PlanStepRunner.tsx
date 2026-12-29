@@ -3,14 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import type {
-  DayTestResult,
-  LessonCard,
-  PlanDayStep,
-  PlanLesson,
-} from "@/lib/types/studyPlan";
-import type { ExamQuestion } from "@/lib/types/exam";
-import type { PlanStepTracking } from "@/utills/helpers/hooks/usePlanStepProgress";
+import type { PlanOpenStep } from "@/utills/helpers/hooks/usePlanDayRun";
 import { signGroupHref } from "@/CONSTS/signGroups";
 import { SUBJECT_SIGN_GROUP } from "@/CONSTS/studyPlan";
 import { usePlanLeaveGuard } from "@/utills/helpers/hooks/usePlanLeaveGuard";
@@ -20,30 +13,11 @@ import { PlanLessonRunner } from "./PlanLessonRunner";
 import { PlanDayTest } from "./PlanDayTest";
 import { PlanConfirmSheet } from "./PlanPrimitives";
 import { PlanDayPage, PlanStepHeader } from "./PlanDayLayout";
-import { PlanStepNext, type PlanFlow } from "./PlanStepNext";
-import type { PlanRepeatAdvice } from "./PlanDayTestResult";
+import { PlanStepNext } from "./PlanStepNext";
 import { STEP_LABEL } from "./planSteps";
 
-type PlanStepRunnerProps = {
-  step: PlanDayStep;
-  /** The step's lesson (learn steps): its title and the signs page it links. */
-  lesson?: PlanLesson;
-  cards?: LessonCard[];
-  questions: ExamQuestion[];
-  categoryId: number;
+type PlanStepRunnerProps = PlanOpenStep & {
   headingRef: React.Ref<HTMLHeadingElement>;
-  resumeKey?: string;
-  /** Day / step for analytics; `day` also names the back button. */
-  tracking: Omit<PlanStepTracking, "runner">;
-  /** The "well done → next" screen, shown once the step is finished. */
-  flow: PlanFlow;
-  /** Marks the step done (lessons and rounds; the test reports instead). */
-  onDone: () => void;
-  onAnswered: (questionId: number, correct: boolean) => void;
-  onTestResult: (result: DayTestResult, wrongIds: number[]) => void;
-  onFixMistakes: () => void;
-  /** The lesson to repeat after a failed day exam, from the tickets missed in it. */
-  repeatFor: (wrong: ExamQuestion[]) => PlanRepeatAdvice;
   onClose: () => void;
 };
 

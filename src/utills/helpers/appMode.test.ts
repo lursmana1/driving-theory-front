@@ -25,14 +25,22 @@ describe("appPathFor", () => {
     );
   });
 
+  it("opens the plan and the day a link asks for", () => {
+    expect(appPathFor("/plan", "")).toBe("/app/plan");
+    expect(appPathFor("/plan/day/2", "")).toBe("/app/plan?day=2");
+    expect(appPathFor("/plan/day/2", "?step=mistakes")).toBe(
+      "/app/plan?day=2&step=mistakes",
+    );
+  });
+
   it("leaves every other page as it is", () => {
     for (const path of [
       "/app",
       "/app/tickets",
       "/app/exam",
+      "/app/plan",
       "/exam",
       "/tickets",
-      "/plan",
       "/signs",
     ]) {
       expect(appPathFor(path, "")).toBeNull();

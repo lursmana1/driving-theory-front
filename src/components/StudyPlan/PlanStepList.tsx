@@ -9,11 +9,11 @@ import type {
   PlanLesson,
   SavedStudyPlan,
 } from "@/lib/types/studyPlan";
+import { planExamHref } from "@/utills/helpers/planDayView";
 import {
   isStepComplete,
   isStepRequired,
 } from "@/utills/helpers/studyPlanProgress";
-import { PLAN_STEP_PARAM } from "@/CONSTS/studyPlan";
 import {
   examCtaPillBase,
   outlinePillBase,
@@ -213,8 +213,7 @@ function PlanStepRow({
             step={step}
             done={done}
             primary={isNext}
-            categoryId={categoryId}
-            planStep={`${dayIndex}.${stepIndex}`}
+            examHref={planExamHref(categoryId, dayIndex, stepIndex)}
             resumable={resumable}
             mistakesCount={mistakesCount}
             onStart={onStart}
@@ -267,9 +266,8 @@ type StepActionProps = {
   done: boolean;
   /** The day's next required step gets the filled button. */
   primary: boolean;
-  categoryId: number;
-  /** `<day>.<step>`: the exam page marks it done when finished. */
-  planStep: string;
+  /** The full mock: the exam page marks this step done when finished. */
+  examHref: string;
   /** Left midway: "continue" instead of "start" / "again". */
   resumable: boolean;
   mistakesCount: number;
@@ -286,8 +284,7 @@ function StepAction({
   step,
   done,
   primary,
-  categoryId,
-  planStep,
+  examHref,
   resumable,
   mistakesCount,
   onStart,
@@ -309,10 +306,7 @@ function StepAction({
 
   if (step.kind === "exam") {
     return (
-      <Link
-        href={`/exam?category=${categoryId}&${PLAN_STEP_PARAM}=${planStep}`}
-        className={className}
-      >
+      <Link href={examHref} className={className}>
         {t("examOpen")}
       </Link>
     );

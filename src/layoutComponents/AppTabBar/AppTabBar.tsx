@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { LineIcon, type LineIconName } from "@/components/Icon/LineIcon";
 import { Link, usePathname } from "@/i18n/navigation";
-import { APP_EXAM_HREF, APP_TICKETS_HREF } from "@/utills/helpers/appMode";
+import {
+  APP_EXAM_HREF,
+  APP_PLAN_HREF,
+  APP_TICKETS_HREF,
+} from "@/utills/helpers/appMode";
 import { isActivePath } from "@/utills/helpers/pathMatch";
 
 type AppTab = { href: string; label: string; icon: LineIconName };
@@ -24,7 +28,7 @@ export default function AppTabBar() {
   const tabs: AppTab[] = [
     { href: APP_TICKETS_HREF, label: tHeader("navTickets"), icon: "ticket" },
     { href: APP_EXAM_HREF, label: tHeader("navExam"), icon: "timer" },
-    { href: "/plan", label: tHeader("navPlan"), icon: "road" },
+    { href: APP_PLAN_HREF, label: tHeader("navPlan"), icon: "road" },
     { href: "/signs", label: tHeader("navSigns"), icon: "sign" },
   ];
 

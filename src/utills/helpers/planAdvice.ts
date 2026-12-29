@@ -40,6 +40,30 @@ export function weakLesson(
   return { subjectId, mistakes, stepIndex };
 }
 
+/** What to do after a graded day exam. */
+export type DayTestAction = "toDay" | "review" | "fix" | "lesson" | "retry";
+
+type GradedDayTest = {
+  passed: boolean;
+  /** So many mistakes that the lessons come before another try. */
+  tooMany: boolean;
+  hasWeakTopic: boolean;
+  /** Wrong answers to look through; a question left open has nothing to show. */
+  hasReview: boolean;
+};
+
+/** The advised one first, never more than three: a failed try starts with the lessons or the mistakes. */
+export function dayTestActions({
+  passed,
+  tooMany,
+  hasWeakTopic,
+  hasReview,
+}: GradedDayTest): DayTestAction[] {
+  if (passed) return hasReview ? ["toDay", "review"] : ["toDay"];
+  if (tooMany) return ["lesson", "fix", "retry"];
+  return hasWeakTopic ? ["fix", "lesson", "retry"] : ["fix", "retry"];
+}
+
 /** The latest day before `dayIndex` with mistakes still to fix: a warm-up for someone who was away. */
 export function lastOpenMistakes(
   saved: SavedStudyPlan,

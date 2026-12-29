@@ -17,11 +17,14 @@ import {
 import { trackAdClick } from "@/utills/helpers/adAnalytics";
 import type { AdView, AdViewProps } from "./adView";
 import { AdCard } from "./AdCard";
+import { AdRow } from "./AdRow";
 import { AdStrip } from "./AdStrip";
 import { AdBanner } from "./AdBanner";
 
 /** `city`: the exam city whose school the `city` slot shows (route and yard pages). */
 type AdSlotProps = AdPlace & {
+  /** Instead of the slot's own look (`AD_SLOT_VARIANT`). */
+  variant?: AdVariant;
   className?: string;
 };
 
@@ -29,13 +32,19 @@ const AD_VIEWS = {
   card: AdCard,
   strip: AdStrip,
   banner: AdBanner,
+  row: AdRow,
 } satisfies Record<AdVariant, (props: AdViewProps) => ReactNode>;
 
 /**
  * One sponsor placement (`plans/advertising.md`). Renders nothing when ads are off or the place has no running
  * deal, so callers can place it anywhere ads are allowed. Always labelled.
  */
-export function AdSlot({ slot, city, className = "" }: AdSlotProps) {
+export function AdSlot({
+  slot,
+  city,
+  variant = AD_SLOT_VARIANT[slot],
+  className = "",
+}: AdSlotProps) {
   const t = useTranslations("Ads");
   const locale = useLocale();
   const sponsor = ADS_ENABLED
@@ -73,7 +82,7 @@ export function AdSlot({ slot, city, className = "" }: AdSlotProps) {
         }
       : null,
   };
-  const View = AD_VIEWS[AD_SLOT_VARIANT[slot]];
+  const View = AD_VIEWS[variant];
 
   return (
     <aside aria-label={label} className={className}>

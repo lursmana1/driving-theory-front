@@ -14,13 +14,18 @@ export type PlanSaveState = {
   saveFailed?: boolean;
 };
 
-type PlanSaveNoticeProps = PlanSaveState & { className?: string };
+type PlanSaveNoticeProps = PlanSaveState & {
+  /** Where a guest's plan is, instead of „in this browser“ (the app says „phone“). */
+  guestNote?: string;
+  className?: string;
+};
 
 /** Where the plan is kept: this browser (guest) or the account. */
 export function PlanSaveNotice({
   mode,
   offline,
   saveFailed,
+  guestNote,
   className = "",
 }: PlanSaveNoticeProps) {
   const t = useTranslations("StudyPlan");
@@ -45,7 +50,7 @@ export function PlanSaveNotice({
   }
   return (
     <p className={`text-xs text-fg-subtle ${className}`}>
-      {t("localNotice")}{" "}
+      {guestNote ?? t("localNotice")}{" "}
       <Link href="/auth" className="font-semibold text-accent hover:underline">
         {t("signInToSave")}
         <LineIcon

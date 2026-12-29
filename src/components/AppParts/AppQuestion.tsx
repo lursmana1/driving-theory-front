@@ -12,6 +12,8 @@ type AppQuestionProps = {
   picked: string | null;
   /** The server's verdict, for an exam that keeps the right answer to itself until the end. */
   pickedIsCorrect?: boolean | null;
+  /** An exam that says nothing until its end: no verdict, and another answer can still be picked. */
+  undecided?: boolean;
   onPick: (key: string) => void;
   /** The verdict in words: the colours alone say nothing to a screen reader. */
   status: string;
@@ -28,6 +30,7 @@ export function AppQuestion({
   photo,
   picked,
   pickedIsCorrect,
+  undecided = false,
   onPick,
   status,
   direction,
@@ -65,7 +68,8 @@ export function AppQuestion({
             answerKey={answer.key}
             answerText={answer.text ?? ""}
             selectedAnswer={picked ?? ""}
-            correctAnswer={question.correct_answer}
+            correctAnswer={undecided ? undefined : question.correct_answer}
+            changeable={undecided}
             selectedCorrect={pickedIsCorrect}
           />
         ))}

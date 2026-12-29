@@ -8,6 +8,10 @@ import type { LessonCard as LessonCardData } from "@/lib/types/studyPlan";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { PLAN_IMAGE_CLASS } from "@/CONSTS/studyPlan";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import {
+  planLessonItems,
+  type PlanLessonItem,
+} from "@/utills/helpers/planLessonItems";
 import { useScrollIntoViewOnChange } from "@/utills/helpers/hooks/useScrollIntoViewOnChange";
 import {
   usePlanStepProgress,
@@ -19,34 +23,6 @@ import {
   PlanProgressBar,
   PlanResumeNotice,
 } from "./PlanPrimitives";
-
-type LessonItem =
-  | { kind: "card"; card: LessonCardData; cardNumber: number }
-  | { kind: "withoutCard" }
-  | { kind: "question"; question: ExamQuestion };
-
-/** Card → its tickets → next card → … → the lesson's tickets with no card. */
-function buildItems(
-  cards: LessonCardData[],
-  questions: ExamQuestion[],
-): LessonItem[] {
-  const byId = new Map(questions.map((q) => [Number(q.id), q]));
-  const taught = new Set<number>();
-  const ticketsOf = (ids: number[]): LessonItem[] =>
-    ids.flatMap((id) => {
-      const question = byId.get(id);
-      if (!question || taught.has(id)) return [];
-      taught.add(id);
-      return [{ kind: "question" as const, question }];
-    });
-  const items: LessonItem[] = cards.flatMap((card, i) => [
-    { kind: "card" as const, card, cardNumber: i + 1 },
-    ...ticketsOf(card.questionIds),
-  ]);
-  const rest = ticketsOf(questions.map((q) => Number(q.id)));
-  if (rest.length) items.push({ kind: "withoutCard" }, ...rest);
-  return items;
-}
 
 type PlanLessonRunnerProps = {
   /** The subject's sign group page; omitted for rule lessons. */
@@ -78,7 +54,10 @@ export function PlanLessonRunner({
   tracking,
 }: PlanLessonRunnerProps) {
   const t = useTranslations("StudyPlan");
-  const items = useMemo(() => buildItems(cards, questions), [cards, questions]);
+  const items = useMemo(
+    () => planLessonItems(cards, questions),
+    [cards, questions],
+  );
   const {
     position,
     setPosition,
@@ -167,7 +146,7 @@ function LessonProgress({
   position,
 }: {
   cards: LessonCardData[];
-  items: LessonItem[];
+  items: PlanLessonItem[];
   position: number;
 }) {
   const t = useTranslations("StudyPlan");
