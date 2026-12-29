@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { LiveTicketPhoto } from "@/components/LiveTicket/LiveTicketPhoto";
 import QuestionImage from "@/components/QuestionImage/QuestionImage";
 import { LIVE_TICKETS } from "@/CONSTS/liveTickets";
+import { ticketPhotoShape } from "@/utills/helpers/ticketPhoto";
 
 type AppTicketPhotoProps = {
   questionId: string;
@@ -12,9 +13,10 @@ type AppTicketPhotoProps = {
 };
 
 /**
- * A ticket's photo from edge to edge. The bottom 13 % of every full-size photo is an empty dark strip (531 of 531
- * files, 2026-12-29): a ticket with a live scene has its button there, on the others it is cut off to make room for
- * the answers. A tap shows the whole photo then, because a near car can reach into the strip.
+ * A ticket's photo from edge to edge. The bottom 13 % of a road photo is an empty dark strip: a ticket with a live
+ * scene has its button there, on the others it is cut off to make room for the answers. A tap shows the whole photo
+ * then, because a near car can reach into the strip. The few photos with a car's light in the strip keep it
+ * (`ticketPhotoShape`): the light can decide the answer.
  */
 export function AppTicketPhoto({
   questionId,
@@ -22,10 +24,14 @@ export function AppTicketPhoto({
   alt,
   answered,
 }: AppTicketPhotoProps) {
+  const hasEmptyStrip = ticketPhotoShape(src) === "road";
   const photo = (
     <QuestionImage src={src} alt={alt} className="scale-102" priority />
   );
-  if (!(questionId in LIVE_TICKETS)) return <CutPhoto>{photo}</CutPhoto>;
+  if (!(questionId in LIVE_TICKETS)) {
+    if (hasEmptyStrip) return <CutPhoto>{photo}</CutPhoto>;
+    return <div className="overflow-hidden">{photo}</div>;
+  }
 
   return (
     <div className="@container">
@@ -35,7 +41,7 @@ export function AppTicketPhoto({
           questionId={questionId}
           answered={answered}
           early
-          onStrip
+          onStrip={hasEmptyStrip}
         >
           <div className="-mx-4 overflow-hidden">{photo}</div>
         </LiveTicketPhoto>
@@ -47,7 +53,6 @@ export function AppTicketPhoto({
 function CutPhoto({ children }: { children: ReactNode }) {
   const t = useTranslations("AppTickets");
   const [isWhole, setIsWhole] = useState(false);
-  // Low sign photos never reach this height, so nothing is cut from them.
   const height = isWhole ? "" : "max-h-[46.9cqw]";
 
   return (
