@@ -1,5 +1,6 @@
 import { resolveCategoryId } from "@/CONSTS/categories";
 import ExamPageClient from "@/components/ExamQuiz/ExamPageClient";
+import { ExtraMessages } from "@/i18n/ExtraMessages";
 import { pageMeta } from "@/lib/pageMeta";
 
 type ExamPageProps = {
@@ -37,10 +38,13 @@ export default async function ExamPage({
   );
 
   return (
-    <ExamPageClient
-      locale={locale}
-      categoryId={categoryId}
-      subjects={subjects.join(",")}
-    />
+    // Texts of the installed app's look.
+    <ExtraMessages namespaces={["AppExam", "AppTickets"]}>
+      <ExamPageClient
+        locale={locale}
+        categoryId={categoryId}
+        subjects={subjects.join(",")}
+      />
+    </ExtraMessages>
   );
 }

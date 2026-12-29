@@ -174,6 +174,8 @@ export type FetchExamClientParams = {
   count?: number;
   /** Sessions are cookie-only, so callers pass the resolved auth state. */
   authenticated?: boolean;
+  /** Already known: saves the request for them. */
+  examRules?: CategoryExamRules;
 };
 
 export type FetchExamClientResult = {
@@ -216,7 +218,8 @@ export async function fetchExamClient(
 
   let examRules: CategoryExamRules;
   try {
-    examRules = await getExamRulesForCategory(safeCategoryId);
+    examRules =
+      params.examRules ?? (await getExamRulesForCategory(safeCategoryId));
   } catch {
     return {
       questions: [],

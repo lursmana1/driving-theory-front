@@ -18,7 +18,7 @@ type AppHomePlanProps = {
   text: string;
 };
 
-/** The one next thing to do, on top of the app's first screen: today's day of the plan, or the plan itself. */
+/** The one next thing to do, across the top of the app's first screen: today's day of the plan, or the plan itself. */
 export function AppHomePlan({ title, text }: AppHomePlanProps) {
   const t = useTranslations("Notifications");
   const today = usePlanToday();
@@ -28,10 +28,10 @@ export function AppHomePlan({ title, text }: AppHomePlanProps) {
   return (
     <Link
       href={row?.href ?? "/plan"}
-      className={`block rounded-panel p-1.5 text-on-hero transition duration-100 active:scale-98 ${BOARD_TONE[row?.tone ?? "todo"]}`}
+      className={`block text-on-hero transition duration-100 active:brightness-90 ${BOARD_TONE[row?.tone ?? "todo"]}`}
     >
-      {/* min-h: the board keeps its height when the learner's own day replaces the general text. */}
-      <div className="flex min-h-40 flex-col justify-center gap-4 rounded-card border-2 border-on-hero p-4">
+      {/* min-h: the area keeps its height when the learner's own day replaces the general text. */}
+      <div className="section flex min-h-40 flex-col justify-center gap-4 py-4">
         <div className="flex items-center gap-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold">{row?.title ?? title}</h2>

@@ -9,6 +9,7 @@ type ExamTimerProps = {
   createdAt?: string | null;
   paused?: boolean;
   onTimeUp: () => void;
+  className?: string;
 };
 
 function formatTime(secondsLeft: number) {
@@ -23,6 +24,7 @@ export default function ExamCountDown({
   createdAt,
   paused = false,
   onTimeUp,
+  className = "text-stage-highlight",
 }: ExamTimerProps) {
   const [guestStartMs] = useState(() => Date.now());
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -69,5 +71,5 @@ export default function ExamCountDown({
     };
   }, [paused, createdAt, endDate, initialSeconds, guestStartMs, onTimeUp]);
 
-  return <span className="text-stage-highlight">{formatTime(remaining)}</span>;
+  return <span className={className}>{formatTime(remaining)}</span>;
 }

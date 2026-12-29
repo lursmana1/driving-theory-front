@@ -6,7 +6,7 @@ describe("showsAppTabBar", () => {
     for (const path of [
       "/app",
       "/tickets/1",
-      "/subjectpicker",
+      "/app/exam",
       "/plan",
       "/profile",
       "/signs/category/priority",

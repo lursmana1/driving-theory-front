@@ -46,6 +46,23 @@
     "failed": "Билет не загрузился. Проверь связь и попробуй снова.",
     "retry": "Попробовать снова"
   },
+  "AppExam": {
+    "questionsUnit": "вопросов",
+    "minutesUnit": "минут",
+    "allowedUnit": "{count, plural, one {допустимая ошибка} few {допустимые ошибки} other {допустимых ошибок}}",
+    "chooseTopics": "Выбор тем",
+    "choose": "Выбрать",
+    "tooFewQuestions": "В выбранных темах {count, plural, one {# вопрос} few {# вопроса} other {# вопросов}}, а для экзамена нужно {total}. Выбери больше тем.",
+    "start": "Начать экзамен",
+    "questions": "Вопросы",
+    "mistakes": "Ошибки: {count} / {max}",
+    "passed": "Поздравляем! Экзамен сдан",
+    "failed": "Экзамен не сдан",
+    "mistakesMade": "{count, plural, one {ошибка} few {ошибки} other {ошибок}}",
+    "allowed": "Допустимо {count}",
+    "timeOver": "Время вышло",
+    "failedToLoad": "Экзамен не загрузился. Проверь связь и попробуй снова."
+  },
   "Home": {
     "heroTitleLine1": "Билеты ПДД",
     "heroOfficialName": "Билеты на водительские права {year}",

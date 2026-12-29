@@ -15,7 +15,7 @@ import {
 } from "@/utills/helpers/ticketDeck";
 import { useTicketDeck } from "@/utills/helpers/hooks/useTicketDeck";
 import { AppTicket } from "./AppTicket";
-import { AppTicketsBar } from "./AppTicketsBar";
+import { AppStepBar } from "@/components/AppParts/AppStepBar";
 import { AppTicketsMessage } from "./AppTicketsMessage";
 import { AppTicketsScreen } from "./AppTicketsScreen";
 
@@ -81,7 +81,7 @@ export function AppTicketDeck({
           >
             <AdSlot slot="tickets" className="px-4 pt-6" />
           </ExamQuestionPane>
-          <AppTicketsBar onPrev={goPrevious} onNext={goNext} />
+          <AppStepBar onPrev={goPrevious} onNext={goNext} />
         </>
       );
     }

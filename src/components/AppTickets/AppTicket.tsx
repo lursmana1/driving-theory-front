@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import ExamQuestionPane from "@/components/ExamQuiz/ExamQuestionPane";
-import QuizButton from "@/components/QuizButton/QuizButton";
+import { AppQuestion } from "@/components/AppParts/AppQuestion";
+import { AppStepBar } from "@/components/AppParts/AppStepBar";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import {
@@ -18,7 +18,6 @@ import {
   type TicketResult,
 } from "./AppTicketExplanation";
 import { AppTicketPhoto } from "./AppTicketPhoto";
-import { AppTicketsBar } from "./AppTicketsBar";
 
 /** `late`: opened by a wrong answer, a moment after the answers have changed colour. */
 type SheetState = "neverOpened" | "open" | "late" | "closed";
@@ -26,7 +25,8 @@ type SheetState = "neverOpened" | "open" | "late" | "closed";
 type AppTicketProps = {
   question: ExamQuestion;
   picked: string | null;
-  onPick: (key: string) => void;
+  /** Left out for a ticket that is already answered (the mistakes of an exam). */
+  onPick?: (key: string) => void;
   /** Which side the ticket slides in from. */
   direction: "next" | "prev";
   onPrev?: () => void;
@@ -50,71 +50,47 @@ export function AppTicket({
   const t = useTranslations("AppTickets");
   const { recordAnswer } = usePracticeAnswers();
   const [sheet, setSheet] = useState<SheetState>("neverOpened");
-  const questionRef = useRef<HTMLParagraphElement>(null);
 
   const id = String(question.id);
   const correct = question.correct_answer;
-  const answers = getAnswers(question);
   const result = ticketResult(picked, correct);
   const explanation =
     getAiTutorText(question) || question.question_explained?.trim();
-  const rightText = answers.find((answer) => answer.key === correct)?.text;
-
-  // The „next“ that was tapped is gone with the last ticket: go on from the new question.
-  useEffect(() => {
-    questionRef.current?.focus({ preventScroll: true });
-  }, []);
+  const rightText = getAnswers(question).find(
+    (answer) => answer.key === correct,
+  )?.text;
 
   const pick = (key: string) => {
     if (picked) return;
-    onPick(key);
+    onPick?.(key);
     void recordAnswer(Number(question.id), key);
     if (key !== correct && explanation) setSheet("late");
   };
 
+  const photo = !!question.hasImg && question.img && (
+    <AppTicketPhoto
+      questionId={id}
+      src={question.img}
+      alt={question.question}
+      answered={!!picked}
+    />
+  );
+
   return (
     <>
-      <ExamQuestionPane
-        questionId={id}
+      <AppQuestion
+        question={question}
+        photo={photo}
+        picked={picked}
+        onPick={pick}
+        // A wrong answer opens the sheet, which is read out.
+        status={result === "right" ? t("right") : ""}
         direction={direction}
         onPrev={onPrev}
         onNext={onNext}
-      >
-        {!!question.hasImg && question.img && (
-          <AppTicketPhoto
-            questionId={id}
-            src={question.img}
-            alt={question.question}
-            answered={!!picked}
-          />
-        )}
-        <div className="space-y-2 px-4 pt-3 pb-2">
-          <p
-            ref={questionRef}
-            tabIndex={-1}
-            className="text-body leading-snug font-semibold outline-none"
-          >
-            {question.question}
-          </p>
-          {answers.map((answer) => (
-            <QuizButton
-              key={answer.key}
-              compact
-              selectAnswer={pick}
-              answerKey={answer.key}
-              answerText={answer.text ?? ""}
-              selectedAnswer={picked ?? ""}
-              correctAnswer={correct}
-            />
-          ))}
-          {/* The colours alone say nothing to a screen reader; a wrong answer opens the sheet, which is read out. */}
-          <p role="status" className="sr-only">
-            {result === "right" && t("right")}
-          </p>
-        </div>
-      </ExamQuestionPane>
+      />
 
-      <AppTicketsBar onPrev={onPrev} onNext={onNext}>
+      <AppStepBar onPrev={onPrev} onNext={onNext}>
         {explanation && (
           <button
             type="button"
@@ -124,7 +100,7 @@ export function AppTicket({
             {t("explanation")}
           </button>
         )}
-      </AppTicketsBar>
+      </AppStepBar>
 
       <BottomSheet
         open={sheet === "open" || sheet === "late"}

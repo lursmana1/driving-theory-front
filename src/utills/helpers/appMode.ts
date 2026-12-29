@@ -12,12 +12,16 @@ export const APP_HOME_HREF = "/app";
 /** The app's own tickets screen: one ticket at a time instead of the website's list. */
 export const APP_TICKETS_HREF = "/app/tickets";
 
+/** The app's own start of an exam. The exam itself is at `/exam` for both, in the app's look here (`AppExamPage`). */
+export const APP_EXAM_HREF = "/app/exam";
+
 /**
  * The app's own screen for a website address (locale-less pathname + `location.search`); null when the app shows the
  * same page as the website. The plain tickets link means "go on", so it keeps the learner's last choice.
  */
 export function appPathFor(pathname: string, search: string): string | null {
   if (pathname === "/") return APP_HOME_HREF;
+  if (pathname === "/subjectpicker") return APP_EXAM_HREF;
   const categoryId = pathname.match(/^\/tickets\/(\d+)$/)?.[1];
   if (!categoryId) return null;
 
