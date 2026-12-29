@@ -6,6 +6,10 @@ describe("appPathFor", () => {
     expect(appPathFor("/", "")).toBe("/app");
   });
 
+  it("leads the website's exam start to the app's own", () => {
+    expect(appPathFor("/subjectpicker", "?category=3")).toBe("/app/exam");
+  });
+
   it("goes on with the tickets on the plain link", () => {
     expect(appPathFor("/tickets/1", "")).toBe("/app/tickets");
     expect(appPathFor("/tickets/1", "?page=3")).toBe("/app/tickets");
@@ -25,6 +29,8 @@ describe("appPathFor", () => {
     for (const path of [
       "/app",
       "/app/tickets",
+      "/app/exam",
+      "/exam",
       "/tickets",
       "/plan",
       "/signs",

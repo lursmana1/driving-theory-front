@@ -22,7 +22,8 @@ type BottomSheetProps = {
  * A panel from the bottom edge, the phone's way to show something without leaving the screen. A native modal
  * `<dialog>`: it covers the app's bottom bar, keeps the focus inside and closes with Android's back button.
  * The sheet itself never scrolls (a `<dialog>` does by default): long content brings its own scroll area.
- * Keep it mounted and switch `open`, so that it can slide out too (`.bottom-sheet` in globals.css).
+ * Keep it mounted and switch `open`, so that it can slide out too (`.bottom-sheet` in globals.css). On its way out it
+ * lets taps through to the page.
  */
 export default function BottomSheet({
   open,
@@ -60,7 +61,7 @@ export default function BottomSheet({
       aria-label={label}
       onClose={onClose}
       onClick={closeOutside}
-      className={`bottom-sheet fixed top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-panel border-t border-line bg-surface font-georgian text-fg shadow-overlay outline-none open:flex ${
+      className={`bottom-sheet fixed top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-panel border-t border-line bg-surface font-georgian text-fg shadow-overlay outline-none not-open:pointer-events-none open:flex ${
         dimmed ? "bottom-sheet-dimmed" : ""
       } ${late ? "open:delay-300" : ""}`}
     >

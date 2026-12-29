@@ -46,6 +46,23 @@
     "failed": "The ticket did not load. Check your connection and try again.",
     "retry": "Try again"
   },
+  "AppExam": {
+    "questionsUnit": "questions",
+    "minutesUnit": "minutes",
+    "allowedUnit": "mistakes allowed",
+    "chooseTopics": "Choose topics",
+    "choose": "Choose",
+    "tooFewQuestions": "The chosen topics have {count, plural, one {# question} other {# questions}}, the exam needs {total}. Choose more topics.",
+    "start": "Start exam",
+    "questions": "Questions",
+    "mistakes": "Mistakes: {count} / {max}",
+    "passed": "Congratulations! You passed",
+    "failed": "Exam not passed",
+    "mistakesMade": "{count, plural, one {mistake} other {mistakes}}",
+    "allowed": "{count} allowed",
+    "timeOver": "Time is up",
+    "failedToLoad": "The exam did not load. Check your connection and try again."
+  },
   "Home": {
     "heroTitleLine1": "Theory tickets",
     "heroOfficialName": "Driving licence theory test {year}",

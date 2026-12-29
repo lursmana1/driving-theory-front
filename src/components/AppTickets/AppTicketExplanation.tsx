@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { QuestionAudioButton } from "@/components/QuestionAudio/QuestionAudioButton";
 import SignLinkedText from "@/components/Signs/SignLinkedText";
-import { AppTicketsNextButton } from "./AppTicketsBar";
+import { AppNextButton } from "@/components/AppParts/AppStepBar";
 
 export type TicketResult = "unanswered" | "right" | "wrong";
 
@@ -60,7 +60,7 @@ export function AppTicketExplanation({
             tone="surface"
           />
         )}
-        <AppTicketsNextButton onClick={onNext} />
+        <AppNextButton onClick={onNext} />
       </div>
     </>
   );

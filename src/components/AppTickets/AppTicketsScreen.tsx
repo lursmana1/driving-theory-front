@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { AppScreen, AppScreenTop } from "@/components/AppParts/AppScreen";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { getCategoryById } from "@/CONSTS/categories";
@@ -60,9 +61,8 @@ export function AppTicketsScreen({
   };
 
   return (
-    <main className="stage-as-page fixed inset-x-0 top-0 bottom-(--app-tab-bar) mx-auto flex max-w-2xl animate-app-page flex-col bg-canvas font-georgian text-fg">
-      <h1 className="sr-only">{tHeader("navTickets")}</h1>
-      <div className="flex h-13 shrink-0 items-center gap-3 px-4 select-none">
+    <AppScreen title={tHeader("navTickets")}>
+      <AppScreenTop>
         <HeaderLogo />
         <p className="shrink-0 text-lg font-bold tabular-nums">{title}</p>
         <button
@@ -74,7 +74,7 @@ export function AppTicketsScreen({
           <span className="truncate">{choice}</span>
           <LineIcon name="chevronDown" className="h-4 w-4 shrink-0" />
         </button>
-      </div>
+      </AppScreenTop>
       <div className="h-0.75 shrink-0 bg-line" aria-hidden>
         <div
           className="h-full origin-left bg-accent transition-transform duration-200 motion-reduce:transition-none"
@@ -100,6 +100,6 @@ export function AppTicketsScreen({
           />
         )}
       </BottomSheet>
-    </main>
+    </AppScreen>
   );
 }

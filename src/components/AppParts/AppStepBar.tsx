@@ -6,7 +6,7 @@ import {
   outlinePillBase,
 } from "@/layoutComponents/Header/headerStyles";
 
-type AppTicketsBarProps = {
+type AppStepBarProps = {
   /** Left out where there is nothing before / after. */
   onPrev?: () => void;
   onNext?: () => void;
@@ -14,12 +14,8 @@ type AppTicketsBarProps = {
   children?: ReactNode;
 };
 
-/** The row under the ticket, within the thumb's reach. */
-export function AppTicketsBar({
-  onPrev,
-  onNext,
-  children,
-}: AppTicketsBarProps) {
+/** The row under a ticket or an exam question, within the thumb's reach. */
+export function AppStepBar({ onPrev, onNext, children }: AppStepBarProps) {
   const t = useTranslations("AppTickets");
   return (
     <div className="flex shrink-0 gap-2 px-4 pt-2 pb-safe-bar">
@@ -33,13 +29,13 @@ export function AppTicketsBar({
         <LineIcon name="arrowLeft" />
       </button>
       {children}
-      <AppTicketsNextButton onClick={onNext} />
+      <AppNextButton onClick={onNext} />
     </div>
   );
 }
 
 /** „შემდეგი“: the same button under the ticket and in its explanation. */
-export function AppTicketsNextButton({ onClick }: { onClick?: () => void }) {
+export function AppNextButton({ onClick }: { onClick?: () => void }) {
   const t = useTranslations("AppTickets");
   return (
     <button

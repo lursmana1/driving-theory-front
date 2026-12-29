@@ -2,13 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CategoryIcon } from "@/components/categoryComponents/CategoryIcon";
+import { AppCategoryTiles } from "@/components/AppParts/AppCategoryTiles";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { licenseCategories } from "@/CONSTS/categories";
-import { getCategoryIconSrc } from "@/CONSTS/categoryAssets";
 import { getLocalizedSubjects } from "@/CONSTS/subjects";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
-import type { Category } from "@/lib/types/category";
 import type { TicketFilter } from "@/utills/helpers/ticketDeck";
 import { useTicketDeck } from "@/utills/helpers/hooks/useTicketDeck";
 
@@ -69,18 +66,12 @@ export function AppTicketsChooser({
           />
         </label>
 
-        <div role="radiogroup" aria-label={t("category")}>
-          <p className={SECTION_TITLE}>{t("category")}</p>
-          <div className="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-4 [scrollbar-width:none]">
-            {licenseCategories.map((category) => (
-              <CategoryChoice
-                key={category.id}
-                category={category}
-                checked={category.id === draft.categoryId}
-                onChange={() => setDraft({ ...draft, categoryId: category.id })}
-              />
-            ))}
-          </div>
+        <p className={SECTION_TITLE}>{t("category")}</p>
+        <div className="pb-4">
+          <AppCategoryTiles
+            value={draft.categoryId}
+            onChange={(categoryId) => setDraft({ ...draft, categoryId })}
+          />
         </div>
 
         <div role="radiogroup" aria-label={tTickets("subjects")}>
@@ -109,42 +100,14 @@ export function AppTicketsChooser({
   );
 }
 
-/** The labels are `relative`: else the hidden inputs count as content far below the sheet and make it scroll. */
-type ChoiceProps = { checked: boolean; onChange: () => void };
+type TopicChoiceProps = {
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+};
 
-function CategoryChoice({
-  category,
-  checked,
-  onChange,
-}: ChoiceProps & { category: Category }) {
-  const look = checked
-    ? "bg-accent text-on-accent"
-    : "bg-surface-strong text-fg-muted";
-  return (
-    <label
-      className={`relative flex h-18 w-18 shrink-0 flex-col items-center justify-center gap-1 rounded-control text-center has-focus-visible:ring-2 has-focus-visible:ring-accent ${look}`}
-    >
-      <input
-        type="radio"
-        name="category"
-        checked={checked}
-        onChange={onChange}
-        className="sr-only"
-      />
-      <CategoryIcon
-        src={getCategoryIconSrc(category.iconKey, category.id)}
-        inverted={checked}
-      />
-      <span className="text-xs leading-tight font-medium">{category.name}</span>
-    </label>
-  );
-}
-
-function TopicChoice({
-  name,
-  checked,
-  onChange,
-}: ChoiceProps & { name: string }) {
+/** The label is `relative`: else the hidden input counts as content far below the sheet and makes it scroll. */
+function TopicChoice({ name, checked, onChange }: TopicChoiceProps) {
   return (
     <label className="relative flex min-h-11 items-center justify-between gap-3 border-t border-line px-4 py-2 has-focus-visible:text-accent">
       <input

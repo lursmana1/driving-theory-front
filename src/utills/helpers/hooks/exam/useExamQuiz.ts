@@ -15,6 +15,14 @@ import { useAutoAdvance } from "./useAutoAdvance";
 import { useExamFinish } from "./useExamFinish";
 import { useExamAnswer } from "./useExamAnswer";
 
+/** A running exam: everything its screens need. */
+export type ExamSession = ReturnType<typeof useExamQuiz>;
+
+type ExamQuizOptions = {
+  /** Auto-next waits after a wrong answer (the app); the website goes on. */
+  staysOnMistake?: boolean;
+};
+
 export function useExamQuiz(
   questions: ExamQuestion[],
   attemptId?: number | null,
@@ -22,6 +30,7 @@ export function useExamQuiz(
   onRestart?: () => void,
   examRules?: CategoryExamRules,
   createdAt?: string | null,
+  { staysOnMistake = false }: ExamQuizOptions = {},
 ) {
   const safeQuestions = useMemo(
     () => (Array.isArray(questions) ? questions : []),
@@ -79,6 +88,7 @@ export function useExamQuiz(
   const qId = q ? String(q.id) : "";
   const selectedAnswer = answersById[qId] ?? null;
   const answers = q ? getAnswers(q) : [];
+  const nextOpen = nextOpenIndex(examQuestions, answersById, nav.index);
 
   const { handleSelect } = useExamAnswer({
     q,
@@ -87,8 +97,9 @@ export function useExamQuiz(
     examFinished: finish.examFinished,
     examFailed: finish.examFailed,
     navIndex: nav.index,
-    nextOpen: nextOpenIndex(examQuestions, answersById, nav.index),
+    nextOpen,
     autoAdvance,
+    staysOnMistake,
     timeoutRef,
     attemptId,
     goTo: nav.goTo,
@@ -124,6 +135,8 @@ export function useExamQuiz(
     /** null while the server verdict for the current pick is still in flight. */
     selectedCorrect: qId in correctById ? correctById[qId] : null,
     nav,
+    /** The next unanswered question, or a skipped one before; null when this is the last. */
+    nextOpen,
     /** What every question's number shows, in exam order. */
     numberStates: markSkipped(states, nav.leftIndexes),
     examFinished: finish.examFinished,

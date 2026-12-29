@@ -6,6 +6,7 @@ import Header from "@/layoutComponents/Header/Header";
 import { ServiceWorkerRegister } from "@/components/Pwa/ServiceWorkerRegister";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import {
+  APP_EXAM_HREF,
   APP_QUERY,
   APP_TICKETS_HREF,
   appPathFor,
@@ -31,6 +32,9 @@ const AppTabBar = dynamic(
  */
 const ANTD_PATH_PREFIXES = ["/auth", "/createblog"];
 
+/** Screens with a top row of their own instead of the site header. */
+const NO_HEADER_PREFIXES = ["/exam", "/auth", APP_TICKETS_HREF, APP_EXAM_HREF];
+
 function usesAntd(pathname: string): boolean {
   return ANTD_PATH_PREFIXES.some((prefix) => isUnderPath(pathname, prefix));
 }
@@ -46,10 +50,9 @@ export function AppShell({
   footer: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isMinimalChrome =
-    isUnderPath(pathname, "/exam") ||
-    isUnderPath(pathname, "/auth") ||
-    isUnderPath(pathname, APP_TICKETS_HREF);
+  const isMinimalChrome = NO_HEADER_PREFIXES.some((prefix) =>
+    isUnderPath(pathname, prefix),
+  );
   const router = useRouter();
   const isApp = useMediaQuery(APP_QUERY);
   const hasRoomForTabBar = useMediaQuery(APP_TAB_BAR_QUERY);
