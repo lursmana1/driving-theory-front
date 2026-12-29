@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { AppScreen, AppScreenTop } from "@/components/AppParts/AppScreen";
+import { AppProfileButton } from "@/components/AppProfile/AppProfileButton";
 import { Link } from "@/i18n/navigation";
+import HeaderLogo from "@/layoutComponents/Header/HeaderLogo";
 import {
   APP_EXAM_HREF,
   APP_SIGNS_HREF,
@@ -19,30 +22,41 @@ export default async function AppHome() {
   const tHeader = await getTranslations("Header");
 
   return (
-    <main className="font-georgian installed:animate-app-page">
-      <h1 className="sr-only">{t("heroTitleLine1")}</h1>
-      <AppHomePlan title={t("featPlanTitle")} text={t("featPlanText")} />
-      <div className="section space-y-3 py-3">
-        <AppHomeRow
-          href={APP_EXAM_HREF}
-          title={tHeader("navExam")}
-          text={tApp("examText")}
-          picture={<ExamPicture />}
-        />
-        <AppHomeRow
-          href={APP_TICKETS_HREF}
-          title={tHeader("navTickets")}
-          text={tApp("ticketsText")}
-          picture={<TicketPicture />}
-        />
-        <AppHomeRow
-          href={APP_SIGNS_HREF}
-          title={tHeader("navSigns")}
-          text={t("featSignsText")}
-          picture={<SignsPicture />}
-        />
+    <AppScreen title={t("heroTitleLine1")}>
+      <AppScreenTop>
+        <HeaderLogo />
+        {/* On a tablet the logo has the name already. */}
+        <p aria-hidden className="text-lg font-bold sm:hidden">
+          prava.ge
+        </p>
+        <div className="ml-auto">
+          <AppProfileButton />
+        </div>
+      </AppScreenTop>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <AppHomePlan title={t("featPlanTitle")} text={t("featPlanText")} />
+        <div className="section space-y-3 py-3">
+          <AppHomeRow
+            href={APP_EXAM_HREF}
+            title={tHeader("navExam")}
+            text={tApp("examText")}
+            picture={<ExamPicture />}
+          />
+          <AppHomeRow
+            href={APP_TICKETS_HREF}
+            title={tHeader("navTickets")}
+            text={tApp("ticketsText")}
+            picture={<TicketPicture />}
+          />
+          <AppHomeRow
+            href={APP_SIGNS_HREF}
+            title={tHeader("navSigns")}
+            text={t("featSignsText")}
+            picture={<SignsPicture />}
+          />
+        </div>
       </div>
-    </main>
+    </AppScreen>
   );
 }
 

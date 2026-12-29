@@ -22,6 +22,9 @@ export const APP_PLAN_HREF = "/app/plan";
 /** The app's signs: the groups, one group, one sign, the search, all in one screen (`signsLink.ts`). */
 export const APP_SIGNS_HREF = "/app/signs";
 
+/** The app's account, theme and language. `/profile` stays the website's; the app opens its parts by `#weak`, `#exams`. */
+export const APP_PROFILE_HREF = "/app/profile";
+
 /**
  * The app's own screen for a website address (locale-less pathname, `location.search`, `location.hash`); null when
  * the app shows the same page as the website. The plain tickets link opens the list of topics in the learner's own
@@ -35,6 +38,7 @@ export function appPathFor(
   if (pathname === "/") return APP_HOME_HREF;
   if (pathname === "/subjectpicker") return APP_EXAM_HREF;
   if (pathname === "/plan") return APP_PLAN_HREF;
+  if (pathname === "/profile" && !hash) return APP_PROFILE_HREF;
   const planDay = pathname.match(/^\/plan\/day\/(\d+)$/)?.[1];
   if (planDay) {
     const step = new URLSearchParams(search).get("step");
@@ -61,7 +65,7 @@ export function appPathFor(
 
 /**
  * Inline in <head>, so Chrome sees it before it checks the page language. In the installed app Chrome would lay
- * "Translate page?" over the header when the phone is not in Georgian; there the language switch is in the header.
+ * "Translate page?" over the header when the phone is not in Georgian; there the language is chosen in the profile.
  * In a normal browser tab translation still works.
  */
 export const NO_TRANSLATE_IN_APP_SCRIPT = `(function(){if(!matchMedia("(display-mode: standalone)").matches)return;var m=document.createElement("meta");m.name="google";m.content="notranslate";document.head.append(m)})()`;

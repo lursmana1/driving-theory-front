@@ -7,6 +7,7 @@ import type {
   OverviewWeakSubject,
 } from "@/api/userStats";
 import { ProfileSectionSpinner } from "@/components/Profile/ProfileSectionSpinner";
+import { useScrollToHash } from "@/utills/helpers/hooks/useScrollToHash";
 
 const WeakQuestionsChart = dynamic(
   () =>
@@ -47,11 +48,15 @@ export function ProfileWeakCharts({
 }: ProfileWeakChartsProps) {
   const t = useTranslations("Profile");
   const tExam = useTranslations("Exam");
+  useScrollToHash("weak");
 
   if (!showChartsSection) return null;
 
   return (
-    <section className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
+    <section
+      id="weak"
+      className="scroll-mt-16 grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2"
+    >
       {weakQuestionsLoading ? (
         <div className="rounded-card border border-line bg-surface p-4 shadow-card">
           <ProfileSectionSpinner label={t("loading")} />

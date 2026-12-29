@@ -1,3 +1,5 @@
+"use client";
+
 import { Link } from "@/i18n/navigation";
 import { APP_HOME_HREF, APP_QUERY } from "@/utills/helpers/appMode";
 import { useMediaQuery } from "@/utills/helpers/hooks/useMediaQuery";

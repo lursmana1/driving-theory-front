@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/contexts/UserContext";
 import { authErrorKey, type AuthErrorKey } from "@/utills/helpers/authErrorKey";
+import { useProfileHref } from "@/utills/helpers/hooks/useProfileHref";
 import AuthFormError from "./AuthFormError";
 import { PASSWORD_RESET_ENABLED } from "@/CONSTS/features";
 
@@ -14,6 +15,7 @@ export default function LoginForm() {
   const t = useTranslations("Auth");
   const [form] = Form.useForm();
   const router = useRouter();
+  const profileHref = useProfileHref();
   const { refresh } = useAuth();
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -30,7 +32,7 @@ export default function LoginForm() {
     try {
       await loginApi(email, password);
       await refresh();
-      router.push("/profile");
+      router.push(profileHref);
     } catch (err) {
       setErrorKey(authErrorKey(err, "login"));
     } finally {

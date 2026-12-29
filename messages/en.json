@@ -3,6 +3,7 @@
     "contact": "Contact: 568 785 378",
     "exam": "Exam (Choose Topics)",
     "tickets": "Tickets",
+    "back": "Back",
     "navHome": "Home",
     "navExam": "Exam",
     "navTickets": "Tickets",
@@ -943,6 +944,7 @@
   },
   "A11y": {
     "appTabs": "App menu",
+    "theme": "Light or dark theme",
     "prevCategories": "Previous categories",
     "nextCategories": "Next categories",
     "licenseCategory": "License category",

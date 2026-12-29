@@ -16,7 +16,7 @@ type AppTab = { href: string; label: string; icon: LineIconName };
 
 /**
  * The bottom bar of the installed app: the four things the app is for.
- * The profile is in the header, the rest of the website is not in the app. `AppShell` decides when it shows;
+ * The profile is on the first screen, the rest of the website is not in the app. `AppShell` decides when it shows;
  * while it is on the page, `--app-tab-bar` (globals.css) holds its height.
  */
 export default function AppTabBar() {

@@ -7,10 +7,10 @@ import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import { Icon } from "@/components/Icon/Icon";
 
-const localeConfig: Record<string, { label: string; flag: string }> = {
-  ka: { label: "ქართული", flag: "/languages/flag-ge.svg" },
-  en: { label: "English", flag: "/languages/flag-en.svg" },
-  ru: { label: "Русский", flag: "/languages/flag-ru.svg" },
+const FLAGS: Record<string, string> = {
+  ka: "/languages/flag-ge.svg",
+  en: "/languages/flag-en.svg",
+  ru: "/languages/flag-ru.svg",
 };
 
 export default function LocaleSwitcher({
@@ -34,8 +34,6 @@ export default function LocaleSwitcher({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const current = localeConfig[locale] ?? { label: locale, flag: "" };
-
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button
@@ -47,7 +45,7 @@ export default function LocaleSwitcher({
         className="relative flex items-center gap-2 rounded-control-sm border border-line bg-surface/60 px-2.5 py-1.5 after:absolute after:-inset-2 text-fg transition-colors hover:border-line-strong hover:bg-surface sm:px-3 sm:py-2"
       >
         <Image
-          src={current.flag}
+          src={FLAGS[locale] ?? ""}
           alt=""
           width={16}
           height={16}
@@ -68,7 +66,6 @@ export default function LocaleSwitcher({
           className="absolute left-0 top-full z-50 mt-1.5 w-fit overflow-hidden rounded-card border border-line bg-surface py-1 shadow-overlay"
         >
           {routing.locales.map((loc) => {
-            const config = localeConfig[loc];
             const isActive = locale === loc;
             return (
               <li key={loc} role="option" aria-selected={isActive}>
@@ -83,7 +80,7 @@ export default function LocaleSwitcher({
                   }`}
                 >
                   <Image
-                    src={config.flag}
+                    src={FLAGS[loc]}
                     alt=""
                     width={16}
                     height={16}
