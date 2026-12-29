@@ -15,7 +15,8 @@ type QuestionAudioButtonProps = {
   id: string;
   src: string;
   namespace?: "Tickets" | "Exam";
-  size?: "default" | "compact" | "labeled";
+  /** `bar`: in the bottom row of the app, with its label where there is room. */
+  size?: "default" | "compact" | "labeled" | "bar";
   /** Overrides the listen label (e.g. a lesson card, which is not a question) */
   label?: string;
   /** `stage` = on the dark exam / photo stage, `surface` = on a light card */
@@ -34,6 +35,7 @@ const SIZE_CLASS = {
   default: "h-11 w-11 rounded-control",
   compact: "h-8 w-8 rounded-control-sm",
   labeled: "h-8 gap-1.5 px-2.5 text-xs font-semibold rounded-control-sm sm:px-3",
+  bar: "h-12 gap-1.5 px-3 text-sm font-semibold rounded-control",
 } satisfies Record<NonNullable<QuestionAudioButtonProps["size"]>, string>;
 
 export function QuestionAudioButton({
@@ -49,8 +51,8 @@ export function QuestionAudioButton({
   // Playback failed (codec the browser can't play, network): say so instead of silently resetting.
   // Holds where the message goes: into an open `<dialog>`, which covers everything else, or on <body>.
   const [failedIn, setFailedIn] = useState<Element | null>(null);
-  const labeled = size === "labeled";
-  const compact = size === "compact" || labeled;
+  const labeled = size === "labeled" || size === "bar";
+  const compact = size === "compact" || size === "labeled";
 
   useEffect(() => {
     const sync = () => setPlaying(isGlobalAudioPlaying(id));
@@ -112,7 +114,9 @@ export function QuestionAudioButton({
         <Icon name="speaker" className={iconClass} />
       )}
       {labeled ? (
-        <span>{playing ? stopLabel : (label ?? t("questionListenShort"))}</span>
+        <span className={size === "bar" ? "max-[22rem]:hidden" : undefined}>
+          {playing ? stopLabel : (label ?? t("questionListenShort"))}
+        </span>
       ) : null}
       {/* A toast outside the card: inside the ticket card the photo would paint over it, and the button's backdrop-blur
           would trap a fixed element. */}

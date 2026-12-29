@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
+import { AppPagerScreen } from "@/components/AppParts/AppPagerScreen";
 import { AppStepBar } from "@/components/AppParts/AppStepBar";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import ExamQuestionPane from "@/components/ExamQuiz/ExamQuestionPane";
@@ -19,7 +20,6 @@ import {
 import { useTicketDeck } from "@/utills/helpers/hooks/useTicketDeck";
 import { AppTicket } from "./AppTicket";
 import { AppTicketsMessage } from "./AppTicketsMessage";
-import { AppTicketsScreen } from "./AppTicketsScreen";
 import { AppTopicEnd } from "./AppTopicEnd";
 
 type AppTicketDeckProps = {
@@ -42,7 +42,7 @@ export function AppTicketDeck({
   onLeave,
 }: AppTicketDeckProps) {
   const locale = useLocale();
-  const allTopics = useTranslations("Tickets")("allSubjects");
+  const t = useTranslations("Tickets");
   const [onPartner, setOnPartner] = useState(false);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [pickedById, setPickedById] = useState<Record<string, string>>({});
@@ -53,7 +53,7 @@ export function AppTicketDeck({
 
   const { categoryId, subjectId } = filter;
   const title =
-    subjectId == null ? allTopics : getSubjectName(subjectId, locale);
+    subjectId == null ? t("allSubjects") : getSubjectName(subjectId, locale);
   const hasPartner =
     ADS_ENABLED && !!runningSponsor(slotSponsor({ slot: "tickets" }));
   const place = { index, onPartner };
@@ -135,9 +135,10 @@ export function AppTicketDeck({
     .filter((nearTicket) => nearTicket != null);
 
   return (
-    <AppTicketsScreen
+    <AppPagerScreen
       title={title}
       place={total ? { number: index + 1, total } : undefined}
+      backLabel={t("subjects")}
       onLeave={onLeave}
     >
       {renderBody()}
@@ -145,6 +146,6 @@ export function AppTicketDeck({
         questions={nearby}
         currentIndex={ticket ? nearby.indexOf(ticket) : 0}
       />
-    </AppTicketsScreen>
+    </AppPagerScreen>
   );
 }

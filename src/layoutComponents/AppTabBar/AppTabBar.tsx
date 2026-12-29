@@ -7,6 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import {
   APP_EXAM_HREF,
   APP_PLAN_HREF,
+  APP_SIGNS_HREF,
   APP_TICKETS_HREF,
 } from "@/utills/helpers/appMode";
 import { isActivePath } from "@/utills/helpers/pathMatch";
@@ -29,7 +30,7 @@ export default function AppTabBar() {
     { href: APP_TICKETS_HREF, label: tHeader("navTickets"), icon: "ticket" },
     { href: APP_EXAM_HREF, label: tHeader("navExam"), icon: "timer" },
     { href: APP_PLAN_HREF, label: tHeader("navPlan"), icon: "road" },
-    { href: "/signs", label: tHeader("navSigns"), icon: "sign" },
+    { href: APP_SIGNS_HREF, label: tHeader("navSigns"), icon: "sign" },
   ];
 
   return (

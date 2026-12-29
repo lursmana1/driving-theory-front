@@ -29,6 +29,25 @@ export type Sign = {
   wide: boolean;
 };
 
+/** What the picture is: one sign, a road marking or a sheet of several signs (the last two are twice as wide as high). */
+export type SignShape = SignKind | "sheet";
+
+/** A sign in the app: what its card shows, in one language. */
+export type AppSign = Pick<Sign, "slug" | "number" | "name" | "image"> & {
+  shape: SignShape;
+  text: string;
+  /** Recording of `text`. */
+  audio: string;
+};
+
+export type AppSignGroup = {
+  id: number;
+  kind: SignKind;
+  /** Pictures for the group's row. */
+  examples: string[];
+  signs: AppSign[];
+};
+
 /** Sign without its description — what list views send to the client. */
 export type SignSummary = Omit<Sign, "description">;
 

@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { signGroupHref } from "@/CONSTS/signGroups";
 import { Icon } from "@/components/Icon/Icon";
 import type { Sign, SignGroup } from "@/lib/types/signs";
+import { fitsSignSearch, signSearchWords } from "@/utills/helpers/signSearch";
 import SignGrid from "./SignGrid";
 import SignMarkingsList from "./SignMarkingsList";
 import SignTile, { signTileSpan } from "./SignTile";
@@ -19,17 +20,6 @@ type SignsExplorerProps = {
   items: Sign[];
 };
 
-/**
- * Georgian endings change with the case ("გაჩერება" / "გაჩერების"), so longer words lose their final vowel
- * before matching. Every typed word has to appear in the name.
- */
-function searchWords(query: string) {
-  return query
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => (w.length > 4 ? w.replace(/[აეიოუ]$/, "") : w));
-}
-
 export default function SignsExplorer({ groups, activeGroup: group, items }: SignsExplorerProps) {
   const t = useTranslations("SignsPage");
   const locale = useLocale();
@@ -39,15 +29,15 @@ export default function SignsExplorer({ groups, activeGroup: group, items }: Sig
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const q = useDeferredValue(query.trim().toLowerCase());
-  const words = useMemo(() => searchWords(q), [q]);
+  const words = useMemo(() => signSearchWords(q), [q]);
 
   const labelOf = useCallback(
     (s: SignSearchHit) => (s.kind === "marking" ? t("markingLabel", { number: s.number }) : s.name),
     [t],
   );
   const matches = useCallback(
-    (s: SignSearchHit) => !q || words.every((w) => labelOf(s).toLowerCase().includes(w)),
-    [q, words, labelOf],
+    (s: SignSearchHit) => fitsSignSearch(labelOf(s), words),
+    [words, labelOf],
   );
 
   useEffect(() => {

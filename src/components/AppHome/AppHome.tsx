@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { APP_EXAM_HREF, APP_TICKETS_HREF } from "@/utills/helpers/appMode";
+import {
+  APP_EXAM_HREF,
+  APP_SIGNS_HREF,
+  APP_TICKETS_HREF,
+} from "@/utills/helpers/appMode";
 import { AppHomePlan } from "./AppHomePlan";
 import { ExamPicture, SignsPicture, TicketPicture } from "./AppHomePictures";
 
@@ -32,7 +36,7 @@ export default async function AppHome() {
           picture={<TicketPicture />}
         />
         <AppHomeRow
-          href="/signs"
+          href={APP_SIGNS_HREF}
           title={tHeader("navSigns")}
           text={t("featSignsText")}
           picture={<SignsPicture />}
