@@ -17,9 +17,9 @@ import { usePlanRequest } from "./usePlanRequest";
 import { usePlanSync } from "./usePlanSync";
 
 /**
- * One plan day's data for `/plan/day/[index]`: the day itself (steps,
- * questions, cards) and the plan preview (all days, for status and dates),
- * with lookups by id. Nothing is fetched while there is no plan or the day
+ * One plan day's data: the day itself (steps, questions, cards) and the plan
+ * preview (all days, for status and dates; it is small and comes first), with
+ * lookups by id. Nothing is fetched while there is no plan or the day
  * is outside it.
  */
 export function usePlanDaySession(
@@ -30,18 +30,25 @@ export function usePlanDaySession(
   const categoryId = plan?.categoryId;
   const dayCount = plan?.dayCount;
   const inPlan = dayCount != null && index < dayCount;
-  const request = usePlanRequest(
+  const planKey =
     categoryId == null || dayCount == null || !inPlan
       ? null
-      : `${categoryId}:${dayCount}:${index}:${locale}`,
-    () =>
-      Promise.all([
-        getPlanDay(categoryId!, dayCount!, index, locale),
-        getPlanPreview(categoryId!, { days: dayCount! }),
-      ]),
+      : `${categoryId}:${dayCount}`;
+  const previewRequest = usePlanRequest(planKey, () =>
+    getPlanPreview(categoryId!, { days: dayCount! }),
   );
-  const session = request.data?.[0] ?? null;
-  const preview = request.data?.[1] ?? null;
+  const dayRequest = usePlanRequest(
+    planKey && `${planKey}:${index}:${locale}`,
+    () => getPlanDay(categoryId!, dayCount!, index, locale),
+  );
+  const session = dayRequest.data;
+  const preview = previewRequest.data;
+  const { retry: retryPreview } = previewRequest;
+  const { retry: retryDay } = dayRequest;
+  const retry = useCallback(() => {
+    retryPreview();
+    retryDay();
+  }, [retryPreview, retryDay]);
 
   // The preview is cached for the study day, the day itself is fetched
   // fresh: if the server's schedule changed in between, their hashes differ.
@@ -51,7 +58,6 @@ export function usePlanDaySession(
   const previewStale =
     !!sessionHash && !!previewHash && sessionHash !== previewHash;
   const refreshedStale = useRef(false);
-  const { retry } = request;
   useEffect(() => {
     if (!previewStale || refreshedStale.current) return;
     refreshedStale.current = true;
@@ -60,7 +66,7 @@ export function usePlanDaySession(
   }, [previewStale, categoryId, dayCount, retry]);
   const updatedDays = usePlanSync(
     plan,
-    previewStale ? undefined : preview?.days,
+    session && !previewStale ? preview?.days : undefined,
   );
 
   const questionsById = useMemo(
@@ -104,7 +110,7 @@ export function usePlanDaySession(
     inPlan,
     session,
     preview,
-    error: request.error,
+    error: dayRequest.error ?? previewRequest.error,
     retry,
     /** Plan days that started fresh because their content changed. */
     updatedDays,

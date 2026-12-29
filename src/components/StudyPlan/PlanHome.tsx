@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { getPlanPreview } from "@/api/studyPlans";
-import { STUDY_PLAN_SHIFT_MAX_DAYS } from "@/CONSTS/studyPlan";
 import type { PlanDay, SavedStudyPlan } from "@/lib/types/studyPlan";
 import {
   currentDayIndex,
@@ -11,8 +10,6 @@ import {
   daysBehind,
   openExtraStep,
   isDayDone,
-  extraTicketsDone,
-  planCoverage,
   daysToMove,
   shownDay,
 } from "@/utills/helpers/studyPlanProgress";
@@ -23,7 +20,6 @@ import { usePlanRequest } from "@/utills/helpers/hooks/usePlanRequest";
 import { useStudyDay } from "@/utills/helpers/hooks/useStudyDay";
 import { usePlanSync } from "@/utills/helpers/hooks/usePlanSync";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { planTopics } from "@/utills/helpers/planTopics";
 import { PlanDayList } from "./PlanDayList";
 import { PlanFinishedDays } from "./PlanFinishedDays";
 import { daysBetween } from "./planDates";
@@ -36,8 +32,7 @@ import {
 } from "./PlanPrimitives";
 import { PlanSaveNotice, type PlanSaveState } from "./PlanSaveNotice";
 import { PlanFoldCard } from "./PlanFold";
-import { PlanReadiness, useMockStreak } from "./PlanReadiness";
-import { PlanTopics } from "./PlanTopics";
+import { PlanProgress } from "./PlanProgress";
 import { PlanBehindNotice } from "./PlanBehindNotice";
 
 type PlanHomeProps = {
@@ -52,7 +47,6 @@ export function PlanHome({ plan, onMove, save }: PlanHomeProps) {
   const t = useTranslations("StudyPlan");
   const formatDay = usePlanDateFormat();
   const today = useStudyDay();
-  const mockStreak = useMockStreak(plan.categoryId);
   const request = usePlanRequest(`${plan.categoryId}:${plan.dayCount}`, () =>
     getPlanPreview(plan.categoryId, { days: plan.dayCount }),
   );
@@ -72,10 +66,6 @@ export function PlanHome({ plan, onMove, save }: PlanHomeProps) {
   const moveBy = daysToMove(plan, days, today);
   const currentOpen =
     current != null && dayStatus(plan, days, current, today) === "open";
-  const extraDone = extraTicketsDone(plan, days);
-  const seen = planCoverage(plan, days);
-  const total = preview.totalQuestions;
-  const learned = planTopics(plan, days);
   /** "Today", "tomorrow" or the date; nothing when that date passed while the learner was away. */
   const dateLabel = (day: PlanDay) => {
     if (day.index === current) return t(currentOpen ? "today" : "tomorrow");
@@ -114,7 +104,6 @@ export function PlanHome({ plan, onMove, save }: PlanHomeProps) {
           dayCount={days.length}
           behind={behind}
           moveBy={moveBy}
-          canMove={(plan.shift ?? 0) + moveBy <= STUDY_PLAN_SHIFT_MAX_DAYS}
           onMove={() => onMove(moveBy)}
         />
       )}
@@ -144,26 +133,7 @@ export function PlanHome({ plan, onMove, save }: PlanHomeProps) {
             column follows the day list, so the card sits lower. */}
         <div className="space-y-4">
           <PlanFoldCard>
-            <PlanReadiness
-              streak={mockStreak}
-              seen={seen}
-              total={total}
-              daysDone={doneCount}
-              dayCount={days.length}
-            >
-              {preview.optionalQuestions > 0 && (
-                <p className="text-xs text-fg-subtle">
-                  {t("extraProgressBody", {
-                    done: extraDone,
-                    total: preview.optionalQuestions,
-                  })}
-                </p>
-              )}
-              <PlanTopics
-                finished={learned.finished}
-                total={learned.all.length}
-              />
-            </PlanReadiness>
+            <PlanProgress plan={plan} preview={preview} />
           </PlanFoldCard>
 
           <section className="space-y-2 px-1 text-xs leading-relaxed text-fg-subtle">

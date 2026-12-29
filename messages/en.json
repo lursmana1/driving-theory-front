@@ -63,6 +63,14 @@
     "timeOver": "Time is up",
     "failedToLoad": "The exam did not load. Check your connection and try again."
   },
+  "AppPlan": {
+    "savedOnPhone": "Saved only on this phone.",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "streak": "{count, plural, one {# day} other {# days}} in a row",
+    "cards": "{count, plural, one {# card} other {# cards}}",
+    "minutesADay": "{count, plural, one {minute a day} other {minutes a day}}",
+    "ticketsUnit": "{count, plural, one {ticket} other {tickets}}"
+  },
   "Home": {
     "heroTitleLine1": "Theory tickets",
     "heroOfficialName": "Driving licence theory test {year}",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastOpenMistakes, weakLesson } from "./planAdvice";
+import { dayTestActions, lastOpenMistakes, weakLesson } from "./planAdvice";
 import { testPlan } from "./studyPlanTestUtils";
 
 const subjects: Record<string, number> = { "3-1": 3, "4-1": 4, "3-2": 3 };
@@ -55,5 +55,37 @@ describe("lastOpenMistakes", () => {
   it("is null when there are none", () => {
     expect(lastOpenMistakes(plan, 0)).toBeNull();
     expect(lastOpenMistakes(testPlan(), 5)).toBeNull();
+  });
+});
+
+describe("dayTestActions", () => {
+  const graded = {
+    passed: false,
+    tooMany: false,
+    hasWeakTopic: false,
+    hasReview: true,
+  };
+
+  it("leads a passed exam back to the day", () => {
+    expect(dayTestActions({ ...graded, passed: true })).toEqual([
+      "toDay",
+      "review",
+    ]);
+    expect(
+      dayTestActions({ ...graded, passed: true, hasReview: false }),
+    ).toEqual(["toDay"]);
+  });
+
+  it("starts a failed exam with its mistakes", () => {
+    expect(dayTestActions(graded)).toEqual(["fix", "retry"]);
+    expect(dayTestActions({ ...graded, hasWeakTopic: true })).toEqual([
+      "fix",
+      "lesson",
+      "retry",
+    ]);
+  });
+
+  it("starts with the lessons when most answers were wrong", () => {
+    expect(dayTestActions({ ...graded, tooMany: true })[0]).toBe("lesson");
   });
 });

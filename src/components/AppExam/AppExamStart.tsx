@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { AppCategoryTiles } from "@/components/AppParts/AppCategoryTiles";
+import { AppFacts } from "@/components/AppParts/AppFacts";
 import { AppScreen, AppScreenTop } from "@/components/AppParts/AppScreen";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import { getExamRules } from "@/CONSTS/categories";
@@ -84,16 +85,7 @@ function ExamStartBody({ categoryId, onCategory }: ExamStartBodyProps) {
             className="scale-102 object-cover object-top"
           />
         </div>
-        <dl className="flex gap-8 px-4 py-4.5">
-          {facts.map(({ value, unit }) => (
-            <div key={unit} className="flex flex-col-reverse justify-end">
-              <dt className="mt-0.5 text-sm text-fg-muted">{unit}</dt>
-              <dd className="text-5xl leading-none font-bold tabular-nums">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <AppFacts facts={facts} />
         <AppCategoryTiles value={categoryId} onChange={onCategory} />
         <AppExamTopicsRow
           key={categoryId}

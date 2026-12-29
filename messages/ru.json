@@ -63,6 +63,14 @@
     "timeOver": "Время вышло",
     "failedToLoad": "Экзамен не загрузился. Проверь связь и попробуй снова."
   },
+  "AppPlan": {
+    "savedOnPhone": "Хранится только на этом телефоне.",
+    "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "streak": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}} подряд",
+    "cards": "{count, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}}",
+    "minutesADay": "{count, plural, one {минута в день} few {минуты в день} many {минут в день} other {минуты в день}}",
+    "ticketsUnit": "{count, plural, one {билет} few {билета} many {билетов} other {билета}}"
+  },
   "Home": {
     "heroTitleLine1": "Билеты ПДД",
     "heroOfficialName": "Билеты на водительские права {year}",

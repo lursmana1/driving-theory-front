@@ -280,7 +280,7 @@ export function PlanUpdatedNotice({
   return (
     <p
       role="status"
-      className={`rounded-card border border-line bg-surface-muted px-4 py-3 text-sm text-fg-muted ${className}`}
+      className={`rounded-card border border-line bg-surface-muted px-4 py-3 text-sm text-fg-muted installed:border-0 ${className}`}
     >
       {t("daysUpdated", {
         count: days.length,

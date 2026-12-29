@@ -20,7 +20,7 @@ export type AdSlotId =
  * `card`: a partner card with a call button. `strip`: one line with the brand and a call link.
  * `banner`: a large partner block (the whole-site partner on the landing page).
  */
-export type AdVariant = "card" | "strip" | "banner";
+export type AdVariant = "card" | "strip" | "banner" | "row";
 
 export type Localized = Record<AppLocale, string>;
 

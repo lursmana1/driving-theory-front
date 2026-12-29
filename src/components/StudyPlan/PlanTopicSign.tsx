@@ -9,6 +9,13 @@ const SIZE = {
     icon: "h-5 w-5",
     px: 28,
   },
+  /** In a row of the app's day. */
+  tile: {
+    box: "h-11 w-11 bg-plate text-hero",
+    picture: "h-9 w-9",
+    icon: "h-6 w-6",
+    px: 36,
+  },
   /** In a row of the road. */
   row: {
     box: "h-7 w-7 bg-plate text-hero",

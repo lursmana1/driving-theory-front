@@ -1,14 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { SavedStudyPlan } from "@/lib/types/studyPlan";
-import { PLAN_CATCH_UP_DAYS_PER_STUDY_DAY } from "@/CONSTS/studyPlan";
 import { lastOpenMistakes } from "@/utills/helpers/planAdvice";
-import { plannedEndDay } from "@/utills/helpers/studyPlanProgress";
 import { outlinePillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
-import { addPlanDays, formatPlanDayLong } from "./planDates";
+import { PlanBehindDates } from "./PlanBehindDates";
 import { PlanFold, PlanFoldCard } from "./PlanFold";
 
 type PlanBehindNoticeProps = {
@@ -20,17 +18,13 @@ type PlanBehindNoticeProps = {
   behind: number;
   /** Days "move the plan" shifts by (`daysToMove`). */
   moveBy: number;
-  /** False past the largest saved shift: only catching up is offered. */
-  canMove: boolean;
   onMove: () => void;
 };
 
 /**
  * Back after missed days: a welcome and the one thing to do first (their last
- * open mistakes as a warm-up), not a reproach. The dates are folded below:
- * catching up (up to `PLAN_CATCH_UP_DAYS_PER_STUDY_DAY` plan days a day) keeps
- * the end date by itself, "move the plan" shifts it, with a warning when that
- * ends the plan after the exam.
+ * open mistakes as a warm-up), not a reproach. The dates are folded below
+ * (`PlanBehindDates`).
  */
 export function PlanBehindNotice({
   plan,
@@ -38,17 +32,9 @@ export function PlanBehindNotice({
   currentIndex,
   behind,
   moveBy,
-  canMove,
   onMove,
 }: PlanBehindNoticeProps) {
   const t = useTranslations("StudyPlan");
-  const locale = useLocale();
-  const end = plannedEndDay(plan, dayCount);
-  const movedEnd = addPlanDays(end, moveBy);
-  const examDate =
-    plan.examDay && movedEnd > plan.examDay
-      ? formatPlanDayLong(plan.examDay, locale)
-      : null;
   const warmUp = lastOpenMistakes(plan, currentIndex);
 
   return (
@@ -81,36 +67,12 @@ export function PlanBehindNotice({
           title={t("planDates")}
           count={t("daysLate", { count: behind })}
         >
-          <div className="space-y-3 p-4 text-sm text-fg-muted">
-            <p>
-              {t("behindCatchUp", {
-                perDay: PLAN_CATCH_UP_DAYS_PER_STUDY_DAY,
-                date: formatPlanDayLong(end, locale),
-              })}
-            </p>
-            {canMove && (
-              <>
-                <p>
-                  {t("behindMove", {
-                    count: moveBy,
-                    date: formatPlanDayLong(movedEnd, locale),
-                  })}
-                </p>
-                {examDate && (
-                  <p className="font-medium text-warning-strong">
-                    {t("behindExamWarning", { date: examDate })}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={onMove}
-                  className={`h-11 w-full px-5 text-sm sm:w-auto ${outlinePillBase}`}
-                >
-                  {t("behindMoveButton")}
-                </button>
-              </>
-            )}
-          </div>
+          <PlanBehindDates
+            plan={plan}
+            dayCount={dayCount}
+            moveBy={moveBy}
+            onMove={onMove}
+          />
         </PlanFold>
       </PlanFoldCard>
     </section>

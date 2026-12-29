@@ -4,13 +4,22 @@ import { LineIcon } from "@/components/Icon/LineIcon";
 type AppScreenProps = {
   /** The screen's name for screen readers. */
   title: string;
+  /** In the middle of something: the bottom bar goes away (`data-app-full-screen` in globals.css). */
+  fullScreen?: boolean;
   children: ReactNode;
 };
 
 /** The frame of an app screen: one screen tall above the bottom bar, only its middle part scrolls. */
-export function AppScreen({ title, children }: AppScreenProps) {
+export function AppScreen({
+  title,
+  fullScreen = false,
+  children,
+}: AppScreenProps) {
   return (
-    <main className="stage-as-page fixed inset-x-0 top-0 bottom-(--app-tab-bar) mx-auto flex max-w-2xl animate-app-page flex-col bg-canvas font-georgian text-fg">
+    <main
+      data-app-full-screen={fullScreen || undefined}
+      className="stage-as-page fixed inset-x-0 top-0 bottom-(--app-tab-bar) mx-auto flex max-w-2xl animate-app-page flex-col bg-canvas font-georgian text-fg"
+    >
       <h1 className="sr-only">{title}</h1>
       {children}
     </main>

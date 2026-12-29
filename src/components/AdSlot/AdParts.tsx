@@ -19,10 +19,13 @@ export function AdLabelLine({ view }: { view: AdView }) {
  */
 export function AdOutLink({
   link,
+  label,
   className,
   children,
 }: {
   link: AdLink;
+  /** For a link that is only an icon. */
+  label?: string;
   className: string;
   children: ReactNode;
 }) {
@@ -33,6 +36,7 @@ export function AdOutLink({
       target={isWeb ? "_blank" : undefined}
       rel={isWeb ? "sponsored noopener" : "sponsored"}
       onClick={link.onClick}
+      aria-label={label}
       className={className}
     >
       {children}

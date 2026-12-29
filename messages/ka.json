@@ -63,6 +63,14 @@
     "timeOver": "დრო ამოიწურა",
     "failedToLoad": "გამოცდა ვერ ჩაიტვირთა. შეამოწმე კავშირი და სცადე თავიდან."
   },
+  "AppPlan": {
+    "savedOnPhone": "ინახება მხოლოდ ამ ტელეფონში.",
+    "days": "{count} დღე",
+    "streak": "{count} დღე ზედიზედ",
+    "cards": "{count} ბარათი",
+    "minutesADay": "წუთი დღეში",
+    "ticketsUnit": "ბილეთი"
+  },
   "Home": {
     "heroTitleLine1": "პრავის ბილეთები",
     "heroOfficialName": "მართვის მოწმობის ბილეთები {year}",

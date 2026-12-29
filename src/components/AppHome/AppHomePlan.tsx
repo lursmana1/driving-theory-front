@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { LineIcon } from "@/components/Icon/LineIcon";
 import { PlanRoad } from "@/components/StudyPlan/PlanRoad";
 import { Link } from "@/i18n/navigation";
+import { APP_PLAN_HREF } from "@/utills/helpers/appMode";
 import { usePlanToday } from "@/utills/helpers/hooks/usePlanToday";
 import { planTodayRow, type PlanTodayRow } from "@/utills/helpers/planTodayRow";
 
@@ -27,7 +28,8 @@ export function AppHomePlan({ title, text }: AppHomePlanProps) {
 
   return (
     <Link
-      href={row?.href ?? "/plan"}
+      // The app's plan opens on the day that waits by itself.
+      href={APP_PLAN_HREF}
       className={`block text-on-hero transition duration-100 active:brightness-90 ${BOARD_TONE[row?.tone ?? "todo"]}`}
     >
       {/* min-h: the area keeps its height when the learner's own day replaces the general text. */}

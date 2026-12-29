@@ -11,6 +11,8 @@ type QuizButtonProps = {
   selectedCorrect?: boolean | null;
   /** The app's one-ticket screen: smaller, so that all answers fit without scrolling. */
   compact?: boolean;
+  /** An exam that says nothing until its end: another answer can still be picked. */
+  changeable?: boolean;
 };
 
 type AnswerState = "idle" | "pending" | "correct" | "wrong" | "muted";
@@ -72,13 +74,15 @@ const QuizButton = ({
   correctAnswer,
   selectedCorrect,
   compact = false,
+  changeable = false,
 }: QuizButtonProps) => {
   const hasSelected = Boolean(selectedAnswer);
   const isThisSelected = selectedAnswer === answerKey;
-  const canClick = !hasSelected;
+  const canClick = changeable || !hasSelected;
   const state = resolveAnswerState(
     isThisSelected,
-    hasSelected,
+    // Nothing is settled while the answer can change: the others don't fade.
+    changeable ? isThisSelected : hasSelected,
     answerKey,
     correctAnswer,
     selectedCorrect,
@@ -95,6 +99,7 @@ const QuizButton = ({
         selectAnswer(answerKey);
       }}
       disabled={!canClick}
+      aria-pressed={changeable ? isThisSelected : undefined}
       className={`group flex w-full min-w-0 items-center gap-3 rounded-control border px-3 text-left font-georgian leading-snug transition sm:gap-3.5 sm:px-4 ${size} ${answerStateClass(state)}`}
     >
       {/* The whole row is the target; the small number matches keys 1–4 on desktop. */}

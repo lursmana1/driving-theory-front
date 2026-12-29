@@ -4,28 +4,11 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { LineIcon } from "@/components/Icon/LineIcon";
+import type { PlanFlow } from "@/utills/helpers/hooks/usePlanDayRun";
 import { PlanRoad } from "./PlanRoad";
-
-/** What was just finished: a lesson, the day's mistakes, or another step. */
-export type FinishedKind = "learn" | "mistakes" | "step";
-
-/** The flow screen's data, the same for any finished step of the day. */
-export type PlanFlow = {
-  doneSteps: number;
-  totalSteps: number;
-  /** Name of the next step in the day flow; null when the flow is over. */
-  nextLabel: string | null;
-  onNext: () => void;
-  onToDay: () => void;
-};
+import { FINISHED_TITLE, type FinishedKind } from "./planSteps";
 
 type PlanStepNextProps = PlanFlow & { finished: FinishedKind };
-
-const TITLE = {
-  learn: "flowLearnedTitle",
-  mistakes: "flowMistakesTitle",
-  step: "flowStepTitle",
-} as const satisfies Record<FinishedKind, string>;
 
 const SPARK_COLORS = ["bg-accent", "bg-success", "bg-warning", "bg-danger"];
 /** Sparks around the badge: angle and distance precomputed, no per-frame code. */
@@ -49,7 +32,7 @@ export function PlanStepNext({
   finished,
   doneSteps,
   totalSteps,
-  nextLabel,
+  next,
   onNext,
   onToDay,
 }: PlanStepNextProps) {
@@ -63,8 +46,8 @@ export function PlanStepNext({
     total: totalSteps,
   });
   // The big button continues the flow; at its end it returns to the day.
-  const primaryAction = nextLabel
-    ? { label: t("flowNext", { name: nextLabel }), onClick: onNext }
+  const primaryAction = next
+    ? { label: t("flowNext", { name: next.label }), onClick: onNext }
     : { label: t("flowToDay"), onClick: onToDay };
 
   return (
@@ -94,7 +77,7 @@ export function PlanStepNext({
           <LineIcon name="check" className="h-9 w-9" strokeWidth={3} />
         </span>
       </div>
-      <p className="text-xl font-bold text-fg">{t(TITLE[finished])}</p>
+      <p className="text-xl font-bold text-fg">{t(FINISHED_TITLE[finished])}</p>
       <div className="w-full max-w-xs space-y-1.5">
         <PlanRoad
           done={doneSteps}
@@ -116,7 +99,7 @@ export function PlanStepNext({
           </span>
           <LineIcon name="arrowRight" className="h-4 w-4 shrink-0" />
         </button>
-        {nextLabel && (
+        {next && (
           <button
             type="button"
             onClick={onToDay}
