@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { appPathFor } from "./appMode";
+
+describe("appPathFor", () => {
+  it("leads the front page to the app's first screen", () => {
+    expect(appPathFor("/", "")).toBe("/app");
+  });
+
+  it("goes on with the tickets on the plain link", () => {
+    expect(appPathFor("/tickets/1", "")).toBe("/app/tickets");
+    expect(appPathFor("/tickets/1", "?page=3")).toBe("/app/tickets");
+  });
+
+  it("keeps the ticket, category and topic a link asks for", () => {
+    expect(appPathFor("/tickets/2", "?questionId=310")).toBe(
+      "/app/tickets?questionId=310",
+    );
+    expect(appPathFor("/tickets/2", "")).toBe("/app/tickets?category=2");
+    expect(appPathFor("/tickets/1", "?subjects=20")).toBe(
+      "/app/tickets?category=1&subjects=20",
+    );
+  });
+
+  it("leaves every other page as it is", () => {
+    for (const path of [
+      "/app",
+      "/app/tickets",
+      "/tickets",
+      "/plan",
+      "/signs",
+    ]) {
+      expect(appPathFor(path, "")).toBeNull();
+    }
+  });
+});

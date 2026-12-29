@@ -147,8 +147,9 @@ export default async function TicketsCategoryPage({
       })
     : tMeta("ticketsDescriptionCategory", { category: categoryLabel, year });
 
+  // Hidden in the installed app: `AppShell` is already opening the app's own tickets screen.
   return (
-    <div className="section space-y-6 py-8 installed:animate-app-page installed:pt-4">
+    <div className="section space-y-6 py-8 installed:hidden">
       <JsonLd
         data={ticketsJsonLd({
           locale,
@@ -175,7 +176,7 @@ export default async function TicketsCategoryPage({
 
         <main className="space-y-6 order-1 lg:order-2">
           {listing.index ? (
-            <h1 className="text-center installed:sr-only text-xl font-bold tracking-tight text-fg sm:text-2xl">
+            <h1 className="text-center text-xl font-bold tracking-tight text-fg sm:text-2xl">
               {listingTitle}
             </h1>
           ) : null}

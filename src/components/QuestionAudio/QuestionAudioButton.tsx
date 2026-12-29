@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
@@ -47,7 +47,8 @@ export function QuestionAudioButton({
   const t = useTranslations(namespace);
   const [playing, setPlaying] = useState(false);
   // Playback failed (codec the browser can't play, network): say so instead of silently resetting.
-  const [failed, setFailed] = useState(false);
+  // Holds where the message goes: into an open `<dialog>`, which covers everything else, or on <body>.
+  const [failedIn, setFailedIn] = useState<Element | null>(null);
   const labeled = size === "labeled";
   const compact = size === "compact" || labeled;
 
@@ -62,7 +63,8 @@ export function QuestionAudioButton({
     };
   }, [id]);
 
-  const handleClick = useCallback(() => {
+  const handleClick = useCallback((e: MouseEvent) => {
+    const toastHost = e.currentTarget.closest("dialog") ?? document.body;
     if (playing) {
       stopGlobalAudio();
       return;
@@ -70,9 +72,9 @@ export function QuestionAudioButton({
 
     const fail = () => {
       stopGlobalAudio();
-      setFailed(true);
+      setFailedIn(toastHost);
     };
-    setFailed(false);
+    setFailedIn(null);
     const audio = new Audio(src);
     audio.onended = () => stopGlobalAudio();
     audio.onerror = fail;
@@ -85,10 +87,10 @@ export function QuestionAudioButton({
   }, [id, playing, src]);
 
   useEffect(() => {
-    if (!failed) return;
-    const timer = setTimeout(() => setFailed(false), 4000);
+    if (!failedIn) return;
+    const timer = setTimeout(() => setFailedIn(null), 4000);
     return () => clearTimeout(timer);
-  }, [failed]);
+  }, [failedIn]);
 
   const listenLabel = label ?? t("questionListen");
   const stopLabel = t("questionStop");
@@ -112,9 +114,9 @@ export function QuestionAudioButton({
       {labeled ? (
         <span>{playing ? stopLabel : (label ?? t("questionListenShort"))}</span>
       ) : null}
-      {/* A toast on <body>: inside the ticket card the photo would paint over it, and the button's backdrop-blur
+      {/* A toast outside the card: inside the ticket card the photo would paint over it, and the button's backdrop-blur
           would trap a fixed element. */}
-      {failed
+      {failedIn
         ? createPortal(
             <div
               role="status"
@@ -122,7 +124,7 @@ export function QuestionAudioButton({
             >
               {t("audioFailed")}
             </div>,
-            document.body,
+            failedIn,
           )
         : null}
     </button>

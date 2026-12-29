@@ -1,3 +1,5 @@
+import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
+
 /**
  * The site opened as an installed app (Google Play or "Add to Home Screen") on a phone or tablet.
  * The CSS twin is the `installed:` variant in globals.css: keep both the same.
@@ -6,6 +8,29 @@ export const APP_QUERY = "(display-mode: standalone) and (width < 64rem)";
 
 /** The app's own first screen (`start_url` in the manifest). The website never links to it. */
 export const APP_HOME_HREF = "/app";
+
+/** The app's own tickets screen: one ticket at a time instead of the website's list. */
+export const APP_TICKETS_HREF = "/app/tickets";
+
+/**
+ * The app's own screen for a website address (locale-less pathname + `location.search`); null when the app shows the
+ * same page as the website. The plain tickets link means "go on", so it keeps the learner's last choice.
+ */
+export function appPathFor(pathname: string, search: string): string | null {
+  if (pathname === "/") return APP_HOME_HREF;
+  const categoryId = pathname.match(/^\/tickets\/(\d+)$/)?.[1];
+  if (!categoryId) return null;
+
+  const params = new URLSearchParams(search);
+  const questionId = params.get("questionId");
+  if (questionId) return `${APP_TICKETS_HREF}?questionId=${questionId}`;
+  const subjects = params.get("subjects");
+  if (subjects) {
+    return `${APP_TICKETS_HREF}?category=${categoryId}&subjects=${subjects}`;
+  }
+  if (Number(categoryId) === DEFAULT_CATEGORY_ID) return APP_TICKETS_HREF;
+  return `${APP_TICKETS_HREF}?category=${categoryId}`;
+}
 
 /**
  * Inline in <head>, so Chrome sees it before it checks the page language. In the installed app Chrome would lay

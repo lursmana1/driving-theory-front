@@ -18,8 +18,22 @@ export function dragAxis(dx: number, dy: number): DragAxis | null {
   return sideways > upDown * SWIPE_AXIS_RATIO ? "horizontal" : "vertical";
 }
 
+/** Whether a finished drag counts: far enough for the area's size, or short but fast. */
+export function isSwipe(
+  distance: number,
+  durationMs: number,
+  areaSize: number,
+): boolean {
+  const far =
+    distance >= Math.min(areaSize * SWIPE_DISTANCE_SHARE, SWIPE_DISTANCE_MAX);
+  const flicked =
+    distance >= SWIPE_FLICK_DISTANCE &&
+    distance >= durationMs * SWIPE_FLICK_SPEED;
+  return far || flicked;
+}
+
 /**
- * Whether a finished horizontal drag is a swipe: far enough, or short but fast.
+ * Which way a finished horizontal drag swipes; null when it is not a swipe.
  * `dx` is where the finger was lifted, so dragging back cancels.
  */
 export function swipeDirection(
@@ -27,12 +41,6 @@ export function swipeDirection(
   durationMs: number,
   areaWidth: number,
 ): SwipeDirection | null {
-  const distance = Math.abs(dx);
-  const far =
-    distance >= Math.min(areaWidth * SWIPE_DISTANCE_SHARE, SWIPE_DISTANCE_MAX);
-  const flicked =
-    distance >= SWIPE_FLICK_DISTANCE &&
-    distance >= durationMs * SWIPE_FLICK_SPEED;
-  if (!far && !flicked) return null;
+  if (!isSwipe(Math.abs(dx), durationMs, areaWidth)) return null;
   return dx < 0 ? "left" : "right";
 }

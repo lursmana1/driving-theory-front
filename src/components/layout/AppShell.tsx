@@ -5,7 +5,11 @@ import dynamic from "next/dynamic";
 import Header from "@/layoutComponents/Header/Header";
 import { ServiceWorkerRegister } from "@/components/Pwa/ServiceWorkerRegister";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { APP_HOME_HREF, APP_QUERY } from "@/utills/helpers/appMode";
+import {
+  APP_QUERY,
+  APP_TICKETS_HREF,
+  appPathFor,
+} from "@/utills/helpers/appMode";
 import { ensureTheme } from "@/utills/helpers/theme";
 import { APP_TAB_BAR_QUERY, showsAppTabBar } from "@/utills/helpers/appTabBar";
 import { showsSiteFooter } from "@/utills/helpers/footerPlacement";
@@ -43,7 +47,9 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const isMinimalChrome =
-    isUnderPath(pathname, "/exam") || isUnderPath(pathname, "/auth");
+    isUnderPath(pathname, "/exam") ||
+    isUnderPath(pathname, "/auth") ||
+    isUnderPath(pathname, APP_TICKETS_HREF);
   const router = useRouter();
   const isApp = useMediaQuery(APP_QUERY);
   const hasRoomForTabBar = useMediaQuery(APP_TAB_BAR_QUERY);
@@ -54,9 +60,11 @@ export function AppShell({
 
   useEffect(ensureTheme, []);
 
-  // Logout, the end of an exam and older installs lead to the website's front page.
+  // The app has its own version of some pages; links all over the site still lead to the website's.
   useEffect(() => {
-    if (isApp && pathname === "/") router.replace(APP_HOME_HREF);
+    if (!isApp) return;
+    const appPath = appPathFor(pathname, window.location.search);
+    if (appPath) router.replace(appPath);
   }, [isApp, pathname, router]);
 
   return (

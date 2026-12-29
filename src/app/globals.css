@@ -432,6 +432,65 @@
   will-change: transform, opacity;
 }
 
+/* A "more below" hint in a scroll area: there while something is left to scroll to, never when everything fits
+   (without scrolling the timeline is off and the plain `opacity: 0` counts). */
+.hidden-at-scroll-end {
+  opacity: 0;
+  animation: hideAtScrollEnd linear both;
+  animation-timeline: scroll(nearest block);
+}
+@keyframes hideAtScrollEnd {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* `BottomSheet`: slides in and out of the bottom edge. At rest `translate` is `none`, so fixed cards inside it still
+   follow the screen. */
+.bottom-sheet {
+  translate: 0 100%;
+  transition:
+    translate 250ms ease-out,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+.bottom-sheet[open] {
+  translate: none;
+}
+@starting-style {
+  .bottom-sheet[open] {
+    translate: 0 100%;
+  }
+}
+.bottom-sheet::backdrop {
+  background-color: transparent;
+}
+.bottom-sheet-dimmed::backdrop {
+  background-color: rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet {
+    transition: none;
+  }
+}
+
+/* The dark exam "stage" (photo, answers, live tickets) in the colours of the page: the app's tickets screen. */
+.stage-as-page {
+  --color-stage: var(--color-canvas);
+  --color-stage-deep: var(--color-canvas);
+  --color-stage-raised: var(--color-surface);
+  --color-stage-line: var(--color-line);
+  --color-stage-hover: var(--color-surface-sunken);
+  --color-stage-fg: var(--color-fg);
+  --color-stage-highlight: var(--color-warning-strong);
+  --color-stage-success: var(--color-success);
+  --color-stage-danger: var(--color-danger);
+}
+
 /* Study plan "step done" screen (PlanStepNext): the badge pops, sparks fly out once. */
 @keyframes planPop {
   0% {

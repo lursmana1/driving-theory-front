@@ -9,6 +9,8 @@ type QuizButtonProps = {
   correctAnswer?: string;
   /** Server verdict for the pick, used when `correctAnswer` is withheld. */
   selectedCorrect?: boolean | null;
+  /** The app's one-ticket screen: smaller, so that all answers fit without scrolling. */
+  compact?: boolean;
 };
 
 type AnswerState = "idle" | "pending" | "correct" | "wrong" | "muted";
@@ -69,6 +71,7 @@ const QuizButton = ({
   selectedAnswer,
   correctAnswer,
   selectedCorrect,
+  compact = false,
 }: QuizButtonProps) => {
   const hasSelected = Boolean(selectedAnswer);
   const isThisSelected = selectedAnswer === answerKey;
@@ -80,6 +83,9 @@ const QuizButton = ({
     correctAnswer,
     selectedCorrect,
   );
+  const size = compact
+    ? "min-h-12 py-2 text-sm"
+    : "min-h-14 py-3 sm:min-h-16 sm:py-4";
 
   return (
     <button
@@ -89,7 +95,7 @@ const QuizButton = ({
         selectAnswer(answerKey);
       }}
       disabled={!canClick}
-      className={`group flex min-h-14 w-full min-w-0 items-center gap-3 rounded-control border px-3 py-3 text-left font-georgian leading-snug transition sm:min-h-16 sm:gap-3.5 sm:px-4 sm:py-4 ${answerStateClass(state)}`}
+      className={`group flex w-full min-w-0 items-center gap-3 rounded-control border px-3 text-left font-georgian leading-snug transition sm:gap-3.5 sm:px-4 ${size} ${answerStateClass(state)}`}
     >
       {/* The whole row is the target; the small number matches keys 1–4 on desktop. */}
       <span
