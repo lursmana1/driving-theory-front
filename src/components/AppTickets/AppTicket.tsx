@@ -13,6 +13,7 @@ import {
 } from "@/lib/types/exam";
 import { getAnswers } from "@/utills/helpers/getAnswers";
 import { usePracticeAnswers } from "@/utills/helpers/hooks/usePracticeAnswers";
+import { useTicketAnswers } from "@/utills/helpers/hooks/useTicketAnswers";
 import {
   AppTicketExplanation,
   type TicketResult,
@@ -49,6 +50,7 @@ export function AppTicket({
 }: AppTicketProps) {
   const t = useTranslations("AppTickets");
   const { recordAnswer } = usePracticeAnswers();
+  const { remember } = useTicketAnswers();
   const [sheet, setSheet] = useState<SheetState>("neverOpened");
 
   const id = String(question.id);
@@ -63,6 +65,7 @@ export function AppTicket({
   const pick = (key: string) => {
     if (picked) return;
     onPick?.(key);
+    remember(question, key === correct);
     void recordAnswer(Number(question.id), key);
     if (key !== correct && explanation) setSheet("late");
   };

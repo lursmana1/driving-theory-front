@@ -1,33 +1,36 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
-import { APP_TICKETS_HREF } from "@/utills/helpers/appMode";
 import {
   filterKey,
-  readTicketLink,
+  withCategory,
   withPlace,
   type TicketFilter,
 } from "@/utills/helpers/ticketDeck";
 import { useSavedTickets } from "@/utills/helpers/hooks/useSavedTickets";
+import { useTicketsAddress } from "@/utills/helpers/hooks/useTicketsAddress";
 import { AppSingleTicket } from "./AppSingleTicket";
 import { AppTicketDeck } from "./AppTicketDeck";
+import { AppTicketTopics } from "./AppTicketTopics";
 
 /**
- * The app's tickets (`/app/tickets`): goes on where the learner stopped. `?questionId=` opens one ticket,
- * `?category=&subjects=` a certain choice; the website keeps its list at `/tickets/[category]`.
+ * The app's tickets (`/app/tickets`): the list of topics, and over it the tickets of one topic or of all
+ * (`?category=&subjects=`) or a single ticket (`?questionId=`). The website keeps its list at `/tickets/[category]`.
  */
 export default function AppTickets() {
-  const router = useRouter();
-  const link = readTicketLink(useSearchParams());
+  const { link, ...address } = useTicketsAddress();
   const { saved, save } = useSavedTickets();
   if (!saved) return null;
 
-  const filter = link.filter ?? saved.filter;
-  const openList = () => router.replace(APP_TICKETS_HREF);
-  const choose = (next: TicketFilter) => {
-    save(withPlace(saved, next));
-    openList();
+  const placeOf = (filter: TicketFilter) =>
+    saved.places[filterKey(filter)] ?? 0;
+  /** The place is kept on opening too: „continue“ then leads here, also before the first „next“. */
+  const openTickets = (filter: TicketFilter) => {
+    save(withPlace(saved, filter, placeOf(filter)));
+    address.openTickets(filter);
+  };
+  const chooseCategory = (categoryId: number) => {
+    save(withCategory(saved, categoryId));
+    if (link.categoryId != null) address.dropCategory();
   };
 
   if (link.questionId) {
@@ -35,19 +38,30 @@ export default function AppTickets() {
       <AppSingleTicket
         key={link.questionId}
         questionId={link.questionId}
+        onLeave={address.close}
+      />
+    );
+  }
+  if (link.filter) {
+    const { filter } = link;
+    return (
+      <AppTicketDeck
+        key={filterKey(filter)}
         filter={filter}
-        onChoose={choose}
-        onLeave={openList}
+        savedIndex={placeOf(filter)}
+        onMove={(index) => save(withPlace(saved, filter, index))}
+        onOpenTickets={openTickets}
+        onLeave={address.close}
       />
     );
   }
   return (
-    <AppTicketDeck
-      key={filterKey(filter)}
-      filter={filter}
-      savedIndex={saved.places[filterKey(filter)] ?? 0}
-      onMove={(index) => save(withPlace(saved, filter, index))}
-      onChoose={choose}
+    <AppTicketTopics
+      saved={saved}
+      categoryId={link.categoryId ?? saved.filter.categoryId}
+      onOpenTickets={openTickets}
+      onOpenTicket={address.openTicket}
+      onCategory={chooseCategory}
     />
   );
 }

@@ -8,6 +8,7 @@ import {
   clampIndex,
   filterKey,
   missingBatches,
+  unloadedBatches,
   type TicketDeck,
   type TicketFilter,
 } from "@/utills/helpers/ticketDeck";
@@ -47,11 +48,35 @@ function loadBatch(
 
 const nothingOnServer = () => undefined;
 
-/** The tickets of one choice, loaded in batches around the ticket at `wantedIndex`. */
-export function useTicketDeck(filter: TicketFilter, wantedIndex: number) {
+const keyOf = (lang: string, filter: TicketFilter) =>
+  `${lang}:${filterKey(filter)}`;
+
+/** Loads the tickets around `index` before their screen opens. */
+export function loadTicketsAhead(
+  filter: TicketFilter,
+  index: number,
+  lang: string,
+) {
+  const deckKey = keyOf(lang, filter);
+  for (const batch of missingBatches(decks.get(deckKey), index)) {
+    loadBatch(deckKey, filter, batch, lang).catch(() => {
+      // The screen itself asks again and says so when it fails.
+    });
+  }
+}
+
+/**
+ * The tickets of one choice, loaded in batches around the ticket at `wantedIndex`, or with `isWhole` all of them (then
+ * „ready“ means every ticket is there).
+ */
+export function useTicketDeck(
+  filter: TicketFilter,
+  wantedIndex: number,
+  isWhole = false,
+) {
   const lang = useLocale();
   const { categoryId, subjectId } = filter;
-  const deckKey = `${lang}:${filterKey(filter)}`;
+  const deckKey = keyOf(lang, filter);
   const deck = useSyncExternalStore(
     subscribe,
     () => decks.get(deckKey),
@@ -64,7 +89,11 @@ export function useTicketDeck(filter: TicketFilter, wantedIndex: number) {
 
   useEffect(() => {
     let stale = false;
-    for (const batch of missingBatches(decks.get(deckKey), index)) {
+    const loaded = decks.get(deckKey);
+    const missing = isWhole
+      ? unloadedBatches(loaded)
+      : missingBatches(loaded, index);
+    for (const batch of missing) {
       loadBatch(deckKey, { categoryId, subjectId }, batch, lang).then(
         () => !stale && setHasFailed(false),
         () => !stale && setHasFailed(true),
@@ -74,10 +103,12 @@ export function useTicketDeck(filter: TicketFilter, wantedIndex: number) {
       stale = true;
     };
     // `total`: with the first batch the neighbours are known, so they are looked at once more.
-  }, [deckKey, categoryId, subjectId, lang, index, total, attempt]);
+  }, [deckKey, categoryId, subjectId, lang, index, isWhole, total, attempt]);
 
   const ticket = deck?.tickets[index];
-  const status = deckStatus(!!ticket, missingBatches(deck, index), hasFailed);
+  const missing = isWhole ? unloadedBatches(deck) : missingBatches(deck, index);
+  const hasAll = !!ticket && (!isWhole || missing.length === 0);
+  const status = deckStatus(hasAll, missing, hasFailed);
 
   return {
     index,
@@ -93,11 +124,11 @@ export function useTicketDeck(filter: TicketFilter, wantedIndex: number) {
 }
 
 function deckStatus(
-  hasTicket: boolean,
+  hasTickets: boolean,
   missing: number[],
   hasFailed: boolean,
 ): TicketStatus {
-  if (hasTicket) return "ready";
+  if (hasTickets) return "ready";
   if (missing.length === 0) return "empty";
   return hasFailed ? "failed" : "loading";
 }

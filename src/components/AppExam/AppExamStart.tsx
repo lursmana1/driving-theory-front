@@ -15,7 +15,7 @@ import { examCtaPillBase } from "@/layoutComponents/Header/headerStyles";
 import { examHref, type ExamTopics } from "@/utills/helpers/examTopics";
 import { useExamAhead } from "@/utills/helpers/hooks/exam/useExamAhead";
 import { useSavedTickets } from "@/utills/helpers/hooks/useSavedTickets";
-import { withPlace } from "@/utills/helpers/ticketDeck";
+import { withCategory } from "@/utills/helpers/ticketDeck";
 import { AppExamTopicsRow } from "./AppExamTopicsRow";
 
 /** A road with everything on it: arrows, a car, a sign. */
@@ -29,8 +29,7 @@ export default function AppExamStart() {
 
   const { categoryId } = saved.filter;
   // The learner has one category in the whole app: the tickets go on with it too.
-  const chooseCategory = (next: number) =>
-    save(withPlace(saved, { categoryId: next, subjectId: null }));
+  const chooseCategory = (next: number) => save(withCategory(saved, next));
 
   return (
     <AppScreen title={title}>

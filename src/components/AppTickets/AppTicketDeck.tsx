@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AdSlot } from "@/components/AdSlot/AdSlot";
+import { AppStepBar } from "@/components/AppParts/AppStepBar";
 import ExamImagePreloader from "@/components/ExamQuiz/ExamImagePreloader";
 import ExamQuestionPane from "@/components/ExamQuiz/ExamQuestionPane";
 import { ADS_ENABLED } from "@/CONSTS/features";
+import { getSubjectName } from "@/CONSTS/subjects";
 import { runningSponsor, slotSponsor } from "@/utills/helpers/adSlots";
 import {
+  isPastEnd,
   nextPlace,
   previousPlace,
   type DeckPlace,
@@ -15,26 +18,31 @@ import {
 } from "@/utills/helpers/ticketDeck";
 import { useTicketDeck } from "@/utills/helpers/hooks/useTicketDeck";
 import { AppTicket } from "./AppTicket";
-import { AppStepBar } from "@/components/AppParts/AppStepBar";
 import { AppTicketsMessage } from "./AppTicketsMessage";
 import { AppTicketsScreen } from "./AppTicketsScreen";
+import { AppTopicEnd } from "./AppTopicEnd";
 
 type AppTicketDeckProps = {
   filter: TicketFilter;
-  /** Where the learner stopped. */
+  /** Where the learner stopped; one past the last ticket is the end of the topic. */
   savedIndex: number;
   onMove: (index: number) => void;
-  onChoose: (filter: TicketFilter) => void;
+  /** Another topic. */
+  onOpenTickets: (filter: TicketFilter) => void;
+  /** Back to the topics. */
+  onLeave: () => void;
 };
 
-/** All tickets of one choice, one per screen. Key it by the choice. */
+/** The tickets of one topic or of all of them, one per screen, then the topic's result. Key it by the choice. */
 export function AppTicketDeck({
   filter,
   savedIndex,
   onMove,
-  onChoose,
+  onOpenTickets,
+  onLeave,
 }: AppTicketDeckProps) {
-  const t = useTranslations("AppTickets");
+  const locale = useLocale();
+  const allTopics = useTranslations("Tickets")("allSubjects");
   const [onPartner, setOnPartner] = useState(false);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [pickedById, setPickedById] = useState<Record<string, string>>({});
@@ -43,23 +51,46 @@ export function AppTicketDeck({
     savedIndex,
   );
 
+  const { categoryId, subjectId } = filter;
+  const title =
+    subjectId == null ? allTopics : getSubjectName(subjectId, locale);
   const hasPartner =
     ADS_ENABLED && !!runningSponsor(slotSponsor({ slot: "tickets" }));
   const place = { index, onPartner };
-  const next = nextPlace(place, total ?? 0, hasPartner);
   const previous = previousPlace(place, hasPartner);
 
-  /** What a tap or a swipe to that side does; nothing at the ends of the list. */
-  const moveTo = (target: DeckPlace | null, side: "next" | "prev") =>
-    target
-      ? () => {
-          setDirection(side);
-          setOnPartner(target.onPartner);
-          onMove(target.index);
-        }
-      : undefined;
-  const goNext = moveTo(next, "next");
-  const goPrevious = moveTo(previous, "prev");
+  const moveTo = (target: DeckPlace, side: "next" | "prev") => {
+    setDirection(side);
+    setOnPartner(target.onPartner);
+    onMove(target.index);
+  };
+  const startOver = () => {
+    setPickedById({});
+    moveTo({ index: 0, onPartner: false }, "next");
+  };
+  const goPrevious = previous ? () => moveTo(previous, "prev") : undefined;
+  const goNext = () => {
+    const next = nextPlace(place, total ?? 0, hasPartner);
+    if (subjectId != null || !isPastEnd(next.index, total ?? 0)) {
+      moveTo(next, "next");
+      return;
+    }
+    // Hundreds of tickets of all topics have no result of their own: the list of topics shows it.
+    onMove(0);
+    onLeave();
+  };
+
+  if (subjectId != null && isPastEnd(savedIndex, total ?? 0)) {
+    return (
+      <AppTopicEnd
+        categoryId={categoryId}
+        topic={{ id: subjectId, name: title }}
+        onOpenTickets={onOpenTickets}
+        onStartOver={startOver}
+        onLeave={onLeave}
+      />
+    );
+  }
 
   const renderBody = () => {
     if (status !== "ready" || !ticket) {
@@ -105,10 +136,9 @@ export function AppTicketDeck({
 
   return (
     <AppTicketsScreen
-      title={total ? t("counter", { number: index + 1, total }) : ""}
-      progress={total ? (index + 1) / total : 0}
-      filter={filter}
-      onChoose={onChoose}
+      title={title}
+      place={total ? { number: index + 1, total } : undefined}
+      onLeave={onLeave}
     >
       {renderBody()}
       <ExamImagePreloader

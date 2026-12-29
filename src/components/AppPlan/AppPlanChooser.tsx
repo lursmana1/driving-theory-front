@@ -20,7 +20,7 @@ import {
   useStudyPlan,
   type StudyPlanChoice,
 } from "@/utills/helpers/hooks/useStudyPlan";
-import { withPlace } from "@/utills/helpers/ticketDeck";
+import { withCategory } from "@/utills/helpers/ticketDeck";
 import { AppPlanFrame } from "./AppPlanFrame";
 import { AppPlanLength } from "./AppPlanLength";
 
@@ -49,8 +49,7 @@ export function AppPlanChooser({ onStart }: AppPlanChooserProps) {
   const preview = request.latest;
   const canStart = request.data != null && askedDays === days;
   // The learner has one category in the whole app: the tickets and the exam go on with it too.
-  const chooseCategory = (next: number) =>
-    save(withPlace(saved, { categoryId: next, subjectId: null }));
+  const chooseCategory = (next: number) => save(withCategory(saved, next));
   const start = () => {
     if (!request.data) return;
     const { dayCount, startDay, examDay } = request.data;

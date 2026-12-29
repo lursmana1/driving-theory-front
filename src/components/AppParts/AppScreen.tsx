@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LineIcon } from "@/components/Icon/LineIcon";
+import { LineIcon, type LineIconName } from "@/components/Icon/LineIcon";
 
 type AppScreenProps = {
   /** The screen's name for screen readers. */
@@ -35,10 +35,23 @@ export function AppScreenTop({ children }: { children: ReactNode }) {
   );
 }
 
-type AppCloseButtonProps = { label: string; onClick: () => void };
+type AppTopButtonProps = { label: string; onClick: () => void };
 
 /** The ✕ at the start of the top row. */
-export function AppCloseButton({ label, onClick }: AppCloseButtonProps) {
+export function AppCloseButton(props: AppTopButtonProps) {
+  return <TopButton icon="x" {...props} />;
+}
+
+/** The ← at the start of the top row: back to the list this screen came from. */
+export function AppBackButton(props: AppTopButtonProps) {
+  return <TopButton icon="arrowLeft" {...props} />;
+}
+
+function TopButton({
+  icon,
+  label,
+  onClick,
+}: AppTopButtonProps & { icon: LineIconName }) {
   return (
     <button
       type="button"
@@ -46,7 +59,7 @@ export function AppCloseButton({ label, onClick }: AppCloseButtonProps) {
       aria-label={label}
       className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center"
     >
-      <LineIcon name="x" className="h-5.5 w-5.5" />
+      <LineIcon name={icon} className="h-5.5 w-5.5" />
     </button>
   );
 }

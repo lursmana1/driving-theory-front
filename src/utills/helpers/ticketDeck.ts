@@ -1,6 +1,7 @@
 import { DEFAULT_CATEGORY_ID, isValidCategoryId } from "@/CONSTS/categories";
 import { isKnownSubjectId } from "@/CONSTS/subjects";
 import type { ExamQuestion } from "@/lib/types/exam";
+import { nextOpenTopic, type TopicProgress } from "./ticketAnswers";
 
 /** The tickets the learner goes through in the app: one category, and one topic of it or all of them (`null`). */
 export type TicketFilter = { categoryId: number; subjectId: number | null };
@@ -12,7 +13,7 @@ export type TicketDeck = {
   batches: readonly number[];
 };
 
-/** A ticket, or the partner card that comes after it. */
+/** A ticket, or the partner card that comes after it. One past the last ticket is the end of the list. */
 export type DeckPlace = { index: number; onPartner: boolean };
 
 /** Kept on the phone: the last choice and the last ticket of every choice (by `filterKey`). */
@@ -55,6 +56,15 @@ export function missingBatches(
   return [...new Set(nearby.map(batchOf))].filter((b) => !loaded.includes(b));
 }
 
+/** All batches of the list that are not there yet. */
+export function unloadedBatches(deck: TicketDeck | undefined): number[] {
+  if (!deck) return [1];
+  const count = Math.ceil(deck.total / DECK_BATCH_SIZE);
+  return Array.from({ length: count }, (_, i) => i + 1).filter(
+    (batch) => !deck.batches.includes(batch),
+  );
+}
+
 /** The deck with one more batch in it. */
 export function addBatch(
   deck: TicketDeck | undefined,
@@ -75,14 +85,18 @@ export function addBatch(
 const partnerFollows = (index: number, hasPartner: boolean) =>
   hasPartner && (index + 1) % DECK_PARTNER_EVERY === 0;
 
-/** Where „next“ leads; null on the last ticket. */
+/** The learner has been through the whole list. */
+export const isPastEnd = (index: number, total: number) =>
+  total > 0 && index >= total;
+
+/** Where „next“ leads: after the last ticket, to the end of the list. */
 export function nextPlace(
   { index, onPartner }: DeckPlace,
   total: number,
   hasPartner: boolean,
-): DeckPlace | null {
-  if (index >= total - 1) return null;
-  if (!onPartner && partnerFollows(index, hasPartner)) {
+): DeckPlace {
+  const isLast = index >= total - 1;
+  if (!isLast && !onPartner && partnerFollows(index, hasPartner)) {
     return { index, onPartner: true };
   }
   return { index: index + 1, onPartner: false };
@@ -142,13 +156,12 @@ export function parseSavedTickets(raw: string | null): SavedTickets {
   }
 }
 
-/** Makes `filter` the current choice; with `index` also remembers the ticket. */
+/** The learner is at the ticket `index` of these tickets. */
 export function withPlace(
   saved: SavedTickets,
   filter: TicketFilter,
-  index?: number,
+  index: number,
 ): SavedTickets {
-  if (index == null) return { ...saved, filter };
   return {
     ...saved,
     filter,
@@ -156,26 +169,72 @@ export function withPlace(
   };
 }
 
+/** Another category for the whole app; the same one again keeps the topic the learner is in. */
+export function withCategory(
+  saved: SavedTickets,
+  categoryId: number,
+): SavedTickets {
+  if (saved.filter.categoryId === categoryId) return saved;
+  return { ...saved, filter: { categoryId, subjectId: null } };
+}
+
+/**
+ * Where „continue“ leads: the list the learner was in, or after its end the next topic with something left. Null when
+ * there is nothing to go on with: nothing opened yet in this category, or every topic is done.
+ */
+export function continueFilter(
+  { filter, places }: SavedTickets,
+  categoryId: number,
+  topics: readonly TopicProgress[],
+): TicketFilter | null {
+  const place = places[filterKey(filter)];
+  if (filter.categoryId !== categoryId || place == null) return null;
+  const total = topics.find(({ id }) => id === filter.subjectId)?.total;
+  if (filter.subjectId == null || total == null || !isPastEnd(place, total)) {
+    return filter;
+  }
+  const next = nextOpenTopic(topics, filter.subjectId);
+  return next && { categoryId, subjectId: next.id };
+}
+
 export type TicketLink = {
   /** One ticket on its own (a search by number, a link from the profile or the plan). */
   questionId: string | null;
-  /** A choice that wins over the saved one. */
+  /** The list of topics of a certain category instead of the learner's own. */
+  categoryId: number | null;
+  /** One topic or all of them, opened right away. */
   filter: TicketFilter | null;
 };
 
 const toNumber = (value: string | null) =>
   value && /^\d+$/.test(value) ? Number(value) : null;
 
-/** What the address of the app's tickets screen asks for (built by `appPathFor`). */
+/** `?subjects=` for all topics. */
+const ALL_TOPICS = "all";
+
+/** The query of the app's tickets screen that opens these tickets; read back by `readTicketLink`. */
+export function ticketListQuery({
+  categoryId,
+  subjectId,
+}: TicketFilter): Record<string, string> {
+  return {
+    category: String(categoryId),
+    subjects: subjectId == null ? ALL_TOPICS : String(subjectId),
+  };
+}
+
+/** What the address of the app's tickets screen asks for (built by `appPathFor` and `ticketListQuery`). */
 export function readTicketLink(
   params: Pick<URLSearchParams, "get">,
 ): TicketLink {
   const questionId = toNumber(params.get("questionId"));
+  const subjects = params.get("subjects");
+  const filter = toFilter(toNumber(params.get("category")), toNumber(subjects));
+  // Several topics or an unknown one: the list, to choose from.
+  const opensTickets = subjects === ALL_TOPICS || filter?.subjectId != null;
   return {
     questionId: questionId == null ? null : String(questionId),
-    filter: toFilter(
-      toNumber(params.get("category")),
-      toNumber(params.get("subjects")),
-    ),
+    categoryId: filter?.categoryId ?? null,
+    filter: opensTickets ? filter : null,
   };
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import { useSearchParams } from "next/navigation";
+import { useAddressEntry } from "./useAddressEntry";
 
 /** Query key of the open step on `/plan/day/[n]`: a step index or `mistakes`. */
 export const PLAN_STEP_QUERY = "step";
@@ -27,43 +28,19 @@ function urlWith(step: Exclude<PlanStepParam, null> | null): URL {
   return url;
 }
 
-/**
- * The day's open step lives in the URL (`?step=2`), so the phone's Back
- * (Android button, iOS swipe) closes the step instead of leaving the day,
- * and a refresh reopens it. Native `history` calls: Next keeps
- * `useSearchParams` in sync without a server round trip.
- */
+/** The day's open step lives in the URL (`?step=2`): see `useAddressEntry`. */
 export function usePlanStepParam() {
   const params = useSearchParams();
   const active = parseStep(new URLSearchParams(params.toString()));
-  /** Whether this page pushed the step entry (then closing = Back). */
-  const pushed = useRef(false);
-
-  const open = useCallback(
-    (step: Exclude<PlanStepParam, null>) => {
-      const url = urlWith(step);
-      // Step to step (test → mistakes round) replaces: one Back still
-      // returns to the day.
-      if (active == null) {
-        window.history.pushState(null, "", url);
-        pushed.current = true;
-      } else {
-        window.history.replaceState(null, "", url);
-      }
-    },
-    [active],
+  const { open: openEntry, close: closeEntry } = useAddressEntry(
+    active != null,
   );
 
-  const close = useCallback(() => {
-    if (pushed.current) {
-      pushed.current = false;
-      window.history.back();
-      return;
-    }
-    // Opened from a link (`?step=` / `?fix=1`): drop the param in place, so
-    // Back still goes to the page the user came from.
-    window.history.replaceState(null, "", urlWith(null));
-  }, []);
+  const open = useCallback(
+    (step: Exclude<PlanStepParam, null>) => openEntry(urlWith(step)),
+    [openEntry],
+  );
+  const close = useCallback(() => closeEntry(urlWith(null)), [closeEntry]);
 
   return { active, open, close };
 }
