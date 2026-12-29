@@ -48,7 +48,7 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
     : groupSigns.filter((s) => !s.wide).slice(0, 6);
 
   return (
-    <div className="bg-canvas">
+    <div className="bg-canvas installed:animate-app-page">
       <JsonLd
         data={breadcrumbJsonLd(locale, [
           { name: tHeader("navHome"), href: "/" },
@@ -72,7 +72,8 @@ export default async function SignsIndexView({ locale, groupId }: SignsIndexView
         })}
       />
 
-      <section className="relative overflow-hidden bg-stage text-stage-fg">
+      {/* The app opens right on the signs; its screen readers still get the heading. */}
+      <section className="relative overflow-hidden bg-stage text-stage-fg installed:sr-only">
         <div className="section grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2">
           <div className="flex flex-col gap-5">
             {isHome ? (

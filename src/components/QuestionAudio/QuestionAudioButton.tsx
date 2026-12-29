@@ -118,7 +118,7 @@ export function QuestionAudioButton({
         ? createPortal(
             <div
               role="status"
-              className="fixed inset-x-4 bottom-6 z-110 mx-auto max-w-sm rounded-card bg-fg px-4 py-3 text-center pointer-events-none text-sm font-medium text-canvas shadow-overlay sm:bottom-8"
+              className="fixed inset-x-4 bottom-6 z-110 mx-auto mb-(--app-tab-bar) max-w-sm rounded-card bg-fg px-4 py-3 text-center pointer-events-none text-sm font-medium text-canvas shadow-overlay sm:bottom-8"
             >
               {t("audioFailed")}
             </div>,

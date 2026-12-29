@@ -68,14 +68,16 @@ export default async function SubjectPickerPage({
   }
 
   return (
-    <div className="section flex flex-col gap-5 bg-surface-muted pt-6 pb-28 sm:gap-6 sm:pt-8 md:pb-8">
+    <div className="section flex flex-col gap-5 bg-surface-muted pt-6 pb-28 installed:animate-app-page installed:pt-4 sm:gap-6 sm:pt-8 md:pb-8">
       {/* pb-28 on phones: room for the fixed start bar, at the page end (not between the card and the banner). */}
       <StatsRefreshListener />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold text-fg sm:text-3xl">
           {t("heading")}
         </h1>
-        <p className="text-sm text-fg-muted sm:text-base">{t("intro")}</p>
+        <p className="text-sm text-fg-muted installed:hidden sm:text-base">
+          {t("intro")}
+        </p>
       </header>
       <CategoryPickerBar
         categories={categories}

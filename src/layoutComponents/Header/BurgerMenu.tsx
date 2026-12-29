@@ -4,6 +4,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { navLinks } from "@/CONSTS/navLinks";
 import { moreInfoLinks } from "@/CONSTS/moreInfoLinks";
+import { isActivePath } from "@/utills/helpers/pathMatch";
 
 import { useUser } from "@/contexts/UserContext";
 import { InstallAppItem } from "@/components/Pwa/InstallAppItem";
@@ -24,12 +25,6 @@ import {
 
 /** The phone menu leaves out links marked `showInBurger: false` (it would start scrolling on small phones). */
 const burgerMoreLinks = moreInfoLinks.filter((link) => link.showInBurger);
-
-function isActivePath(pathname: string, href: string) {
-  const base = href.replace(/\/\d+$/, "");
-  if (base === "/") return pathname === "/";
-  return pathname === base || pathname.startsWith(`${base}/`);
-}
 
 export default function BurgerMenu() {
   const user = useUser();
@@ -70,7 +65,7 @@ export default function BurgerMenu() {
         aria-expanded={menuOpen}
         aria-controls="mobile-menu"
         aria-label={menuOpen ? tHeader("closeMenu") : tHeader("openMenu")}
-        className={`relative z-60 flex h-11 w-11 shrink-0 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control transition-colors hover:bg-fg/5 lg:hidden`}
+        className={`relative z-60 flex h-11 w-11 shrink-0 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control transition-colors hover:bg-fg/5 installed:hidden lg:hidden`}
       >
         <span
           className={`block h-0.5 w-6 rounded-full transition-all duration-200 bg-fg ${menuOpen ? "translate-y-2 rotate-45" : ""}`}

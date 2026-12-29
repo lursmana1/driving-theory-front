@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { moreInfoLinks } from "@/CONSTS/moreInfoLinks";
+import { isUnderPath } from "@/utills/helpers/pathMatch";
 import {
   headerMenuItem,
   headerMenuPanel,
   headerNavLink,
   headerNavLinkActive,
 } from "./headerStyles";
-
-function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 /**
  * Desktop "More" menu: a short trigger so the main row fits on small laptops,
@@ -28,7 +25,7 @@ export default function HeaderMoreInfo() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   /** How the last press started: a mouse already opened the menu on hover. */
   const pressType = useRef<string>("");
-  const current = moreInfoLinks.some((l) => isActive(pathname, l.href));
+  const current = moreInfoLinks.some((l) => isUnderPath(pathname, l.href));
 
   useEffect(() => {
     if (!open) return;
@@ -107,7 +104,7 @@ export default function HeaderMoreInfo() {
           {/* Hover bridge over the gap, so the panel doesn't close on the way down. */}
           <div className="absolute inset-x-0 -top-2 h-2" aria-hidden />
           {moreInfoLinks.map((link) => {
-            const active = isActive(pathname, link.href);
+            const active = isUnderPath(pathname, link.href);
             return (
               <Link
                 key={link.href}

@@ -49,7 +49,7 @@ export default async function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line bg-surface text-fg">
+    <footer className="border-t border-line bg-surface text-fg installed:hidden">
       <div className="section grid gap-6 py-8 sm:grid-cols-3 sm:gap-10 sm:py-12">
         <div>
           <div className="flex items-center gap-2.5">

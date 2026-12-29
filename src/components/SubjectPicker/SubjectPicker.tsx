@@ -66,7 +66,7 @@ export default function SubjectPicker({
         />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-(--app-tab-bar) z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar backdrop-blur md:hidden">
         <p className="mb-2 text-center text-xs text-fg-subtle">
           {t("selectedCount", { selected: selected.length, total: allIds.length })}
         </p>
