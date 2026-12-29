@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { DEFAULT_CATEGORY_ID } from "@/CONSTS/categories";
 import { Link } from "@/i18n/navigation";
+import { APP_TICKETS_HREF } from "@/utills/helpers/appMode";
 import { AppHomePlan } from "./AppHomePlan";
 import { ExamPicture, SignsPicture, TicketPicture } from "./AppHomePictures";
 
@@ -25,7 +25,7 @@ export default async function AppHome() {
         picture={<ExamPicture />}
       />
       <AppHomeRow
-        href={`/tickets/${DEFAULT_CATEGORY_ID}`}
+        href={APP_TICKETS_HREF}
         title={tHeader("navTickets")}
         text={tApp("ticketsText")}
         picture={<TicketPicture />}

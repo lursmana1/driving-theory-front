@@ -1,20 +1,7 @@
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
-import { pickClientMessages } from "@/i18n/clientMessages";
+import type { ReactNode } from "react";
+import { ExtraMessages } from "@/i18n/ExtraMessages";
 
 /** The study plan's client components also need the `StudyPlan` namespace. */
-export default async function PlanLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
-  return (
-    <NextIntlClientProvider
-      locale={locale}
-      messages={pickClientMessages(messages, ["StudyPlan"])}
-    >
-      {children}
-    </NextIntlClientProvider>
-  );
+export default function PlanLayout({ children }: { children: ReactNode }) {
+  return <ExtraMessages namespaces={["StudyPlan"]}>{children}</ExtraMessages>;
 }

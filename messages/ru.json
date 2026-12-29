@@ -25,6 +25,27 @@
     "examText": "Настоящий формат для твоей категории.",
     "ticketsText": "Все билеты по темам, с объяснениями и аудио."
   },
+  "AppTickets": {
+    "choose": "Выбор билетов",
+    "category": "Категория",
+    "ticketNumber": "Номер билета",
+    "numberExample": "напр. 310",
+    "showTickets": "{count, plural, one {Показать # билет} few {Показать # билета} many {Показать # билетов} other {Показать # билета}}",
+    "showAnyTickets": "Показать билеты",
+    "openTicket": "Билет #{id}",
+    "counter": "{number} / {total}",
+    "explanation": "Объяснение",
+    "right": "Верно",
+    "wrong": "Неверно",
+    "rightAnswer": "Правильный ответ: {key}. {text}",
+    "next": "Дальше",
+    "previous": "Назад",
+    "close": "Закрыть",
+    "wholePhoto": "Фото целиком",
+    "empty": "Билет не найден. Выбери другой.",
+    "failed": "Билет не загрузился. Проверь связь и попробуй снова.",
+    "retry": "Попробовать снова"
+  },
   "Home": {
     "heroTitleLine1": "Билеты ПДД",
     "heroOfficialName": "Билеты на водительские права {year}",

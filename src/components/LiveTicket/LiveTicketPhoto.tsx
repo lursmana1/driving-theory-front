@@ -19,8 +19,28 @@ type LiveTicketPhotoProps = {
   answered: boolean;
   /** Offer it before the answer too (the button says that it shows the answer); else it is locked until then. */
   early: boolean;
+  /** The app: the button lies on the empty dark strip at the photo's bottom edge instead of taking a row of its own. */
+  onStrip?: boolean;
   /** The ticket photo; it stays mounted under the animation and keeps the size. */
   children: ReactNode;
+};
+
+/** Where the button is and how it looks before and after the answer. */
+const BUTTON_CLASS = {
+  underPhoto: {
+    place:
+      "mt-2 mb-3 min-h-11 w-full rounded-control px-4 py-2 text-sm font-semibold",
+    before:
+      "border border-stage-line text-stage-fg enabled:hover:bg-stage-hover",
+    after: "bg-accent text-on-accent hover:bg-accent-strong",
+  },
+  // The strip is 25 px high on a phone: the invisible part makes it a 44 px target.
+  onStrip: {
+    place:
+      "absolute inset-x-0 bottom-0 h-[7cqw] text-xs font-semibold after:absolute after:inset-x-0 after:-top-5 after:bottom-0",
+    before: "text-on-hero",
+    after: "bg-accent text-on-accent",
+  },
 };
 
 /** The ticket photo, plus "see it in motion" on tickets that have a scene. */
@@ -28,6 +48,7 @@ export function LiveTicketPhoto({
   questionId,
   answered,
   early,
+  onStrip = false,
   children,
 }: LiveTicketPhotoProps) {
   const t = useTranslations("Tickets");
@@ -50,6 +71,7 @@ export function LiveTicketPhoto({
   if (!load) return children;
   const unlocked = answered || early;
   const label = answered ? "liveShow" : early ? "liveShowEarly" : "liveLocked";
+  const button = BUTTON_CLASS[onStrip ? "onStrip" : "underPhoto"];
 
   const open = async () => {
     setStatus("loading");
@@ -84,11 +106,7 @@ export function LiveTicketPhoto({
           type="button"
           onClick={open}
           disabled={!unlocked || status === "loading"}
-          className={`mt-2 mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-4 py-2 font-georgian text-sm font-semibold transition disabled:opacity-70 ${
-            answered
-              ? "bg-accent text-on-accent hover:bg-accent-strong"
-              : "border border-stage-line text-stage-fg enabled:hover:bg-stage-hover"
-          }`}
+          className={`flex items-center justify-center gap-2 font-georgian transition disabled:opacity-70 ${button.place} ${answered ? button.after : button.before}`}
         >
           <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0 fill-current">
             <path d="M7 4.5v15l12-7.5z" />

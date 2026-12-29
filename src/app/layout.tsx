@@ -94,9 +94,11 @@ export default async function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <Script id="app-no-translate" strategy="beforeInteractive">
-          {NO_TRANSLATE_IN_APP_SCRIPT}
-        </Script>
+        {/* A plain script on purpose: next/script waits for Next's own code, and by then Chrome has often
+            offered the translation already (7 of 12 loads on a phone). It only has to run on a full page load. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: NO_TRANSLATE_IN_APP_SCRIPT }}
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${notoSansGeorgian.variable} antialiased`}

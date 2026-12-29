@@ -30,6 +30,8 @@ type Place = { left: number; top: number; arrowLeft: number; below: boolean };
 export default function Popover({ trigger, content, children, buttonClassName = "", buttonLabel }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
+  /** An open `<dialog>` covers the page and makes it unusable: from inside one the card opens there too. */
+  const [host, setHost] = useState<Element | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -41,6 +43,11 @@ export default function Popover({ trigger, content, children, buttonClassName = 
     closeTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
   };
   useEffect(() => cancelClose, []);
+  const show = () => {
+    cancelClose();
+    setHost(buttonRef.current?.closest("dialog") ?? document.body);
+    setOpen(true);
+  };
 
   const position = useCallback(() => {
     const button = buttonRef.current;
@@ -100,9 +107,7 @@ export default function Popover({ trigger, content, children, buttonClassName = 
   const hoverHandlers = hover
     ? {
         onPointerEnter: (e: React.PointerEvent) => {
-          if (e.pointerType !== "mouse") return;
-          cancelClose();
-          setOpen(true);
+          if (e.pointerType === "mouse") show();
         },
         onPointerLeave: (e: React.PointerEvent) => {
           if (e.pointerType === "mouse") closeSoon();
@@ -119,16 +124,16 @@ export default function Popover({ trigger, content, children, buttonClassName = 
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => {
-          cancelClose();
           // hover mode: a click (or Enter) opens and keeps it open; click mode toggles
-          setOpen((o) => (hover ? true : !o));
+          if (open && !hover) setOpen(false);
+          else show();
         }}
         className={buttonClassName}
         {...hoverHandlers}
       >
         {children}
       </button>
-      {open
+      {open && host
         ? createPortal(
             <div
               ref={panelRef}
@@ -152,7 +157,7 @@ export default function Popover({ trigger, content, children, buttonClassName = 
                 }`}
               />
             </div>,
-            document.body,
+            host,
           )
         : null}
     </>

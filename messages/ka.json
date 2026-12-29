@@ -25,6 +25,27 @@
     "examText": "ნამდვილი ფორმატი შენი კატეგორიისთვის.",
     "ticketsText": "ყველა ბილეთი თემების მიხედვით, ახსნითა და აუდიოთი."
   },
+  "AppTickets": {
+    "choose": "ბილეთების არჩევა",
+    "category": "კატეგორია",
+    "ticketNumber": "ბილეთის ნომერი",
+    "numberExample": "მაგ. 310",
+    "showTickets": "{count} ბილეთის ნახვა",
+    "showAnyTickets": "ბილეთების ნახვა",
+    "openTicket": "ბილეთი #{id}",
+    "counter": "{number} / {total}",
+    "explanation": "ახსნა",
+    "right": "სწორია",
+    "wrong": "არასწორია",
+    "rightAnswer": "სწორი პასუხი: {key}. {text}",
+    "next": "შემდეგი",
+    "previous": "წინა",
+    "close": "დახურვა",
+    "wholePhoto": "მთლიანი ფოტო",
+    "empty": "ბილეთი ვერ მოიძებნა. აირჩიე სხვა.",
+    "failed": "ბილეთი ვერ ჩაიტვირთა. შეამოწმე კავშირი და სცადე თავიდან.",
+    "retry": "თავიდან ცდა"
+  },
   "Home": {
     "heroTitleLine1": "პრავის ბილეთები",
     "heroOfficialName": "მართვის მოწმობის ბილეთები {year}",
