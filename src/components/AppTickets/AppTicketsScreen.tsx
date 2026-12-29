@@ -1,105 +1,57 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { AppScreen, AppScreenTop } from "@/components/AppParts/AppScreen";
-import { LineIcon } from "@/components/Icon/LineIcon";
-import BottomSheet from "@/components/ui/BottomSheet";
-import { getCategoryById } from "@/CONSTS/categories";
-import { getSubjectName } from "@/CONSTS/subjects";
-import { useRouter } from "@/i18n/navigation";
-import HeaderLogo from "@/layoutComponents/Header/HeaderLogo";
-import { APP_TICKETS_HREF } from "@/utills/helpers/appMode";
-import type { TicketFilter } from "@/utills/helpers/ticketDeck";
-import { AppTicketsChooser } from "./AppTicketsChooser";
+import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import {
+  AppBackButton,
+  AppScreen,
+  AppScreenTop,
+} from "@/components/AppParts/AppScreen";
 
 type AppTicketsScreenProps = {
-  /** „12 / 898“, or the number of a single ticket. */
+  /** The topic, or the number of a single ticket. */
   title: string;
-  /** How far in the list, 0–1; left out for a single ticket. */
-  progress?: number;
-  filter: TicketFilter;
-  onChoose: (filter: TicketFilter) => void;
+  /** How far in the list; left out for a single ticket. */
+  place?: { number: number; total: number };
+  onLeave: () => void;
   /** The ticket and the row under it. */
   children: ReactNode;
 };
 
-/** The frame of the app's tickets: one screen tall, a slim top row instead of the website's header. */
+/** The frame of the app's tickets, over the whole screen: back to the topics, what is open, how far. */
 export function AppTicketsScreen({
   title,
-  progress = 0,
-  filter,
-  onChoose,
+  place,
+  onLeave,
   children,
 }: AppTicketsScreenProps) {
   const t = useTranslations("AppTickets");
-  const tTickets = useTranslations("Tickets");
-  const tHeader = useTranslations("Header");
-  const locale = useLocale();
-  const router = useRouter();
-  /** `visit` counts the openings: each one starts from the choice in use, not from an abandoned one. */
-  const [chooser, setChooser] = useState({ open: false, visit: 0 });
-
-  const topic =
-    filter.subjectId == null
-      ? tTickets("allSubjects")
-      : getSubjectName(filter.subjectId, locale);
-  const choice = `${getCategoryById(filter.categoryId)?.name} · ${topic}`;
-
-  const openChooser = () =>
-    setChooser(({ visit }) => ({ open: true, visit: visit + 1 }));
-  const closeChooser = () =>
-    setChooser(({ visit }) => ({ open: false, visit }));
-
-  const choose = (next: TicketFilter) => {
-    closeChooser();
-    onChoose(next);
-  };
-  const openTicket = (questionId: string) => {
-    closeChooser();
-    router.push(`${APP_TICKETS_HREF}?questionId=${questionId}`);
-  };
-
+  const topicsLabel = useTranslations("Tickets")("subjects");
   return (
-    <AppScreen title={tHeader("navTickets")}>
+    <AppScreen title={title} fullScreen>
       <AppScreenTop>
-        <HeaderLogo />
-        <p className="shrink-0 text-lg font-bold tabular-nums">{title}</p>
-        <button
-          type="button"
-          onClick={openChooser}
-          aria-haspopup="dialog"
-          className="ml-auto flex h-11 min-w-0 items-center gap-1 text-sm font-semibold text-accent"
+        <AppBackButton label={topicsLabel} onClick={onLeave} />
+        <p
+          aria-hidden
+          className="-ml-2 line-clamp-2 min-w-0 flex-1 text-body leading-tight font-bold"
         >
-          <span className="truncate">{choice}</span>
-          <LineIcon name="chevronDown" className="h-4 w-4 shrink-0" />
-        </button>
+          {title}
+        </p>
+        {place && (
+          <p className="shrink-0 font-bold tabular-nums">
+            {t("counter", place)}
+          </p>
+        )}
       </AppScreenTop>
       <div className="h-0.75 shrink-0 bg-line" aria-hidden>
         <div
           className="h-full origin-left bg-accent transition-transform duration-200 motion-reduce:transition-none"
-          style={{ transform: `scaleX(${progress})` }}
+          style={{
+            transform: `scaleX(${place ? place.number / place.total : 0})`,
+          }}
         />
       </div>
-
       {children}
-
-      <BottomSheet
-        open={chooser.open}
-        onClose={closeChooser}
-        label={t("choose")}
-        closeLabel={t("close")}
-        dimmed
-      >
-        {chooser.visit > 0 && (
-          <AppTicketsChooser
-            key={chooser.visit}
-            filter={filter}
-            onChoose={choose}
-            onOpenTicket={openTicket}
-          />
-        )}
-      </BottomSheet>
     </AppScreen>
   );
 }

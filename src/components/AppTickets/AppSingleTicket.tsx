@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { TicketFilter } from "@/utills/helpers/ticketDeck";
 import { useTicketByNumber } from "@/utills/helpers/hooks/useTicketByNumber";
 import { AppTicket } from "./AppTicket";
 import { AppTicketsMessage } from "./AppTicketsMessage";
@@ -9,19 +8,12 @@ import { AppTicketsScreen } from "./AppTicketsScreen";
 
 type AppSingleTicketProps = {
   questionId: string;
-  filter: TicketFilter;
-  onChoose: (filter: TicketFilter) => void;
-  /** Back to the list, where the learner stopped. */
+  /** Back to the topics. */
   onLeave: () => void;
 };
 
-/** One ticket found by its number or opened from the profile. „Next“ goes on with the list. Key it by the number. */
-export function AppSingleTicket({
-  questionId,
-  filter,
-  onChoose,
-  onLeave,
-}: AppSingleTicketProps) {
+/** One ticket found by its number or opened from the profile. Key it by the number. */
+export function AppSingleTicket({ questionId, onLeave }: AppSingleTicketProps) {
   const { ticket, status, retry } = useTicketByNumber(questionId);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -46,11 +38,7 @@ export function AppSingleTicket({
   };
 
   return (
-    <AppTicketsScreen
-      title={`#${questionId}`}
-      filter={filter}
-      onChoose={onChoose}
-    >
+    <AppTicketsScreen title={`#${questionId}`} onLeave={onLeave}>
       {renderBody()}
     </AppTicketsScreen>
   );
