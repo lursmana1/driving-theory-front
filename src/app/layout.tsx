@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { getMetadataBaseUrl, siteMetadata } from "@/lib/site-metadata";
 import { color, darkColor } from "@/styles/tokens";
+import { NO_TRANSLATE_IN_APP_SCRIPT } from "@/utills/helpers/appMode";
 import { THEME_INIT_SCRIPT } from "@/utills/helpers/theme";
 import "@/app/globals.css";
 import { UMAMI_ORIGIN } from "@/CONSTS/analytics";
@@ -92,6 +93,9 @@ export default async function RootLayout({
             script tags on pages it renders on the client (e.g. not-found). */}
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
+        </Script>
+        <Script id="app-no-translate" strategy="beforeInteractive">
+          {NO_TRANSLATE_IN_APP_SCRIPT}
         </Script>
       </head>
       <body

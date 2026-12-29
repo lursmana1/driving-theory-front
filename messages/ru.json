@@ -21,6 +21,10 @@
     "themeDark": "Тёмная тема",
     "themeLight": "Светлая тема"
   },
+  "AppHome": {
+    "examText": "Настоящий формат для твоей категории.",
+    "ticketsText": "Все билеты по темам, с объяснениями и аудио."
+  },
   "Home": {
     "heroTitleLine1": "Билеты ПДД",
     "heroOfficialName": "Билеты на водительские права {year}",
@@ -886,6 +890,7 @@
     "whatsapp": "Написать в WhatsApp"
   },
   "A11y": {
+    "appTabs": "Меню приложения",
     "prevCategories": "Предыдущие категории",
     "nextCategories": "Следующие категории",
     "licenseCategory": "Категория прав",

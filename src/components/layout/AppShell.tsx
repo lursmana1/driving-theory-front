@@ -4,12 +4,21 @@ import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/layoutComponents/Header/Header";
 import { ServiceWorkerRegister } from "@/components/Pwa/ServiceWorkerRegister";
-import { usePathname } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { APP_HOME_HREF, APP_QUERY } from "@/utills/helpers/appMode";
 import { ensureTheme } from "@/utills/helpers/theme";
+import { APP_TAB_BAR_QUERY, showsAppTabBar } from "@/utills/helpers/appTabBar";
 import { showsSiteFooter } from "@/utills/helpers/footerPlacement";
+import { useMediaQuery } from "@/utills/helpers/hooks/useMediaQuery";
+import { isUnderPath } from "@/utills/helpers/pathMatch";
 
 /** antd theme provider in its own chunk: pages without antd never download antd's runtime. */
 const AntdTheme = dynamic(() => import("./AntdTheme"));
+
+/** The bottom bar in its own chunk: only the installed app downloads it, and it is never in the website's HTML. */
+const AppTabBar = dynamic(
+  () => import("@/layoutComponents/AppTabBar/AppTabBar"),
+);
 
 /**
  * The only routes that render antd components (prefix match): the auth forms (antd Form) and the
@@ -19,7 +28,7 @@ const AntdTheme = dynamic(() => import("./AntdTheme"));
 const ANTD_PATH_PREFIXES = ["/auth", "/createblog"];
 
 function usesAntd(pathname: string): boolean {
-  return ANTD_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return ANTD_PATH_PREFIXES.some((prefix) => isUnderPath(pathname, prefix));
 }
 
 export function AppShell({
@@ -34,10 +43,10 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const isMinimalChrome =
-    pathname === "/exam" ||
-    pathname.startsWith("/exam/") ||
-    pathname === "/auth" ||
-    pathname.startsWith("/auth/");
+    isUnderPath(pathname, "/exam") || isUnderPath(pathname, "/auth");
+  const router = useRouter();
+  const isApp = useMediaQuery(APP_QUERY);
+  const hasRoomForTabBar = useMediaQuery(APP_TAB_BAR_QUERY);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -45,11 +54,19 @@ export function AppShell({
 
   useEffect(ensureTheme, []);
 
+  // Logout, the end of an exam and older installs lead to the website's front page.
+  useEffect(() => {
+    if (isApp && pathname === "/") router.replace(APP_HOME_HREF);
+  }, [isApp, pathname, router]);
+
   return (
     <>
       {!isMinimalChrome && <Header />}
       {usesAntd(pathname) ? <AntdTheme>{children}</AntdTheme> : children}
       {showsSiteFooter(pathname) && footer}
+      {hasRoomForTabBar && showsAppTabBar(pathname) && (
+        <AppTabBar key={pathname} />
+      )}
       <ServiceWorkerRegister />
     </>
   );

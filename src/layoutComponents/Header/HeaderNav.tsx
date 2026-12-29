@@ -1,14 +1,9 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { navLinks } from "@/CONSTS/navLinks";
+import { isActivePath } from "@/utills/helpers/pathMatch";
 import { headerNavLink, headerNavLinkActive } from "./headerStyles";
 import HeaderMoreInfo from "./HeaderMoreInfo";
-
-function isActivePath(pathname: string, href: string) {
-  const base = href.split("?")[0].replace(/\/\d+$/, "");
-  if (base === "/") return pathname === "/";
-  return pathname === base || pathname.startsWith(`${base}/`);
-}
 
 export default function HeaderNav() {
   const t = useTranslations("Header");

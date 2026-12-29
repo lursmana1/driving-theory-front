@@ -11,7 +11,7 @@ export const headerStreak =
   "inline-flex shrink-0 items-center gap-1 rounded-control-sm border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-fg transition-colors hover:bg-fg/5 sm:text-sm";
 
 export const headerAuthLogin =
-  "hidden h-10 shrink-0 items-center justify-center rounded-control-sm bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong sm:text-sm lg:inline-flex";
+  "hidden h-10 shrink-0 items-center justify-center rounded-control-sm bg-accent px-4 text-xs font-semibold text-on-accent transition hover:bg-accent-strong installed:inline-flex sm:text-sm lg:inline-flex";
 
 const examCtaLook =
   "bg-accent font-semibold text-on-accent transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";

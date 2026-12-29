@@ -21,6 +21,10 @@
     "themeDark": "Dark theme",
     "themeLight": "Light theme"
   },
+  "AppHome": {
+    "examText": "The real format for your category.",
+    "ticketsText": "Every ticket by topic, with explanations and audio."
+  },
   "Home": {
     "heroTitleLine1": "Theory tickets",
     "heroOfficialName": "Driving licence theory test {year}",
@@ -886,6 +890,7 @@
     "whatsapp": "Message on WhatsApp"
   },
   "A11y": {
+    "appTabs": "App menu",
     "prevCategories": "Previous categories",
     "nextCategories": "Next categories",
     "licenseCategory": "License category",

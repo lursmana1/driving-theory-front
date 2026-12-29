@@ -1,3 +1,5 @@
+import { isUnderPath } from "./pathMatch";
+
 /**
  * The site footer belongs on content pages (people land on them from search and read), not on app screens
  * (plan, exam, tickets, trainer, profile), where it only gets in the way. A list of content sections, so a
@@ -13,14 +15,10 @@ const CONTENT_PREFIXES = [
   "/privacy",
 ];
 
-function matchesPrefix(pathname: string, prefix: string): boolean {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`);
-}
-
 /** Whether a locale-less pathname (`usePathname()` from `@/i18n/navigation`) shows the site footer. */
 export function showsSiteFooter(pathname: string): boolean {
   return (
     pathname === "/" ||
-    CONTENT_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))
+    CONTENT_PREFIXES.some((prefix) => isUnderPath(pathname, prefix))
   );
 }

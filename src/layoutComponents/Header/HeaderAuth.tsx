@@ -37,7 +37,8 @@ export default function HeaderAuth() {
       <div className="flex shrink-0 items-center">
         <LocaleSwitcher />
       </div>
-      <div className="hidden shrink-0 items-center lg:flex lg:gap-2">
+      {/* Phones have it in the menu (BurgerMenu); the installed app has no menu. */}
+      <div className="hidden shrink-0 items-center installed:flex lg:flex lg:gap-2">
         {user ? (
           <Link href="/profile" className={headerAuthLink}>
             {t("profile")}

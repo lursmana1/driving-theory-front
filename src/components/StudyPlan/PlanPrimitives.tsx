@@ -209,7 +209,7 @@ export function PlanProgressBar({
  */
 export function PlanStickyBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar shadow-overlay backdrop-blur lg:hidden short:hidden">
+    <div className="fixed inset-x-0 bottom-(--app-tab-bar) z-40 border-t border-line bg-surface/95 px-4 pt-3 pb-safe-bar shadow-overlay backdrop-blur lg:hidden short:hidden">
       <div className="mx-auto max-w-xl">{children}</div>
     </div>
   );

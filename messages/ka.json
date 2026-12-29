@@ -21,6 +21,10 @@
     "themeDark": "მუქი თემა",
     "themeLight": "ღია თემა"
   },
+  "AppHome": {
+    "examText": "ნამდვილი ფორმატი შენი კატეგორიისთვის.",
+    "ticketsText": "ყველა ბილეთი თემების მიხედვით, ახსნითა და აუდიოთი."
+  },
   "Home": {
     "heroTitleLine1": "პრავის ბილეთები",
     "heroOfficialName": "მართვის მოწმობის ბილეთები {year}",
@@ -886,6 +890,7 @@
     "whatsapp": "WhatsApp-ზე მიწერა"
   },
   "A11y": {
+    "appTabs": "აპლიკაციის მენიუ",
     "prevCategories": "წინა კატეგორიები",
     "nextCategories": "შემდეგი კატეგორიები",
     "licenseCategory": "მართვის მოწმობის კატეგორია",

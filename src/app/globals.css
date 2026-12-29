@@ -96,6 +96,8 @@
 
 /* A phone held sideways: a bar pinned to the bottom would cover a third of the screen. */
 @custom-variant short (@media (max-height: 30rem));
+/* The installed app on a phone or tablet, not the website (JS twin: `APP_QUERY`, utills/helpers/appMode.ts). */
+@custom-variant installed (@media (display-mode: standalone) and (width < 64rem));
 
 @theme {
   /* ---- Surfaces ---- */
@@ -287,6 +289,10 @@
 
   /* ---- Layout ---- */
   --container-page: 90rem;
+
+  /* ---- Motion ---- */
+  /* A new screen in the installed app. Opacity only: a transform would make the fixed bars inside the page jump. */
+  --animate-app-page: appPageIn 200ms ease-out;
 }
 
 @layer base {
@@ -294,8 +300,29 @@
     background-color: var(--color-canvas);
   }
 
+  /* The installed app: no reload when a pull goes too far, no text selection on a long press of the bars. */
+  @media (display-mode: standalone) {
+    html {
+      overscroll-behavior-y: contain;
+    }
+    body > header,
+    [data-app-tab-bar] {
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+
+  /* Height of the installed app's bottom bar (`AppTabBar`) while it is on the page. Other bottom bars stand on it. */
+  :root {
+    --app-tab-bar: 0px;
+  }
+  :root:has([data-app-tab-bar]) {
+    --app-tab-bar: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+
   body {
     min-height: 100dvh;
+    padding-bottom: var(--app-tab-bar);
     background-color: var(--color-canvas);
     color: var(--color-fg);
     font-family:
@@ -346,9 +373,11 @@
     @apply w-full max-w-page mx-auto px-6 sm:px-8 lg:px-10;
   }
 
-  /* Bottom bars and sheets: clear the iPhone home indicator / Android gesture bar. */
+  /* Bottom bars and sheets: clear the iPhone home indicator / Android gesture bar (the app's bottom bar already does). */
   .pb-safe-bar {
-    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(
+      0.75rem + max(0px, env(safe-area-inset-bottom, 0px) - var(--app-tab-bar))
+    );
   }
   .pb-safe-sheet {
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
@@ -362,6 +391,12 @@
     content: "";
     position: absolute;
     inset: -0.625rem -0.25rem;
+  }
+}
+
+@keyframes appPageIn {
+  from {
+    opacity: 0;
   }
 }
 
